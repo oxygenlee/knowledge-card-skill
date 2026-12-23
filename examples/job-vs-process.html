@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 作业与进程</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 基本概念</span>
+      <span class="pill ghost">核心知识点 · 作业 vs 进程</span>
+    </div>
+    <h1 class="title">作业 vs 进程：用户看是作业，系统看是进程</h1>
+    <p class="subtitle">同一件事的两个视角 —— 用户提交的叫作业，系统管起来的叫进程。</p>
+  </div>
+
+  <div class="sec">① 一个作业怎么变成进程</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="作业变成进程的流程图：用户提交一个作业，作业停在外存的后备队列里，这时是从用户视角看的一个用户任务；高级调度把它调入内存并建立 PCB，就变成了进程，这时是操作系统视角下的资源分配和独立运行的基本单位；一个作业可以被拆成多个进程">
+      <rect x="20" y="30" width="150" height="56" rx="9" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:color-mix(in srgb, var(--rose) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="95" y="64" text-anchor="middle" style="font-size:14px">用户提交</text>
+      <path d="M 170 58 H 197" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="206,58 196,52 196,64" style="fill:var(--muted)"/>
+      <rect x="210" y="30" width="320" height="56" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="370" y="64" text-anchor="middle" style="font-size:14px">作业（外存 · 后备队列）</text>
+      <path d="M 530 58 H 567" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="576,58 566,52 566,64" style="fill:var(--muted)"/>
+      <rect x="580" y="30" width="250" height="56" rx="9" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="705" y="64" text-anchor="middle" style="font-size:14px">进程（内存）</text>
+      <path d="M 830 58 H 857" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="866,58 856,52 856,64" style="fill:var(--muted)"/>
+      <rect x="870" y="30" width="150" height="56" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="945" y="64" text-anchor="middle" style="font-size:13px">进程 1 · 2 · 3</text>
+      <text class="bd" x="370" y="116" text-anchor="middle" style="fill:var(--amber-ink);font-weight:700">用户视角 · 以「用户任务」为单位</text>
+      <text class="bd" x="705" y="116" text-anchor="middle" style="fill:var(--brand-ink);font-weight:700">系统视角 · 资源分配 + 独立运行的基本单位</text>
+      <text class="bd" x="945" y="146" text-anchor="middle" style="fill:var(--teal-ink)">一个作业可拆成多个</text>
+    </svg>
+    <div class="figcap">转换的<strong>那一刀切在高级调度</strong>：<strong>调入内存 + 建 PCB</strong>，那一刻起「作业」就变成了「进程」。<strong>一个作业可以对应多个进程</strong>（编译 → 链接 → 运行 就是三个），反过来不成立。</div>
+  </div>
+
+  <div class="sec a">② 逐项对比</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>维度</th><th>作业</th><th>进程</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">视角</td><td><b>用户</b>视角 —— 我提交了一个任务</td><td><b>操作系统</b>视角 —— 系统在管一个执行体</td></tr>
+      <tr><td class="lv">谁产生</td><td><b>用户提交</b></td><td><b>系统自动生成</b>（调入内存时建 PCB）</td></tr>
+      <tr><td class="lv">以什么为单位</td><td>以<b>用户任务</b>为单位</td><td>以<b>资源分配 + 独立运行</b>为单位</td></tr>
+      <tr><td class="lv">待在哪</td><td><b>外存</b>（后备队列）</td><td><b>内存</b>（PCB + 程序段 + 数据段）</td></tr>
+      <tr><td class="lv">有没有 PCB</td><td><b>没有</b> —— 作业不是执行实体</td><td><b>有</b> —— 靠 PCB 才被系统管理</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec r">③ 这道题的四个选项逐个判</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>选项</th><th>判</th><th>为什么</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">A 两者执行不同的程序段</td><td class="cat rose">✗</td><td>执行的是<b>同一段程序</b>，只是<b>两个层次的两个名字</b></td></tr>
+      <tr><td class="lv"><b>B 前者以用户任务为单位，后者以操作系统控制为单位</b></td><td class="cat teal"><b>✓</b></td><td>正好说中<b>视角差异</b> —— 这就是标准答案</td></tr>
+      <tr><td class="lv">C 前者是批处理的，后者是分时的</td><td class="cat rose">✗</td><td><b>批处理 / 分时是操作系统的类型</b>，不是作业 / 进程的属性</td></tr>
+      <tr><td class="lv">D 后者可并发执行，前者则不同</td><td class="cat rose">✗</td><td>作业<b>也能并发提交</b>；而且作业<b>不是执行实体</b>，谈不上「不可并发」</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">一句话记牢</span><span><b>同一个东西，两个视角</b> —— 用户说「我提了一个<b>作业</b>」，系统说「我跑了一个<b>进程</b>」。<br><b>判断题眼的办法</b>：看到「<b>用户提交 / 用户任务 / 以…为单位</b>」→ 说的是<b>作业</b>；看到「<b>资源分配 / 独立运行 / PCB</b>」→ 说的是<b>进程</b>。<br><em>一个作业可以对应多个进程（编译 → 链接 → 运行 就是三个），反过来不成立。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 基本概念</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

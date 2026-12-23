@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 红黑树的五条性质与插入</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">数据结构</span>
+    <span class="pill">第7章 查找</span>
+    <span class="pill">7.3.3 红黑树</span>
+  </div>
+  <h1 class="title">红黑树：最长路径不超过最短的两倍</h1>
+  <p class="subtitle">新结点先染红；父黑就收工，父红才动手</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>5</b>条性质</span><span class="sep"></span><span class="item"><b>2×</b>最长 / 最短</span><span class="sep"></span><span class="item"><b>2log₂(n+1)</b>高度上限</span></div>
+
+<div class="sec">① 两条路径差在哪：黑结点一样多，红结点才是变量</div>
+<div class="figure"><svg viewBox="0 0 1040 560" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="520" rx="16" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>
+<text x="44" y="52" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:700;fill:var(--muted)">同一棵树上量两条路径：黑结点数一样多，长短全靠红结点拉开</text>
+<line x1="520" y1="90" x2="300" y2="180" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="520" y1="90" x2="700" y2="180" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="700" y1="180" x2="640" y2="272" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="700" y1="180" x2="790" y2="272" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="640" y1="272" x2="600" y2="364" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="640" y1="272" x2="680" y2="430" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="600" y1="364" x2="560" y2="430" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="600" y1="364" x2="640" y2="430" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="790" y1="272" x2="745" y2="430" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="790" y1="272" x2="835" y2="430" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="300" y1="180" x2="255" y2="430" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="300" y1="180" x2="345" y2="430" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="520" y1="90" x2="300" y2="180" style="stroke:var(--teal);stroke-width:3.6;color:var(--teal)"/>
+<line x1="300" y1="180" x2="255" y2="430" style="stroke:var(--teal);stroke-width:3.6;color:var(--teal)"/>
+<line x1="520" y1="90" x2="700" y2="180" style="stroke:var(--amber);stroke-width:3.6;color:var(--amber)"/>
+<line x1="700" y1="180" x2="640" y2="272" style="stroke:var(--amber);stroke-width:3.6;color:var(--amber)"/>
+<line x1="640" y1="272" x2="600" y2="364" style="stroke:var(--amber);stroke-width:3.6;color:var(--amber)"/>
+<line x1="600" y1="364" x2="560" y2="430" style="stroke:var(--amber);stroke-width:3.6;color:var(--amber)"/>
+<circle cx="520" cy="90" r="22" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.6"/>
+<text x="520" y="96" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:#FFFFFF">50</text>
+<circle cx="300" cy="180" r="22" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.6"/>
+<text x="300" y="186" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:#FFFFFF">20</text>
+<circle cx="700" cy="180" r="22" style="fill:var(--rose);stroke:var(--rose-ink);stroke-width:1.6"/>
+<text x="700" y="186" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:#FFFFFF">80</text>
+<circle cx="640" cy="272" r="22" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.6"/>
+<text x="640" y="278" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:#FFFFFF">65</text>
+<circle cx="790" cy="272" r="22" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.6"/>
+<text x="790" y="278" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:#FFFFFF">90</text>
+<circle cx="600" cy="364" r="22" style="fill:var(--rose);stroke:var(--rose-ink);stroke-width:1.6"/>
+<text x="600" y="370" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:#FFFFFF">60</text>
+<rect x="246.5" y="421.5" width="17" height="17" rx="3" style="fill:var(--ink);stroke:var(--line-strong);stroke-width:1.2"/>
+<rect x="336.5" y="421.5" width="17" height="17" rx="3" style="fill:var(--ink);stroke:var(--line-strong);stroke-width:1.2"/>
+<rect x="671.5" y="421.5" width="17" height="17" rx="3" style="fill:var(--ink);stroke:var(--line-strong);stroke-width:1.2"/>
+<rect x="551.5" y="421.5" width="17" height="17" rx="3" style="fill:var(--ink);stroke:var(--line-strong);stroke-width:1.2"/>
+<rect x="631.5" y="421.5" width="17" height="17" rx="3" style="fill:var(--ink);stroke:var(--line-strong);stroke-width:1.2"/>
+<rect x="736.5" y="421.5" width="17" height="17" rx="3" style="fill:var(--ink);stroke:var(--line-strong);stroke-width:1.2"/>
+<rect x="826.5" y="421.5" width="17" height="17" rx="3" style="fill:var(--ink);stroke:var(--line-strong);stroke-width:1.2"/>
+<text x="560" y="84" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--ink-2)">bh=2</text>
+<rect x="44" y="468" width="952" height="1.4" style="fill:var(--line)"/>
+<text x="52" y="500" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--teal-ink)">最短：50→20→空叶，2 条边，路上 2 个黑结点</text>
+<text x="52" y="523" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--amber-ink)">最长：50→80→65→60→空叶，4 条边，路上同样 2 个黑结点</text>
+<circle cx="760" cy="495" r="8" style="fill:var(--ink)"/>
+<text x="774" y="500" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--ink-2)">黑结点</text>
+<circle cx="870" cy="495" r="8" style="fill:var(--rose)"/>
+<text x="884" y="500" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--rose-ink)">红结点</text></svg><div class="figcap">两条高亮路径都从根出发、都只踩到 2 个黑结点，所以「从根到每个叶结点的黑结点数相同」这条性质成立；最长的那条只是多了 2 个红结点。红结点不许相邻，多出来的红结点因此最多和黑结点一样多。</div></div>
+
+<div class="sec t">② 五条性质：三条管颜色，两条管路径</div>
+<div class="kvs">
+  <div class="k">两色封顶</div><div class="v">每个结点要么红、要么黑 —— 性质①；颜色只是记账，红结点不存别的东西</div>
+  <div class="k">根与叶</div><div class="v">根结点必须黑 —— 性质②；叶结点是<b>虚构的外部 NULL 结点</b>（n 个内部结点配 n+1 个），也全部算黑 —— 性质③</div>
+  <div class="k">红的夹黑</div><div class="v">红结点的父结点和孩子结点都得是黑，全树不出现相邻的两个红结点 —— 性质④</div>
+  <div class="k">黑高相等</div><div class="v">从任一结点出发（不含它自己）到它能走到的<b>每个</b>叶结点，路上的黑结点数都一样多 —— 性质⑤；这个数叫该结点的<b>黑高 bh</b>，根的黑高就是整棵树的黑高</div>
+  <div class="k">两条推论</div><div class="v">①最短路径全黑、最长路径红黑交替，故 <span class="fm">最长 ≤ 2 × 最短</span>；②内部结点 n 个时 <span class="fm">h ≤ 2log₂(n+1)</span>；③黑高为 bh 时内部结点数最少 <span class="fm">2<sup>bh</sup> − 1</span>、最多 <span class="fm">2<sup>2bh</sup> − 1</span></div>
+</div>
+
+<div class="sec a">③ 插入只想一件事：父结点是不是红的</div>
+<div class="cols3">
+  <div class="px p1"><div class="bhead"><i>父结点是黑的</i><b>收工</b></div><span>按二叉排序树规则把新结点 z 挂到叶子位置、染成红色。父黑 ⇒ 没有相邻红、各路径黑结点数也没变，性质一条没坏。</span></div>
+  <div class="px p2"><div class="bhead"><i>父红、叔黑</i><b>旋转 + 变色</b></div><span>z 是右孩子就先对父左旋（LR 型），转成「左左」后对爷结点右旋，再把原父染黑、原爷染红。RL / RR 型完全对称，一次收工。</span></div>
+  <div class="px p4"><div class="bhead"><i>父红、叔红</i><b>只染色，往上走</b></div><span>把父和叔都染黑、爷染红，红冲突就顺给了爷；把爷当成新的 z 继续回溯，每轮上移两层。走到根就把根染黑，全树黑高加 1。</span></div>
+</div>
+
+<div class="sec a">④ 为什么新结点一开始就染红</div>
+<div class="kvs">
+  <div class="k">染黑的代价</div><div class="v">新结点所在那条路径的黑结点会比其他路径多 1，<b>几乎必然违反性质⑤</b>，而补黑高要动整条路径，代价高</div>
+  <div class="k">染红最省</div><div class="v">所有路径的黑结点数一个不变，只有可能碰坏性质④；而父结点本来就是黑的话连④都不坏 —— 插完直接结束</div>
+  <div class="k">和 AVL 的取舍</div><div class="v">红黑树是「适度平衡」，允许左右子树高度差到 2 倍，插入删除的结构调整次数少；查找远多于插删选 AVL，插删频繁选红黑树（C++ 的 map / set 就是红黑树）</div>
+</div>
+
+<div class="foot">
+  <span>数据结构 · 查找 · 红黑树的五条性质与插入</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

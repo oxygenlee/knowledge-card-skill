@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 软件互斥四法汇总</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 进程互斥</span>
+      <span class="pill ghost">核心知识点 · 软件实现四法</span>
+    </div>
+    <h1 class="title">软件互斥四法：先看后锁都会进，先锁后看都进不去</h1>
+    <p class="subtitle">前三个各有各的翻车方式，只有 Peterson 靠「主动让权」把死结解开；但四个都做不到「让权等待」。</p>
+  </div>
+
+  <div class="sec">① 四个方法，四种翻车方式</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四个软件互斥方法的翻车路径。单标志法只有一个 turn，对方不进来时临界区空着也进不去，违反空闲让进。双标志先检查法先检查后上锁，检查通过后被切走，两个进程都进了临界区，违反忙则等待。双标志后检查法先上锁再检查，两个都先锁了自己，结果两个都进不去，违反空闲让进。Peterson 算法加一句 turn 等于对方，两次赋值必有一前一后，恰好一个进一个等，三条准则全满足">
+      <rect x="20" y="14" width="300" height="68" rx="10" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:color-mix(in srgb, var(--rose) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="170" y="55" text-anchor="middle" style="font-size:14px">单标志法：只有一个 turn</text>
+      <path d="M 330 48 H 351" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="360,48 350,42 350,54" style="fill:var(--muted)"/>
+      <rect x="360" y="14" width="280" height="68" rx="10" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:color-mix(in srgb, var(--amber) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="500" y="55" text-anchor="middle" style="font-size:14px">对方不进来</text>
+      <path d="M 650 48 H 671" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="680,48 670,42 670,54" style="fill:var(--muted)"/>
+      <rect x="680" y="14" width="340" height="68" rx="10" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="850" y="55" text-anchor="middle" style="font-size:14px">临界区空着，你也进不去 ✗</text>
+      <rect x="20" y="98" width="300" height="68" rx="10" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:color-mix(in srgb, var(--rose) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="170" y="139" text-anchor="middle" style="font-size:14px">双标志先检查法：先看后锁</text>
+      <path d="M 330 132 H 351" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="360,132 350,126 350,138" style="fill:var(--muted)"/>
+      <rect x="360" y="98" width="280" height="68" rx="10" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:color-mix(in srgb, var(--amber) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="500" y="139" text-anchor="middle" style="font-size:14px">检查通过后被切走</text>
+      <path d="M 650 132 H 671" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="680,132 670,126 670,138" style="fill:var(--muted)"/>
+      <rect x="680" y="98" width="340" height="68" rx="10" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="850" y="139" text-anchor="middle" style="font-size:14px">两个都进了临界区 ✗</text>
+      <rect x="20" y="182" width="300" height="68" rx="10" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:color-mix(in srgb, var(--rose) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="170" y="223" text-anchor="middle" style="font-size:14px">双标志后检查法：先锁后看</text>
+      <path d="M 330 216 H 351" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="360,216 350,210 350,222" style="fill:var(--muted)"/>
+      <rect x="360" y="182" width="280" height="68" rx="10" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:color-mix(in srgb, var(--amber) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="500" y="223" text-anchor="middle" style="font-size:14px">两个都先锁了自己</text>
+      <path d="M 650 216 H 671" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="680,216 670,210 670,222" style="fill:var(--muted)"/>
+      <rect x="680" y="182" width="340" height="68" rx="10" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="850" y="223" text-anchor="middle" style="font-size:14px">两个都进不去 ✗</text>
+      <rect x="20" y="266" width="300" height="68" rx="10" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="170" y="307" text-anchor="middle" style="font-size:14px">Peterson：再加一句 turn = j</text>
+      <path d="M 330 300 H 351" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="360,300 350,294 350,306" style="fill:var(--muted)"/>
+      <rect x="360" y="266" width="280" height="68" rx="10" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:color-mix(in srgb, var(--amber) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="500" y="307" text-anchor="middle" style="font-size:14px">两次赋值必有一前一后</text>
+      <path d="M 650 300 H 671" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="680,300 670,294 670,306" style="fill:var(--muted)"/>
+      <rect x="680" y="266" width="340" height="68" rx="10" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="850" y="307" text-anchor="middle" style="font-size:14px">恰好一个进、一个等 ✓</text>
+    </svg>
+    <div class="figcap">三个失败方法的病灶分别是：<strong>只记顺序</strong>（单标志）· <strong>检查与上锁之间有缝</strong>（先检查）· <strong>没人肯让权</strong>（后检查）。</div>
+  </div>
+
+  <div class="sec a">② 四条准则 × 四个方法</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>方法（一句话机制）</th><th>空闲让进</th><th>忙则等待</th><th>有限等待</th><th>让权等待</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">单标志法 —— 一个 <code>turn</code>，退出时让给对方</td><td class="cat rose">✗</td><td class="cat teal">✓</td><td class="cat rose">✗</td><td class="cat rose">✗</td></tr>
+        <tr><td class="lv">双标志先检查法 —— 先看对方，再锁自己</td><td class="cat teal">✓</td><td class="cat rose">✗</td><td class="cat rose">✗</td><td class="cat rose">✗</td></tr>
+        <tr><td class="lv">双标志后检查法 —— 先锁自己，再看对方</td><td class="cat rose">✗</td><td class="cat teal">✓</td><td class="cat rose">✗</td><td class="cat rose">✗</td></tr>
+        <tr><td class="lv">Peterson —— 上锁 + <b>主动把 <code>turn</code> 让给对方</b></td><td class="cat teal">✓</td><td class="cat teal">✓</td><td class="cat teal">✓</td><td class="cat rose">✗</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip teal"><span class="b">口诀 · 一句话记住</span><span><b>先检查、后上锁 → 两个都进</b>（「忙则等待」破）；<b>先上锁、后检查 → 两个都不进</b>（「空闲让进」破）；<b>Peterson 加一句 <code>turn = j</code> 主动让权</b>，把「都进 / 都不进」两条路一起堵死。<br><b>四个软件方法都做不到「让权等待」</b> —— 全是 <code>while</code> 空转的<b>忙等</b>。所以真正要用还得靠 <b>硬件指令</b>（TestAndSet / Swap）或 <b>信号量</b>。</span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 进程互斥</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 排序的基本概念与稳定性</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">数据结构</span>
+    <span class="pill">第8章 排序</span>
+    <span class="pill">8.1 排序的基本概念</span>
+  </div>
+  <h1 class="title">排序稳定性：相等元素次序不变</h1>
+  <p class="subtitle">相等的两个元素，排完谁在前还谁在前；反了就是不稳定的</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>相对次序</b>不变才是稳定</span><span class="sep"></span><span class="item"><b>1 组</b>反例就能推翻</span><span class="sep"></span><span class="item"><b>关键字不重复</b>时无意义</span></div>
+
+<div class="sec">① 两条序列对照：稳定与不稳定差在谁先谁后</div>
+<div class="figure"><svg viewBox="0 0 1040 424" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="384" rx="16" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>
+<text x="48" y="52" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--muted)">下标 1、2 是两个不同的记录，它们的关键字都是 49</text>
+<text x="60" y="130" text-anchor="start" style="font-family:var(--font);font-size:17px;font-weight:900;fill:var(--ink)">排序前</text>
+<rect x="210" y="88" width="150" height="66" rx="10" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<rect x="382" y="88" width="150" height="66" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<rect x="554" y="88" width="150" height="66" rx="10" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="60" y="232" text-anchor="start" style="font-family:var(--font);font-size:17px;font-weight:900;fill:var(--teal-ink)">稳定</text>
+<rect x="210" y="190" width="150" height="66" rx="10" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.4"/>
+<rect x="382" y="190" width="150" height="66" rx="10" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<rect x="554" y="190" width="150" height="66" rx="10" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="60" y="334" text-anchor="start" style="font-family:var(--font);font-size:17px;font-weight:900;fill:var(--rose-ink)">不稳定</text>
+<rect x="210" y="292" width="150" height="66" rx="10" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.4"/>
+<rect x="382" y="292" width="150" height="66" rx="10" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<rect x="554" y="292" width="150" height="66" rx="10" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="285" y="130" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--amber-ink)">49₁</text>
+<text x="457" y="130" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">27</text>
+<text x="629" y="130" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--amber-ink)">49₂</text>
+<text x="285" y="232" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">27</text>
+<text x="457" y="232" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--amber-ink)">49₁</text>
+<text x="629" y="232" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--amber-ink)">49₂</text>
+<text x="285" y="334" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">27</text>
+<text x="457" y="334" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--amber-ink)">49₂</text>
+<text x="629" y="334" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--amber-ink)">49₁</text>
+<text x="740" y="231" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--teal-ink)">49₁ 仍排在 49₂ 前面</text>
+<text x="740" y="333" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--rose-ink)">49₂ 跑到了 49₁ 前面</text></svg><div class="figcap">同一组记录两种排法：下标 1 与下标 2 的关键字都是 49，只有先后不同。稳定排法里 49₁ 仍在 49₂ 前面，不稳定排法里两者对调 —— 值的序列一模一样，记录的身份次序反了。</div></div>
+
+<div class="sec t">② 定义、判据与边界</div>
+<div class="kvs">
+  <div class="k">排序的定义</div><div class="v">输入 n 个记录 <b>R₁…Rₙ</b>，关键字 <b>k₁…kₙ</b>；输出这些记录的一个重排，使 <b>k′₁ ≤ k′₂ ≤ … ≤ k′ₙ</b> —— 排序只改记录次序，不改记录内容</div>
+  <div class="k">默认从小到大</div><div class="v">书里凡未特殊注明，默认排序结果就是<b>非递减</b>有序序列；式中的「≤」可以按需要换成别的比较关系</div>
+  <div class="k">稳定的定义</div><div class="v">待排表中有两个元素 <b>Rᵢ</b> 与 <b>Rⱼ</b>，关键字分别是 <b>keyᵢ</b>、<b>keyⱼ</b>；若 keyᵢ = keyⱼ 且排序前 Rᵢ 在 Rⱼ 之前，排序后 Rᵢ 仍在 Rⱼ 之前 → 稳定，否则不稳定</div>
+  <div class="k">推翻只要一组</div><div class="v">判定不稳定不必证明所有情况，只需举出<b>一组</b>关键字实例，让相等元素的相对次序反了即可</div>
+  <div class="k">不衡量优劣</div><div class="v">稳定性只是算法的性质之一，<b>不能用来衡量算法优劣</b>；待排序关键字互不重复时排序结果唯一，稳定性就无关紧要</div>
+  <div class="k">内部与外部</div><div class="v">元素全程在内存里参与排序叫<b>内部排序</b>；装不下、要反复在内、外存之间交换数据叫<b>外部排序</b></div>
+  <div class="k">两大基本操作</div><div class="v">内部排序靠<b>比较</b>关键字定次序、靠<b>移动</b>元素就位；时间复杂度主要就看这两项的次数量级</div>
+  <div class="k">另一条独立性质</div><div class="v">每趟能否把某个元素放到<b>最终位置</b>与稳定性无关：插入类每趟只让左端一小段局部有序，冒泡、简单选择、堆、快速才每趟定一个终位</div>
+</div>
+
+<div class="sec a">③ 它属于哪一类排序</div>
+<div class="cols3">
+  <div class="px p3"><div class="bhead"><i>五大类</i><b>按手段分</b></div><span>插入、交换、选择、归并、基数排序；前四类都靠比较关键字，基数排序按位分配-收集，是典型的非比较排序。</span></div>
+  <div class="px p1"><div class="bhead"><i>多数只认顺序表</i><b>链表受限</b></div><span>大多数内部排序算法更适用于顺序存储的线性表；链表上定位元素只能顺着链往后面找。</span></div>
+  <div class="px p2"><div class="bhead"><i>拓扑排序不算</i><b>不满足定义</b></div><span>它把有向图结点排成线性序列，不满足「按关键字重排记录」这条定义，不属于这里说的内部排序。</span></div>
+</div>
+
+<div class="foot">
+  <span>数据结构 · 排序 · 排序的基本概念与稳定性</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

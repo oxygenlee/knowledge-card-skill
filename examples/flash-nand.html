@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 闪存与其他存储芯片的区别</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统</span>
+      <span class="pill ghost">核心知识点 · 存储芯片</span>
+    </div>
+    <h1 class="title">固态硬盘 SSD：408 是这么讲的</h1>
+    <p class="subtitle">408 的叙述链：<b>原理 → 组成 → 读写单位 → 与机械盘比 → 磨损均衡</b>，最后再接一张「和其他芯片对比」。</p>
+  </div>
+
+    <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条（408 原话）</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> 原理：基于<b>闪存 Flash Memory</b>，属<b>电可擦除 ROM（EEPROM）</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> 组成：<b>闪存翻译层 + 闪存芯片</b>；芯片含<b>块</b>，块含<b>页</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> <b>按页读/写，按块擦除</b>；<b>页 ≈ 磁盘的扇区</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> <b>读快写慢</b>；块擦多了会坏 → <b>磨损均衡</b></div>
+    </div>
+  </div>
+
+  <div class="sec">① 组成：翻译层 + 芯片 → 块 → 页</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="固态硬盘的组成，按 408 的顺序。左边是闪存翻译层 FTL，负责把逻辑块号翻译成页号，查映射表，用电路定位不移动任何部件。右边是多个闪存芯片，每个芯片包含多个块，每个块包含多个页。读写按页为单位，页相当于磁盘的扇区；擦除按块为单位，一块等于很多页。408 原话是以页为单位读写，以块为单位擦除。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink);font-weight:800">408 讲 SSD 的顺序：原理 → 组成 → 读写单位 → 与机械盘比 → 磨损均衡</text>
+      <rect x="20" y="32" width="196" height="112" rx="8" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="118" y="54" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">闪存翻译层 FTL</text>
+      <path d="M 32 62 H 204" style="stroke:var(--brand);stroke-width:1;opacity:.35"/>
+      <text x="118" y="82" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">逻辑块号 → 页号</text>
+      <text x="118" y="100" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">（查映射表）</text>
+      <text x="118" y="122" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">用电路定位，不移动部件</text>
+      <path d="M 220 88 H 244" style="fill:none;stroke:var(--muted);stroke-width:2"/><polygon points="252,88 244,83.5 244,92.5" style="fill:var(--muted)"/>
+      <rect x="260" y="32" width="284" height="112" rx="8" style="fill:color-mix(in srgb, var(--teal) 6%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="402" y="52" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">闪存芯片 1</text>
+      <rect x="272" y="60" width="260" height="36" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.2"/>
+      <text x="280" y="74" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">块 1</text>
+      <rect x="316" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="346" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="376" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="406" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="436" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="466" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="496" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="280" y="90" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">页</text>
+      <rect x="272" y="102" width="260" height="36" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.2"/>
+      <text x="280" y="116" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">块 2</text>
+      <rect x="316" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="346" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="376" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="406" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="436" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="466" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="496" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="280" y="132" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">页</text>
+      <rect x="560" y="32" width="284" height="112" rx="8" style="fill:color-mix(in srgb, var(--teal) 6%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="702" y="52" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">闪存芯片 2</text>
+      <rect x="572" y="60" width="260" height="36" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.2"/>
+      <text x="580" y="74" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">块 1</text>
+      <rect x="616" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="646" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="676" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="706" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="736" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="766" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="796" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="580" y="90" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">页</text>
+      <rect x="572" y="102" width="260" height="36" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.2"/>
+      <text x="580" y="116" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">块 2</text>
+      <rect x="616" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="646" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="676" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="706" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="736" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="766" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="796" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="580" y="132" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">页</text>
+      <text x="860" y="60" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">① 读/写：按「页」</text>
+      <text x="860" y="78" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">　 页 ≈ 磁盘的「扇区」</text>
+      <text x="860" y="104" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">② 擦除：按「块」</text>
+      <text x="860" y="122" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">　 一块 = 很多页</text>
+      <text x="20" y="166" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">组成三件：闪存翻译层 + 多个闪存芯片；每个芯片含多个「块」，每个块含多个「页」。</text>
+      <text x="20" y="188" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">408 原话：「以页为单位读/写，以块为单位擦除」—— 这两句是这一节的核心，其余都是推论。</text>
+    </svg>
+    <div class="figcap"><strong>三级的名字要背准</strong>：<b>块（block）里有多个页（page）</b>；<b>页是读写单位，块是擦除单位</b> —— 记住这两句，后面的「写放大」「磨损均衡」全都是从这推出来的。</div>
+  </div>
+
+  <div class="sec a">② 为什么「读快写慢」：改一页要搬整块</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同样是改一个字节，两种芯片代价差一个数量级。左边是 DRAM 或者 SRAM，任意地址随时读写，直接覆盖这一个字节就结束了，一步搞定，没有额外代价，没有寿命限制，也不需要任何翻译层。右边是 NAND 闪存也就是 SSD，只能按页写按块擦，一个字节都不能改。要改一个字节必须四步：先找一个已擦除的空块，把原块里其余 255 页全复制过去，把新的这一页写进去，把原块整块擦掉留作备用。这就是写放大，写 4KB 实际搬了 256KB。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">同样是「改一个字节」，两种芯片的代价差了一个数量级</text>
+      <rect x="20" y="30" width="470" height="206" rx="9" style="fill:color-mix(in srgb, var(--teal) 6%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="38" y="56" text-anchor="start" style="font-family:var(--font);font-size:14px;fill:var(--teal-ink);font-weight:800">DRAM / SRAM</text>
+      <text x="38" y="76" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">任意地址，随时读写</text>
+      <rect x="130" y="96" width="230" height="46" rx="7" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.6"/>
+      <text x="245" y="116" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">① 直接覆盖这 1 个字节</text>
+      <text x="245" y="134" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">结束</text>
+      <text x="38" y="176" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">✓ 一步搞定，无额外代价</text>
+      <text x="38" y="198" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">✓ 没有寿命限制</text>
+      <text x="38" y="218" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">✓ 不需要任何「翻译层」</text>
+      <rect x="530" y="30" width="490" height="206" rx="9" style="fill:color-mix(in srgb, var(--rose) 6%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="548" y="56" text-anchor="start" style="font-family:var(--font);font-size:14px;fill:var(--rose-ink);font-weight:800">NAND 闪存（SSD）</text>
+      <text x="548" y="76" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">只能按页写、按块擦 → 一个字节都不能改</text>
+      <rect x="548" y="96" width="454" height="26" rx="5" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.1"/>
+      <text x="562" y="114" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">①</text>
+      <text x="586" y="114" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">先找一个「已擦除」的空块</text>
+      <rect x="548" y="124" width="454" height="26" rx="5" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.1"/>
+      <text x="562" y="142" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">②</text>
+      <text x="586" y="142" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">把原块里其余 255 页全复制过去</text>
+      <rect x="548" y="152" width="454" height="26" rx="5" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.1"/>
+      <text x="562" y="170" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">③</text>
+      <text x="586" y="170" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">把新的这一页写进去</text>
+      <rect x="548" y="180" width="454" height="26" rx="5" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.1"/>
+      <text x="562" y="198" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">④</text>
+      <text x="586" y="198" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">把原块整块擦掉，留作备用</text>
+      <text x="548" y="224" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">→ 这就是「写放大」：写 4KB，实际搬了 256KB</text>
+    </svg>
+    <div class="figcap"><strong>根本原因在「擦」这个动作</strong>：闪存的擦除是<b>整块同时擦</b>（所以才叫「闪」存），擦的时候电压加在整个块上 —— <b>无法只擦一页</b>。所以想改一页，就得把整块清空重写。</div>
+  </div>
+
+  <div class="sec t">③ 和其他存储芯片对比</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>SRAM</th><th>DRAM</th><th>传统 EEPROM</th><th>NAND 闪存</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>存储元件</b></td><td>触发器（6 管）</td><td>电容 + 1 管</td><td>浮栅晶体管</td><td>浮栅晶体管（更密）</td></tr>
+      <tr><td class="lv"><b>断电</b></td><td>丢</td><td>丢</td><td><b>不丢</b></td><td><b>不丢</b></td></tr>
+      <tr><td class="lv"><b>要刷新</b></td><td>不要</td><td><b>要（定时刷新）</b></td><td>不要</td><td>不要</td></tr>
+      <tr><td class="lv"><b>写的最小单位</b></td><td>1 字节</td><td>1 字节</td><td>1 字节</td><td><b>1 页</b></td></tr>
+      <tr><td class="lv"><b>擦的最小单位</b></td><td>直接覆盖</td><td>直接覆盖</td><td>1 字节</td><td><b>1 块</b>（约 256 页）</td></tr>
+      <tr><td class="lv"><b>能原地改吗</b></td><td>✓</td><td>✓</td><td>✓</td><td><b>✗ 不能</b></td></tr>
+      <tr><td class="lv"><b>寿命</b></td><td>无限</td><td>无限</td><td>约 10⁶ 次</td><td><b>有上限</b>（SLC 10⁵ / TLC 10³）</td></tr>
+      <tr><td class="lv"><b>用在哪</b></td><td>Cache</td><td>主存</td><td>小容量配置</td><td><b>SSD / U 盘 / SD 卡</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec">④ FTL 的四个职责 + NOR/NAND</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NAND 闪存必须配一个闪存翻译层 FTL，它同时管四件事。第一是地址翻译，把逻辑块号翻译成物理页，靠查映射表。第二是磨损均衡，把擦除次数摊平到所有块上。第三是垃圾回收，块写满了就搬走有效页然后擦掉重来。第四是坏块管理，擦坏的块标记弃用，用备用块顶上。为什么 SSD 用久了会掉速：块全写满了，每次写都得先做垃圾回收搬数据，能写的空闲块越少就越慢。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">所以 NAND 必须配一个 FTL —— 它同时管四件事</text>
+      <rect x="20" y="30" width="234" height="86" rx="8" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="34" y="54" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">① 地址翻译</text>
+      <text x="34" y="74" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">逻辑块号 → 物理页（查映</text>
+      <text x="34" y="92" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">射表）</text>
+      <text x="34" y="108" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700"></text>
+      <rect x="270" y="30" width="234" height="86" rx="8" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="284" y="54" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">② 磨损均衡</text>
+      <text x="284" y="74" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">把擦除次数摊平到所有块</text>
+      <text x="284" y="92" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700"></text>
+      <text x="284" y="108" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700"></text>
+      <rect x="520" y="30" width="234" height="86" rx="8" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="534" y="54" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--amber-ink);font-weight:800">③ 垃圾回收</text>
+      <text x="534" y="74" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">块写满了就搬走有效页、擦掉</text>
+      <text x="534" y="92" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">重来</text>
+      <text x="534" y="108" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700"></text>
+      <rect x="770" y="30" width="234" height="86" rx="8" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="784" y="54" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">④ 坏块管理</text>
+      <text x="784" y="74" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">擦坏的块标记弃用，用备用块</text>
+      <text x="784" y="92" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">顶上</text>
+      <text x="784" y="108" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700"></text>
+      <text x="20" y="142" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">为什么 SSD 用久了会掉速：块全写满了 → 每次写都得先做「③ 垃圾回收」搬数据，能写的空闲块越少，越慢。</text>
+    </svg>
+    <div class="figcap"><strong>DRAM 和 ROM 都不需要「翻译层」</strong>：给什么地址就是那个单元。<b>闪存不行</b> —— 因为它不能原地改，逻辑块的物理位置会一直漂移，必须随时查表。</div>
+  </div>
+
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>「闪存」其实有两种</th><th>NOR Flash</th><th>NAND Flash</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>读</b></td><td><b>可按字节随机读</b>（像 RAM）</td><td>按页读</td></tr>
+      <tr><td class="lv"><b>写</b></td><td>很慢</td><td>快</td></tr>
+      <tr><td class="lv"><b>容量 / 成本</b></td><td>小、贵</td><td><b>大、便宜</b></td></tr>
+      <tr><td class="lv"><b>能直接跑程序吗</b></td><td><b>能</b>（XIP，执行到位）</td><td>不能，要先拷进内存</td></tr>
+      <tr><td class="lv"><b>用在哪</b></td><td><b>BIOS / 单片机固件</b>（「ROM」的现代替身）</td><td><b>SSD 的存储介质</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 存储系统 · 存储芯片</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

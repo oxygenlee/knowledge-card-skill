@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 物理层设备</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">物理层</span>
+      <span class="pill ghost">核心知识点 · 物理层设备</span>
+    </div>
+    <h1 class="title">中继器与集线器：只会「整形再生」，不会「筛选」</h1>
+    <p class="subtitle">它们工作在物理层，<b>看不见帧、看不见地址</b> —— 所以<b>什么都能转发，什么都隔离不了</b>。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这几条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> <b>中继器 2 个口</b>、对应 <b>2 个网段</b>；<b>只能半双工</b>、有一点时延</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>集线器 = 多端口中继器</b>：N 口 = N 个网段，但<b>同属一个冲突域</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> 集线器<b>物理上是星形，逻辑上仍是总线</b>（大家抢同一条道）</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> 两者都<b>不隔离冲突域 / 广播域</b>，且<b>不能无限串联</b></div>
+    </div>
+  </div>
+
+  <div class="sec">① 中继器：只有 2 个口</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 202" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="中继器只有两个端口。第一段是发出时的干净正弦信号。第二段走一段距离后变弱又混进噪声。中继器收进来整形再生，从另一个端口发出去，输出第三段又变干净。中继器只有两个口，会有一点点时延，而且只能半双工，两端不能同时发。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">中继器只有 2 个端口 —— 收进来、整形再生、从另一个口发出去</text>
+      <text x="20" y="56" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">① 发出时：干净</text>
+      <polyline points="150.0,96.0 154.2,88.0 158.3,80.7 162.5,75.0 166.7,71.3 170.8,70.0 175.0,71.3 179.2,75.0 183.3,80.7 187.5,88.0 191.7,96.0 195.8,104.0 200.0,111.3 204.2,117.0 208.3,120.7 212.5,122.0 216.7,120.7 220.8,117.0 225.0,111.3 229.2,104.0 233.3,96.0 237.5,88.0 241.7,80.7 245.8,75.0 250.0,71.3 254.2,70.0 258.3,71.3 262.5,75.0 266.7,80.7 270.8,88.0 275.0,96.0 279.2,104.0 283.3,111.3 287.5,117.0 291.7,120.7 295.8,122.0 300.0,120.7 304.2,117.0 308.3,111.3 312.5,104.0 316.7,96.0 320.8,88.0 325.0,80.7 329.2,75.0 333.3,71.3 337.5,70.0 341.7,71.3 345.8,75.0 350.0,80.7 354.2,88.0 358.3,96.0 362.5,104.0 366.7,111.3 370.8,117.0 375.0,120.7 379.2,122.0 383.3,120.7 387.5,117.0 391.7,111.3 395.8,104.0 400.0,96.0" style="fill:none;stroke:var(--teal);stroke-width:2.2"/>
+      <text x="20" y="140" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">② 走一段后：弱 + 噪声</text>
+      <polyline points="150.0,168.0 154.2,162.7 158.3,160.0 162.5,160.4 166.7,161.8 170.8,161.8 175.0,160.0 179.2,158.5 183.3,159.8 187.5,164.4 191.7,170.0 195.8,173.7 200.0,174.4 204.2,173.5 208.3,173.6 212.5,175.7 216.7,178.2 220.8,178.3 225.0,174.9 229.2,169.4 233.3,165.0 237.5,163.4 241.7,163.8 245.8,163.7 250.0,161.4 254.2,158.1 258.3,156.5 262.5,158.5 266.7,163.3 270.8,168.0 275.0,170.4 279.2,170.5 283.3,170.6 287.5,172.8 291.7,176.6 295.8,179.6 300.0,179.2 304.2,175.5 308.3,170.9 312.5,168.0 316.7,167.5 320.8,167.5 325.0,165.6 329.2,161.5 333.3,157.4 337.5,156.1 341.7,158.4 345.8,162.6 350.0,165.7 354.2,166.5 358.3,166.4 362.5,167.8 366.7,171.8 370.8,176.7 375.0,179.6 379.2,178.8 383.3,175.4 387.5,172.3 391.7,171.3 395.8,171.7 400.0,170.9" style="fill:none;stroke:var(--rose);stroke-width:1.8"/>
+      <path d="M 408 96 H 548" style="fill:none;stroke:var(--muted);stroke-width:1.8"/><polygon points="556,96 548,91.5 548,100.5" style="fill:var(--muted)"/>
+      <path d="M 408 168 H 548" style="fill:none;stroke:var(--muted);stroke-width:1.8"/><polygon points="556,168 548,163.5 548,172.5" style="fill:var(--muted)"/>
+      <rect x="560" y="76" width="126" height="112" rx="8" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="623" y="118" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--brand-ink);font-weight:800">中继器</text>
+      <text x="623" y="136" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">整形 · 再生</text>
+      <text x="623" y="152" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand-ink);font-weight:800">只有 2 个口</text>
+      <text x="623" y="168" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">会有一点点时延</text>
+      <path d="M 690 132 H 730" style="fill:none;stroke:var(--brand);stroke-width:2"/><polygon points="738,132 730,127.5 730,136.5" style="fill:var(--brand)"/>
+      <text x="756" y="104" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">③ 又变干净</text>
+      <polyline points="756.0,150.0 760.2,142.0 764.5,134.7 768.7,129.0 772.9,125.3 777.2,124.0 781.4,125.3 785.6,129.0 789.9,134.7 794.1,142.0 798.3,150.0 802.6,158.0 806.8,165.3 811.0,171.0 815.3,174.7 819.5,176.0 823.7,174.7 828.0,171.0 832.2,165.3 836.4,158.0 840.7,150.0 844.9,142.0 849.1,134.7 853.4,129.0 857.6,125.3 861.8,124.0 866.1,125.3 870.3,129.0 874.5,134.7 878.8,142.0 883.0,150.0 887.2,158.0 891.5,165.3 895.7,171.0 899.9,174.7 904.2,176.0 908.4,174.7 912.6,171.0 916.9,165.3 921.1,158.0 925.3,150.0 929.6,142.0 933.8,134.7 938.0,129.0 942.3,125.3 946.5,124.0 950.7,125.3 955.0,129.0 959.2,134.7 963.4,142.0 967.7,150.0 971.9,158.0 976.1,165.3 980.4,171.0 984.6,174.7 988.8,176.0 993.1,174.7 997.3,171.0 1001.5,165.3 1005.8,158.0 1010.0,150.0" style="fill:none;stroke:var(--teal);stroke-width:2.2"/>
+      <text x="756" y="190" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">只能半双工：两端不能同时发</text>
+    </svg>
+    <div class="figcap"><strong>是「整形再生」，不是「放大」</strong>：放大器把信号<b>连同噪声一起放大</b>；中继器是<b>先判断是 0 还是 1，再重新造一个干净波形</b>，噪声被丢掉。</div>
+  </div>
+
+  <div class="sec a">② 集线器：N 个口，仍是一个冲突域</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="集线器是多端口中继器，画在正中。端口 A 送出一个标着帧的小方块进集线器，集线器整形再生后把同一份复制成三份，分别送给端口 B、C、D。下面一条共享带宽的条，总带宽 10 兆每秒被 4 个端口平分，每口只有 2.5 兆，不是每口 10 兆。">
+      <text x="520" y="22" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:800">集线器 = 多端口中继器</text>
+      <rect x="46" y="66" width="126" height="38" rx="6" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text x="109" y="91" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">端口 A</text>
+      <path d="M 176 85 H 428" style="fill:none;stroke:var(--teal);stroke-width:2"/><polygon points="436,85 428,80 428,90" style="fill:var(--teal)"/>
+      <rect x="280" y="76" width="30" height="18" rx="3" style="fill:var(--teal);opacity:.85"/>
+      <text x="295" y="89" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:#fff;font-weight:800">帧</text>
+      <rect x="450" y="52" width="140" height="66" rx="9" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:2"/>
+      <text x="520" y="80" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:800">集线器</text>
+      <text x="520" y="99" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">整形再生后</text>
+      <text x="520" y="113" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--brand-ink);font-weight:800">复制三份</text>
+      <path d="M 592 85 H 636 V 55 H 828" style="fill:none;stroke:var(--brand);stroke-width:1.8"/>
+      <polygon points="836,55 828,50 828,60" style="fill:var(--brand)"/>
+      <rect x="700" y="46" width="30" height="18" rx="3" style="fill:var(--brand);opacity:.85"/>
+      <text x="715" y="59" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:#fff;font-weight:800">帧</text>
+      <rect x="840" y="40" width="118" height="30" rx="5" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.3"/>
+      <text x="899" y="60" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">端口 B</text>
+      <path d="M 592 85 H 636  H 828" style="fill:none;stroke:var(--brand);stroke-width:1.8"/>
+      <polygon points="836,87 828,82 828,92" style="fill:var(--brand)"/>
+      <rect x="700" y="78" width="30" height="18" rx="3" style="fill:var(--brand);opacity:.85"/>
+      <text x="715" y="91" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:#fff;font-weight:800">帧</text>
+      <rect x="840" y="72" width="118" height="30" rx="5" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.3"/>
+      <text x="899" y="92" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">端口 C</text>
+      <path d="M 592 85 H 636 V 119 H 828" style="fill:none;stroke:var(--brand);stroke-width:1.8"/>
+      <polygon points="836,119 828,114 828,124" style="fill:var(--brand)"/>
+      <rect x="700" y="110" width="30" height="18" rx="3" style="fill:var(--brand);opacity:.85"/>
+      <text x="715" y="123" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:#fff;font-weight:800">帧</text>
+      <rect x="840" y="104" width="118" height="30" rx="5" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.3"/>
+      <text x="899" y="124" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">端口 D</text>
+      <text x="20" y="190" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">共享带宽</text>
+      <text x="20" y="206" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink);font-weight:800">10 Mb/s</text>
+      <rect x="170" y="172" width="173" height="34" rx="3" style="fill:color-mix(in srgb, var(--rose) 18%, var(--surface));stroke:var(--rose);stroke-width:1.1"/>
+      <text x="256.5" y="194" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">2.5M</text>
+      <rect x="345" y="172" width="173" height="34" rx="3" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.1"/>
+      <text x="431.5" y="194" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">2.5M</text>
+      <rect x="520" y="172" width="173" height="34" rx="3" style="fill:color-mix(in srgb, var(--rose) 18%, var(--surface));stroke:var(--rose);stroke-width:1.1"/>
+      <text x="606.5" y="194" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">2.5M</text>
+      <rect x="695" y="172" width="173" height="34" rx="3" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.1"/>
+      <text x="781.5" y="194" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">2.5M</text>
+      <text x="876" y="186" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">4 个口平分</text>
+      <text x="876" y="202" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">不是每口 10M</text>
+    </svg>
+    <div class="figcap"><strong>它不看地址</strong>：从任一端口收到的数据，<b>整形再生后复制给其他所有端口</b>。所以 A 发给 B 的数据 <b>C 和 D 也收得到</b>（不安全），<b>只要两口同时发就碰撞</b>。</div>
+  </div>
+
+  <div class="sec t">③ 四条特性（都容易考）</div>
+
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>四条特性</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>不能无限串联</b></td><td>串联多了时延累积、信号劣化 → <b>5-4-3 规则</b>（10BASE-5：最多 4 个中继器连 5 段，其中 3 段可接主机）</td></tr>
+      <tr><td class="lv"><b>物理星形 / 逻辑总线</b></td><td>网线是<b>星形</b>接进 Hub，但 Hub 内部是一条总线，<b>逻辑上仍是总线型</b>（大家抢同一条道）</td></tr>
+      <tr><td class="lv"><b>共享带宽</b></td><td>总带宽<b>所有口共享</b>（上图 4 口 → 每口 2.5M）；比如 10 Mb/s 的 8 口 Hub，8 口同时用 <b>每口只有 1.25M</b></td></tr>
+      <tr><td class="lv"><b>可接不同介质 / 不同速率</b></td><td>两个网段可以用不同介质（<b>物理层接口特性可不同</b>）；接了不同速率时<b>全体按最低速率跑</b>（速率向下兼容）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+
+  <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:8px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>教材说法（与事实不符）</b> —— 大多数国内教材说「中继器、集线器<b>不能连接物理协议不同的网段，也不能连接速率不同的网段</b>」；<b>实际设备是可以的</b>（不同介质、不同速率都能接，速率按最低的跑）。<b>考试按教材答，知道实际能接就行。</b></div>
+
+  <div class="foot">
+    <span>计算机网络 · 物理层 · 中继器与集线器</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

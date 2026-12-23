@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 进程与线程</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 进程与线程</span>
+      <span class="pill ghost">核心知识点 · 进程 vs 线程</span>
+    </div>
+    <h1 class="title">进程和线程各管什么：资源归进程，调度归线程</h1>
+    <p class="subtitle">资源分配的基本单位是进程，CPU 调度的基本单位是线程；线程只私有一点儿，其余全靠共享。</p>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">① 一个进程里装着好几个线程</div>
+    <div class="figure">
+    <svg viewBox="0 0 500 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="进程与线程的所有权关系。最外面的大框是进程，它是资源分配的基本单位。进程里有一个共享区，写着代码段、数据段、堆、打开文件、信号处理和全局变量，同进程的线程都看得见。共享区下面是三个线程框，每个线程只私有四样东西：线程标识符、程序计数器、寄存器组和自己的栈。图底部写着 CPU 调度的基本单位是线程">
+      <rect x="20" y="14" width="460" height="320" rx="14" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:color-mix(in srgb, var(--brand) 52%, transparent);stroke-width:1.6"/>
+      <text class="zone-t" x="38" y="38">进 程 · 资 源 分 配 的 基 本 单 位</text>
+      <rect x="40" y="52" width="420" height="82" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:color-mix(in srgb, var(--teal) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="78" text-anchor="middle" style="font-size:14px">共享：同进程的线程都看得见</text>
+      <text class="bd" x="250" y="108" text-anchor="middle">代码段 · 数据段 · 堆 · 打开文件 · 信号处理 · 全局变量</text>
+      <rect x="40" y="154" width="134" height="150" rx="10" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:color-mix(in srgb, var(--amber) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="107" y="180" text-anchor="middle" style="font-size:14px">线程 1</text>
+      <text class="bd" x="107" y="212" text-anchor="middle" style="fill:var(--muted)">私有（各一份）</text>
+      <text class="bd" x="107" y="240" text-anchor="middle">TID · PC</text>
+      <text class="bd" x="107" y="268" text-anchor="middle">寄存器组 · 栈</text>
+      <rect x="183" y="154" width="134" height="150" rx="10" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:color-mix(in srgb, var(--amber) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="180" text-anchor="middle" style="font-size:14px">线程 2</text>
+      <text class="bd" x="250" y="212" text-anchor="middle" style="fill:var(--muted)">私有（各一份）</text>
+      <text class="bd" x="250" y="240" text-anchor="middle">TID · PC</text>
+      <text class="bd" x="250" y="268" text-anchor="middle">寄存器组 · 栈</text>
+      <rect x="326" y="154" width="134" height="150" rx="10" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:color-mix(in srgb, var(--amber) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="393" y="180" text-anchor="middle" style="font-size:14px">线程 3</text>
+      <text class="bd" x="393" y="212" text-anchor="middle" style="fill:var(--muted)">私有（各一份）</text>
+      <text class="bd" x="393" y="240" text-anchor="middle">TID · PC</text>
+      <text class="bd" x="393" y="268" text-anchor="middle">寄存器组 · 栈</text>
+      <text class="bd" x="250" y="368" text-anchor="middle" style="fill:var(--brand-ink);font-weight:800">CPU 调度的基本单位 = 线程</text>
+    </svg>
+    <div class="figcap">线程私有的四样东西合起来就是<strong>线程的 CPU 现场</strong> —— 有 PC、有栈，所以它<strong>能自己往下跑</strong>。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">② 各管什么</div>
+    <div class="three stack">
+      <div class="who tag"><h4>进程管什么</h4><div class="src">资源分配的基本单位</div>
+        <p>持有 <strong>PCB、独立的地址空间、打开文件表、信号处理方式</strong>。进程之间<strong>互相看不见</strong>，要通信必须走 <strong>IPC</strong>（管道 / 消息队列 / 共享内存…），而且都要系统调用。</p></div>
+      <div class="who idx"><h4>线程管什么</h4><div class="src">CPU 调度的基本单位</div>
+        <p>线程才是真正<strong>上 CPU 跑</strong>的那一个。同进程的线程<strong>共享地址空间</strong>，切换时<strong>不用换地址空间</strong>，所以比进程切换<strong>轻得多</strong>。</p></div>
+      <div class="who idx"><h4>线程私有什么</h4><div class="src">只有四样</div>
+        <p><strong>线程 ID · 程序计数器 PC · 寄存器组 · 栈</strong> —— 合起来就是<strong>线程的 CPU 现场</strong>。其余（地址空间、打开文件、全局变量、信号处理）<strong>全是共享的</strong>。</p></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="sec a">③ 逐项对比</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>对比</th><th>进程</th><th>线程</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">是什么的基本单位</td><td><b>资源分配</b>的基本单位</td><td><b>CPU 调度</b>的基本单位</td></tr>
+        <tr><td class="lv">地址空间</td><td><b>独立</b>，各占一份</td><td><b>共享</b>所属进程的那一份</td></tr>
+        <tr><td class="lv">私有什么</td><td>PCB · 独立地址空间 · 打开文件表</td><td><b>TID · PC · 寄存器组 · 栈</b></td></tr>
+        <tr><td class="lv">切换开销</td><td>大 —— 要换地址空间</td><td>小 —— 同进程内不用换</td></tr>
+        <tr><td class="lv">互相通信</td><td>必须走 <b>IPC</b>，要<b>系统调用</b></td><td>同进程内<b>直接读写共享变量</b>，<b>不用系统调用</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip rose"><span class="b">最容易错的一句</span><span><b>线程私有的只有四样</b>：<b>线程 ID · 程序计数器 PC · 寄存器组 · 栈</b> —— 合起来就是<b>线程的 CPU 现场</b>。<br><b>地址空间、打开文件、信号处理、全局变量全是共享的</b> —— 所以「<b>每个线程有自己独立的地址空间</b>」一定错，而「<b>线程包含 CPU 现场、可以独立执行程序</b>」是对的（有 PC、有栈，就能自己往下跑）。<br><em>顺带：「每个进程只能包含一个线程」错（可以多线程）；「同进程线程通信也必须用系统调用」也错（直接读写共享变量即可）。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 进程与线程</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

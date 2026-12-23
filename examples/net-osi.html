@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · OSI 七层模型</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">体系结构</span>
+      <span class="pill ghost">核心知识点 · OSI 七层</span>
+    </div>
+    <h1 class="title">OSI 七层：一层加一个「信封」</h1>
+    <p class="subtitle">先说清最容易混的一件事：<b>OSI 是「模型」，TCP 是「模型里第 4 层的一个协议」</b> —— 两者不是一类东西。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这几条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> 七层从上到下：<b>应用 · 表示 · 会话 · 传输 · 网络 · 链路 · 物理</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> 数据<b>向下走每层加一个头</b>（封装），向上走每层剥一个头</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> TCP/IP 只有 <b>4 层</b>：<b>表示层 + 会话层被吞进应用层</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> <b>408 用「教学五层」</b>：把最底下那两层重新拆开</div>
+    </div>
+  </div>
+
+  <div class="sec">① 每层到底在干什么 —— 看它加了什么头</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="数据从上往下走，每层加一个信封，左边三行分别是这一层叫什么、为什么需要它、用什么协议。应用层是用户要的东西，网页邮件文件，协议 HTTP FTP DNS，只有一块数据。传输层管哪个进程收、丢件要不要重发，单位报文段，协议 TCP UDP，加 TCP 头。网络层管跨好几个网络怎么找到对方，单位分组，协议 IP ICMP，加 IP 头。数据链路层管就这一段线上别传错传丢，单位帧，协议以太网 PPP，加帧头和帧尾。物理层把零和一变成电信号光电磁波，单位比特，设备是网卡集线器中继器，只剩一串比特。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">数据从上往下走，每层加一个「信封」—— 左边三行：这一层叫什么、为什么需要它、用什么协议</text>
+      <text x="20" y="50" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--brand-ink);font-weight:800">⑦ 应用层</text>
+      <text x="20" y="64" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">用户要的东西：网页 / 邮件 / 文件</text>
+      <text x="20" y="76" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">报文 · HTTP/FTP/DNS</text>
+      <rect x="500" y="34" width="400" height="42" rx="4" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="700" y="60" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--brand-ink);font-weight:800">数据</text>
+      <text x="20" y="106" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">④ 传输层</text>
+      <text x="20" y="120" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">哪个进程收 · 丢件了要不要重发</text>
+      <text x="20" y="132" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">报文段 · TCP/UDP</text>
+      <rect x="460" y="90" width="40" height="42" rx="4" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="480" y="116" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--teal-ink);font-weight:800">TCP头</text>
+      <rect x="500" y="90" width="400" height="42" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="700" y="116" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">数据</text>
+      <text x="20" y="162" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">③ 网络层</text>
+      <text x="20" y="176" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">跨好几个网络，怎么找到对方</text>
+      <text x="20" y="188" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">分组 · IP/ICMP</text>
+      <rect x="420" y="146" width="40" height="42" rx="4" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="440" y="172" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--amber-ink);font-weight:800">IP头</text>
+      <rect x="460" y="146" width="40" height="42" rx="4" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="480" y="172" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--amber-ink);font-weight:800">TCP头</text>
+      <rect x="500" y="146" width="400" height="42" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="700" y="172" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--amber-ink);font-weight:800">数据</text>
+      <text x="20" y="218" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">② 链路层</text>
+      <text x="20" y="232" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">就这一段线上，别传错传丢</text>
+      <text x="20" y="244" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">帧 · 以太网/PPP</text>
+      <rect x="380" y="202" width="40" height="42" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="400" y="228" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">帧头</text>
+      <rect x="420" y="202" width="40" height="42" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="440" y="228" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">IP头</text>
+      <rect x="460" y="202" width="40" height="42" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="480" y="228" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">TCP头</text>
+      <rect x="500" y="202" width="400" height="42" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="700" y="228" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">数据</text>
+      <rect x="900" y="202" width="40" height="42" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="920" y="228" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">帧尾</text>
+      <text x="20" y="264" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--faint);font-weight:800">① 物理层</text>
+      <text x="20" y="278" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">把 0 和 1 变成电信号 / 光 / 电磁波</text>
+      <text x="20" y="290" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">比特 · 网卡 / 集线器 / 中继器</text>
+      <rect x="380" y="252" width="560" height="42" rx="4" style="fill:color-mix(in srgb, var(--muted) 10%, var(--surface));stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="660" y="278" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:700">10110100101101001011010010110100 …</text>
+      <path d="M 950 118 V 122" style="fill:none;stroke:var(--muted);stroke-width:1.5"/><polygon points="950,130 945.5,122 954.5,122" style="fill:var(--muted)"/>
+      <path d="M 950 174 V 178" style="fill:none;stroke:var(--muted);stroke-width:1.5"/><polygon points="950,186 945.5,178 954.5,178" style="fill:var(--muted)"/>
+      <path d="M 950 230 V 234" style="fill:none;stroke:var(--muted);stroke-width:1.5"/><polygon points="950,242 945.5,234 954.5,234" style="fill:var(--muted)"/>
+    </svg>
+    <div class="figcap"><strong>越往下，包越长</strong>：每一层都在上一层的成果外面再套一层，所以「这一层干什么」等价于问「<b>它加了什么头</b>」。<b>分层最大的好处是「可替换」</b> —— 换一块网卡只动最底下两层，上面的浏览器一行代码都不用改。</div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:7px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>链路层是唯一「两头都加」的</b>（帧头 + 帧尾，尾巴里放校验码）；其余层只加头。</div>
+  </div>
+
+  <div class="sec a">② 三套分层说法怎么对上</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三套分层说法的对应关系。左边是 OSI 七层，从上到下是应用层、表示层、会话层、传输层、网络层、数据链路层、物理层。中间是 TCP/IP 四层，应用层吞掉 OSI 的前三层，然后传输层、网际层、网络接口层吞掉最后两层。右边是教学五层，应用层同样吞掉前三层，传输层网络层各对一层，而数据链路层和物理层拆开成两层。看跨度就懂了，表示层和会话层被整个吞进应用层，所以七层只剩四层。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">三套「分层说法」其实是同一件事 —— 右边两套是 OSI 的简化</text>
+      <rect x="40" y="40" width="200" height="32" rx="4" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <text x="140" y="61" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">⑦ 应用层</text>
+      <rect x="40" y="76" width="200" height="32" rx="4" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <text x="140" y="97" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">⑥ 表示层</text>
+      <rect x="40" y="112" width="200" height="32" rx="4" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <text x="140" y="133" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">⑤ 会话层</text>
+      <rect x="40" y="148" width="200" height="32" rx="4" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <text x="140" y="169" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">④ 传输层</text>
+      <rect x="40" y="184" width="200" height="32" rx="4" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <text x="140" y="205" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">③ 网络层</text>
+      <rect x="40" y="220" width="200" height="32" rx="4" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <text x="140" y="241" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">② 数据链路层</text>
+      <rect x="40" y="256" width="200" height="32" rx="4" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <text x="140" y="277" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">① 物理层</text>
+      <text x="510" y="28" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">TCP/IP 四层</text>
+      <rect x="400" y="40" width="220" height="104" rx="5" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="510" y="96" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">应用层</text>
+      <rect x="400" y="148" width="220" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 11%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="510" y="168" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">传输层</text>
+      <rect x="400" y="184" width="220" height="32" rx="5" style="fill:color-mix(in srgb, var(--amber) 11%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="510" y="204" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">网际层</text>
+      <rect x="400" y="220" width="220" height="68" rx="5" style="fill:color-mix(in srgb, var(--rose) 11%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="510" y="258" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">网络接口层</text>
+      <text x="870" y="28" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">教学五层（408 用这套）</text>
+      <rect x="760" y="40" width="220" height="104" rx="5" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="870" y="96" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">应用层</text>
+      <rect x="760" y="148" width="220" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 11%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="870" y="168" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">传输层</text>
+      <rect x="760" y="184" width="220" height="32" rx="5" style="fill:color-mix(in srgb, var(--amber) 11%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="870" y="204" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">网络层</text>
+      <rect x="760" y="220" width="220" height="32" rx="5" style="fill:color-mix(in srgb, var(--rose) 11%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="870" y="240" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">数据链路层</text>
+      <rect x="760" y="256" width="220" height="32" rx="5" style="fill:color-mix(in srgb, var(--line-strong) 11%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="870" y="276" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">物理层</text>
+      <path d="M 246 81 H 394" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <path d="M 246 153 H 394" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <path d="M 246 189 H 394" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <path d="M 246 261 H 394" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <path d="M 626 81 H 754" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <path d="M 626 153 H 754" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <path d="M 626 189 H 754" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <path d="M 626 234 H 754" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="20" y="300" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">看跨度就懂了：OSI 的「表示层 + 会话层」在右边被整个吞进「应用层」，所以 7 层只剩 4 层。</text>
+    </svg>
+    <div class="figcap"><strong>差的那三层，差在「有没有独立实现」</strong>：OSI 的表示层（加密/压缩）和会话层（会话管理），在 TCP/IP 里<b>没有独立协议，直接写进应用程序</b>。</div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:7px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>OSI 是「先设计模型，再写协议」</b>（理想化）；<b>TCP/IP 是「先有协议，事后总结成模型」</b>（实用）。所以 OSI 才多出那两层。</div>
+  </div>
+
+
+  <div style="font-size:12.5px;line-height:1.75;color:var(--ink);background:color-mix(in srgb, var(--amber) 9%, var(--surface));border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:13px 20px;margin:16px 0 4px">
+    <b>「OSI 和 TCP 有什么区别」——这句话本身是错位的</b><br>
+    <b>OSI / TCP/IP 是「分层模型」</b>，回答「网络分成几层」；<b>TCP 是传输层里的一个「协议」</b>，回答「传输层怎么保证可靠」。<br>
+    拿 TCP 和 OSI 比，就像拿<b>「某一块砖」</b>去和<b>「整栋楼的图纸」</b>比。
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 体系结构 · OSI 七层模型</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

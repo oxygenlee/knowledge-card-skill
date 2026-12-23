@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 进程互斥的硬件实现</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 进程互斥</span>
+      <span class="pill ghost">核心知识点 · 硬件实现三法</span>
+    </div>
+    <h1 class="title">硬件互斥三招：关中断 · TestAndSet · Swap</h1>
+    <p class="subtitle">三种方法、同一套评价 —— 都满足互斥，都做不到让权等待。</p>
+  </div>
+
+  <div style="font-family:var(--mono);font-size:12px;color:var(--faint);margin:-4px 0 14px;white-space:nowrap;overflow:hidden"><span style="color:var(--brand);font-weight:800">■</span> 语言关键字 &nbsp;<span style="color:var(--teal);font-weight:800">■</span> 硬件原语（TestAndSet / Swap） &nbsp;<span style="color:var(--amber);font-weight:800">■</span> 常量 &nbsp;<span style="color:var(--rose);font-weight:800;font-style:italic">■</span> 伪代码步骤 &nbsp;<span style="color:var(--muted);font-style:italic">■</span> 注释</div>
+  <div class="mod" style="align-items:start">
+  <div class="c6">
+    <div class="sec">① 中断屏蔽</div>
+    <p style="font-size:var(--fs-body);line-height:1.75;color:var(--ink-2);margin:0 0 10px"><b>关掉中断</b>后，时钟和 I/O 都进不来，CPU 不会被切走 —— 互斥是<b>白送的</b>。</p>
+    <div class="figure">
+<div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 6px;letter-spacing:.02em">▸ 进程怎么写</div>
+<pre style="margin:0 0 10px;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;white-space:pre;overflow:hidden"><span style="color:var(--rose);font-style:italic;font-weight:700">关中断</span>;
+    <span style="color:var(--rose);font-style:italic;font-weight:700">临界区代码段...</span>   <span style="color:var(--muted);font-style:italic">// 谁也切不走</span>
+<span style="color:var(--rose);font-style:italic;font-weight:700">开中断</span>;</pre>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 6px;letter-spacing:.02em">▸ 为什么只适用单 CPU</div>
+      <div style="font-size:var(--fs-body);line-height:1.75;color:var(--ink-2);margin:0 0 10px">多核下<b>只关得住自己那颗核</b>，别的核照样跑进临界区；而且关太久会<b>丢中断</b>。</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 6px;letter-spacing:.02em">▸ 典型用途与两个坑</div>
+      <div style="font-size:var(--fs-body);line-height:1.75;color:var(--ink-2);margin:0 0 10px">内核里护<b>极短</b>的几行（改就绪队列、PCB）；<b>必须成对</b> —— 漏一次 <code>开中断</code> 就永不被调度。</div>
+      <div class="figcap" style="margin-bottom:0"><b>优点</b>：简单、高效。<b>缺点</b>：关中断是<b>特权指令</b>（用户进程用不了）· 滥用危险 · <b>只适用单 CPU</b>。</div>
+    </div>
+  </div>
+  <div class="c6">
+    <div class="sec t">② TestAndSet</div>
+    <p style="font-size:var(--fs-body);line-height:1.75;color:var(--ink-2);margin:0 0 10px">一条指令里同时「<b>读出旧值</b>」和「<b>置为 true</b>」，中间插不进任何人。</p>
+    <div class="figure">
+<div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 6px;letter-spacing:.02em">▸ 硬件原语</div>
+<pre style="margin:0 0 10px;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;white-space:pre;overflow:hidden"><span style="color:var(--brand);font-weight:800">bool</span> <span style="color:var(--teal);font-weight:800">TestAndSet</span>(<span style="color:var(--brand);font-weight:800">bool</span> *<span style="color:var(--teal);font-weight:800">lock</span>) {
+    <span style="color:var(--brand);font-weight:800">bool</span> old = *<span style="color:var(--teal);font-weight:800">lock</span>;   <span style="color:var(--muted);font-style:italic">// 读出旧值</span>
+    *<span style="color:var(--teal);font-weight:800">lock</span> = true;       <span style="color:var(--muted);font-style:italic">// 立刻置 true</span>
+    <span style="color:var(--brand);font-weight:800">return</span> old;         <span style="color:var(--muted);font-style:italic">// 返回旧值</span>
+}</pre>
+<div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 6px;letter-spacing:.02em">▸ 进程怎么用</div>
+<pre style="margin:0 0 10px;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;white-space:pre;overflow:hidden"><span style="color:var(--brand);font-weight:800">while</span> (<span style="color:var(--teal);font-weight:800">TestAndSet</span>(&amp;<span style="color:var(--teal);font-weight:800">lock</span>));  <span style="color:var(--muted);font-style:italic">// 返回 false 才算拿到</span>
+    <span style="color:var(--rose);font-style:italic;font-weight:700">临界区代码段...</span>
+<span style="color:var(--teal);font-weight:800">lock</span> = false;               <span style="color:var(--muted);font-style:italic">// 退出区：解锁</span></pre>
+      <div class="figcap" style="margin-bottom:0"><b>优点</b>：原子，适用<b>多 CPU</b>。<b>缺点</b>：不满足<b>让权等待</b> —— 忙等。</div>
+    </div>
+  </div>
+  <div class="c6">
+    <div class="sec a">③ Swap</div>
+    <p style="font-size:var(--fs-body);line-height:1.75;color:var(--ink-2);margin:0 0 10px">一条指令<b>交换两个变量的值</b> —— 把 <code>lock</code> 换进 <code>old</code>，换回来还是 <code>true</code> 就继续转。</p>
+    <div class="figure">
+<div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 6px;letter-spacing:.02em">▸ 硬件原语</div>
+<pre style="margin:0 0 10px;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;white-space:pre;overflow:hidden"><span style="color:var(--teal);font-weight:800">Swap</span> (<span style="color:var(--brand);font-weight:800">bool</span> *a, <span style="color:var(--brand);font-weight:800">bool</span> *b) {          <span style="color:var(--muted);font-style:italic">// 交换两个变量的值</span>
+    <span style="color:var(--brand);font-weight:800">bool</span> temp = *a;                <span style="color:var(--muted);font-style:italic">// 暂存 a</span>
+    *a = *b;
+    *b = temp;
+}</pre>
+<div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 6px;letter-spacing:.02em">▸ 进程怎么用</div>
+<pre style="margin:0 0 10px;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;white-space:pre;overflow:hidden"><span style="color:var(--brand);font-weight:800">bool</span> old = true;                   <span style="color:var(--muted);font-style:italic">// 我想写进 lock 的值</span>
+<span style="color:var(--brand);font-weight:800">while</span> (old == true)                <span style="color:var(--muted);font-style:italic">// 还是 true = 锁被占着</span>
+    <span style="color:var(--teal);font-weight:800">Swap</span> (&amp;<span style="color:var(--teal);font-weight:800">lock</span>, &amp;old);            <span style="color:var(--muted);font-style:italic">// 换到 false 即抢到</span>
+<span style="color:var(--rose);font-style:italic;font-weight:700">临界区代码段</span>...
+<span style="color:var(--teal);font-weight:800">lock</span> = false;                      <span style="color:var(--muted);font-style:italic">// 退出区：解锁</span></pre>
+      <div class="figcap" style="margin-bottom:0"><b>优点</b>：同样原子、同样适用<b>多 CPU</b>。<b>缺点</b>：同样忙等。</div>
+    </div>
+  </div>
+  <div class="c6">
+    <div class="sec r">④ 三者对比</div>
+    <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>方法</th><th>互斥</th><th>让权等待</th><th>关键限制</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">中断屏蔽</td><td class="cat teal">✓</td><td class="cat rose">✗</td><td><b>特权指令 · 只适用单 CPU</b></td></tr>
+        <tr><td class="lv">TestAndSet</td><td class="cat teal">✓</td><td class="cat rose">✗</td><td>忙等（自旋）</td></tr>
+        <tr><td class="lv">Swap</td><td class="cat teal">✓</td><td class="cat rose">✗</td><td>忙等（自旋）</td></tr>
+      </tbody>
+    </table>
+    </div>
+  <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin:14px 0 6px;letter-spacing:.02em">▸ 怎么选</div>
+  <div style="font-size:var(--fs-body);line-height:1.75;color:var(--ink-2);margin:0 0 14px"><b>单 CPU</b> → 关中断；<b>多 CPU</b> → TS / Swap；<b>要不忙等</b> → 信号量。</div>
+  <div class="tip rose"><span class="b">三者一句话分清楚</span><span><b>中断屏蔽</b>：靠<b>不让别人被调度</b>来互斥 —— 关掉中断，CPU 就一直是你的。<br><b>TestAndSet</b>：靠<b>一条指令读 + 写</b>来互斥 —— 返回 <code>false</code> 才算拿到锁。<br><b>Swap</b>：靠<b>一条指令换两个变量</b>来互斥 —— 换到 <code>false</code> 才算拿到锁。真正的解还是要靠<b>信号量</b>。</span></div>
+  </div>
+  </div>
+
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 进程互斥</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

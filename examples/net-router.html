@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 路由器与网络层设备</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.strip .item{font-size:15px;}
+.tbl-wrap table.data{font-size:15px;}
+.tbl-wrap table.data thead th{font-size:14px;padding:11px 16px;}
+.tbl-wrap table.data td{padding:12px 16px;color:var(--ink);}
+.tbl-wrap table.data td.it{font-weight:900;color:var(--ink);white-space:nowrap;}
+.tbl-wrap table.data td.no{color:var(--rose-ink);font-weight:800;}
+.tbl-wrap table.data td.yes{color:var(--teal-ink);font-weight:800;}
+.code{font-family:var(--mono);font-size:14px;background:var(--surface-2);padding:1px 6px;border-radius:5px;border:1px solid var(--line);}
+.vflow{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.vstep{display:flex;gap:13px;align-items:flex-start;padding:11px 17px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);}
+.vstep .n{flex:0 0 23px;height:23px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12.5px;font-weight:900;margin-top:1px;background:var(--brand-soft);color:var(--brand-ink);}
+.vstep .bd{flex:1;min-width:0;font-size:14px;line-height:1.62;color:var(--ink-2);}
+.vstep .bd b{color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · 网络层设备</span>
+    </div>
+    <h1 class="title">路由器：两个平面，干三层的活</h1>
+    <p class="subtitle">路由选择算表、分组转发查表；它隔开的是广播域，交换机只隔开冲突域。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">一句话</span>
+    <span class="item"><b>1 层</b> 拆帧重组</span><span class="sep"></span>
+    <span class="item"><b>4 个</b> 路由表字段</span><span class="sep"></span>
+    <span class="item"><b>最长</b> 前缀匹配</span>
+  </div>
+
+  <div class="sec t">① 机箱里其实是两套东西</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="路由器内部：上半是控制平面，路由选择处理机跑路由协议算出路由表；下半是数据平面，分组从输入端口进来、经交换结构、从输出端口送出；路由表用虚线指向交换结构，决定分组往哪个口走。">
+<defs>
+<linearGradient id="rt-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.05"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.012"/></linearGradient>
+<linearGradient id="rt-ctrl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.13"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.03"/></linearGradient>
+<linearGradient id="rt-data" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.13"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.03"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="284" rx="16" style="fill:url(#rt-panel);stroke:var(--line);stroke-width:1.4"/>
+<text x="56" y="46" style="font-size:14px;font-weight:900;fill:var(--brand-ink)">路由器</text>
+<rect x="56" y="58" width="910" height="86" rx="12" style="fill:url(#rt-ctrl);stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.5"/>
+<rect x="520" y="72" width="150" height="50" rx="9" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.5"/>
+<text x="595" y="102" text-anchor="middle" style="font-size:13.5px;font-weight:900;fill:var(--brand-ink)">路由表</text>
+<text x="76" y="86" style="font-size:14px;font-weight:900;fill:var(--brand-ink)">控制平面：路由选择处理机</text>
+<text x="76" y="112" style="font-size:13px;font-weight:700;fill:var(--ink-2)">跑路由协议 RIP / OSPF / BGP</text>
+<text x="76" y="132" style="font-size:13px;font-weight:700;fill:var(--muted)">周期性交换路由信息，算出并维护这张表</text>
+<text x="56" y="172" style="font-size:13px;font-weight:900;fill:var(--amber-ink)">数据平面：分组转发</text>
+<rect x="56" y="184" width="270" height="88" rx="12" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<text x="191" y="210" text-anchor="middle" style="font-size:13.5px;font-weight:900;fill:var(--ink)">输入端口</text>
+<text x="191" y="234" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">1 物理 · 2 链路 · 3 网络</text>
+<text x="191" y="256" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:var(--muted)">拆帧、查转发表、排队缓冲</text>
+<rect x="366" y="196" width="290" height="64" rx="12" style="fill:url(#rt-data);stroke:color-mix(in srgb, var(--amber) 42%, transparent);stroke-width:1.5"/>
+<text x="511" y="222" text-anchor="middle" style="font-size:13.5px;font-weight:900;fill:var(--amber-ink)">交换结构</text>
+<text x="511" y="246" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:var(--muted)">路由器内部的「网络」</text>
+<rect x="696" y="184" width="270" height="88" rx="12" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<text x="831" y="210" text-anchor="middle" style="font-size:13.5px;font-weight:900;fill:var(--ink)">输出端口</text>
+<text x="831" y="234" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">重新封装成帧</text>
+<text x="831" y="256" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:var(--muted)">按下一跳的 MAC 发出去</text>
+<path d="M 330 228 H 358" style="fill:none;stroke:var(--amber);stroke-width:2.4"/>
+<polygon points="368,228 356,222 356,234" style="fill:var(--amber)"/>
+<path d="M 660 228 H 688" style="fill:none;stroke:var(--amber);stroke-width:2.4"/>
+<polygon points="698,228 686,222 686,234" style="fill:var(--amber)"/>
+<path d="M 595 126 V 186" style="fill:none;stroke:var(--brand);stroke-width:1.8;stroke-dasharray:5 4"/><polygon points="595,196 589,184 601,184" style="fill:var(--brand)"/>
+<text x="610" y="164" style="font-size:12.5px;font-weight:800;fill:var(--brand-ink)">按表选口</text><text x="700" y="100" style="font-size:13px;font-weight:700;fill:var(--muted)">这张表是控制平面与转发平面的接口</text>
+</svg>
+    <div class="figcap">控制平面「想得慢、想得远」，数据平面「只查表、要够快」—— 这张表是两者唯一的接口。</div>
+  </div>
+
+  <div class="sec">② 谁能隔开冲突域、谁能隔开广播域</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>设备</th><th>工作在哪层</th><th>冲突域</th><th>广播域</th></tr></thead>
+      <tbody>
+        <tr><td class="it">集线器 / 中继器</td><td>第 1 层 · 物理层</td><td class="no">不隔离</td><td class="no">不隔离</td></tr>
+        <tr><td class="it">网桥 / 交换机</td><td>第 2 层 · 链路层</td><td class="yes">隔离</td><td class="no">不隔离</td></tr>
+        <tr><td class="it">路由器</td><td>第 3 层 · 网络层</td><td class="yes">隔离</td><td class="yes">隔离</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec a">③ 路由表就四列，最后一列叫默认路由</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>目的网络 IP</th><th>子网掩码</th><th>下一跳 IP</th><th>接口</th></tr></thead>
+      <tbody>
+        <tr><td class="it">202.114.1.0</td><td>255.255.255.0</td><td>直连</td><td>E1</td></tr>
+        <tr><td class="it">202.114.2.0</td><td>255.255.255.0</td><td>直连</td><td>L0</td></tr>
+        <tr><td class="it">202.114.3.0</td><td>255.255.255.0</td><td>202.114.2.2</td><td>L0</td></tr>
+        <tr><td class="it">0.0.0.0</td><td>0.0.0.0</td><td>202.114.2.2</td><td>L0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tip"><span class="b">为什么 0.0.0.0/0 能当「默认」</span>掩码全 0，和任何目的 IP 逐位与都得 0，永远匹配得上；但它的前缀长度是 <span class="code">0</span>，<strong>最长前缀匹配</strong>时会排在所有具体路由的最后 —— 只在「谁都不匹配」时才用它。</div>
+
+  <div class="sec">④ 一个分组穿过路由器：四步</div>
+  <div class="vflow">
+    <div class="vstep"><span class="n">1</span><div class="bd"><b>拆帧</b>：输入端口在物理层收比特，链路层剥掉帧头帧尾，取出 IP 数据报；帧有错就直接丢。</div></div>
+    <div class="vstep"><span class="n">2</span><div class="bd"><b>查表</b>：用目的 IP 和表里每条掩码逐位与，取<strong>最长前缀</strong>匹配的那条，得到输出接口和下一跳 IP。</div></div>
+    <div class="vstep"><span class="n">3</span><div class="bd"><b>换头</b>：TTL 减 1 并重算首部检验和；用 ARP 拿到下一跳的 MAC，改写成新的目的 MAC。</div></div>
+    <div class="vstep"><span class="n">4</span><div class="bd"><b>送出</b>：按输出接口的链路层协议重新封装成帧，从物理层发出去。</div></div>
+  </div>
+
+  <div class="tip"><span class="b">「路由器实现了物理层、数据链路层、网络层」到底什么意思</span>它能收能发比特（物理层）、能识别并拆装帧和 MAC（链路层）、能读 IP 首部并查表决策（网络层）。正因为要在出口<strong>重新封装</strong>，它才能把以太网和 PPP 这种异构链路接起来。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · 网络层设备</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>
+
+
+

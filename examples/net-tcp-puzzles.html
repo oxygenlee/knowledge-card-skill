@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 本章疑难点</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.wall{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px;}
+.wall>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px 19px 17px;}
+.wall h4{margin:0 0 8px;font-size:16px;font-weight:900;color:var(--ink);line-height:1.4;display:flex;gap:9px;align-items:flex-start;}
+.wall h4 i{flex:0 0 auto;font-style:normal;font-family:var(--mono);font-size:12px;font-weight:900;color:var(--brand-ink);
+  background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 22%, transparent);border-radius:7px;padding:2px 7px;margin-top:2px;}
+.wall p{margin:0;font-size:14.5px;line-height:1.66;color:var(--ink-2);}
+.wall p b{color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+<div class="head">
+<div class="pill-row">
+<span class="pill">计算机网络</span>
+<span class="pill teal">传输层</span>
+<span class="pill ghost">核心知识点 · 本章疑难点</span>
+</div>
+<h1 class="title">六个疑难点，一句话定论</h1>
+<p class="subtitle">最容易被追问的六个点，每条给一句能直接说出口的结论。</p>
+</div>
+
+<div class="essence">
+<span class="tag">一句话</span>
+<p>这些问题的答案都只有一句：<em>TCP 在不可靠的 IP 上做可靠</em>，<em class="g">每一处设计都是在补一个具体的窟窿</em>。</p>
+</div>
+
+<div class="sec">① 六条：先说结论，再给一句理由</div>
+<div class="wall">
+<div>
+<h4><i>01</i>MSS 不是越大越好，也不是越小越好</h4>
+<p>目标是<b>别让 IP 分片</b>：太小则 40 B 首部（TCP 20 + IP 20）占比过高、利用率直线下降；太大则超过链路 MTU 要分片，丢一片就得整段重传。所以应<b>尽可能大，但不发生分片</b>；正因路径 MTU 难以确定，才定下默认 MSS=536 B。</p>
+</div>
+<div>
+<h4><i>02</i>TCP 既不是纯 GBN，也不是纯 SR</h4>
+<p>用累积确认像 GBN；但接收方<b>不丢弃失序的报文段</b>，而是缓存下来并反复发冗余 ACK，发送方只重传丢掉的那一个 —— 这一点又像 SR。开了 SACK 选项就更接近 SR。所以是<b>两者的混合</b>。</p>
+</div>
+<div>
+<h4><i>03</i>超时退到 1，冗余 ACK 只减半</h4>
+<p>前者说明<b>连一个确认都没回来</b>，网络可能严重拥塞，必须重罚；后者说明<b>后面的包都到了</b>，网络还通，只需适度退让。惩罚力度不同，是因为反映的拥塞程度不同。</p>
+</div>
+<div>
+<h4><i>04</i>两次握手挡不住失效的旧 SYN</h4>
+<p>旧连接请求滞留在网络里，迟到后若只握两次，服务器会立刻认为连接已建立并<b>一直等数据</b>，白白占用资源；三次握手时，客户能凭确认号发现这是旧请求，直接丢弃不回 ACK。</p>
+</div>
+<div>
+<h4><i>05</i>初始序号必须随机、随时间递增</h4>
+<p>若每次都从同一个值开始，旧连接滞留的报文段可能刚好落进新连接的接收窗口，被当成新数据收下。用<b>随时间递增的随机初始序号</b>，才能让迟到的旧报文段落在窗口之外。</p>
+</div>
+<div>
+<h4><i>06</i>底层无差错，TCP 的可靠也不多余</h4>
+<p>链路不出错，<b>IP 层本身仍是无连接、不可靠的</b>：独立选路会失序、路由环路让 TTL 归零被丢、路由器拥塞会丢包。这些都与链路差错无关，所以仍需序号、确认、重传来兜底。</p>
+</div>
+</div>
+
+<div class="foot">
+<span>计算机网络 · 传输层 · 本章小结及疑难点</span>
+<span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 停止等待协议</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.four .who{position:relative;overflow:hidden;padding:13px 16px 14px}
+.four .who::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--acc,var(--brand))}
+.four .who .k{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--muted);margin:2px 0 9px}
+.four .who .big{font-size:25px;font-weight:900;line-height:1.1;letter-spacing:-.015em;color:var(--acc,var(--brand-ink));margin-bottom:7px;white-space:nowrap}
+.four .who .big em{font-style:normal;font-size:15px;font-weight:800;letter-spacing:0;color:var(--muted);padding:0 2px}
+.four .who .note{font-size:9.5px;line-height:1.55;color:var(--muted);font-weight:700}
+.tbl-wrap table.data sup,.tbl-wrap table.data sub{font-size:.72em;line-height:0;font-weight:700}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层</span>
+      <span class="pill ghost">核心知识点 · 停止等待协议 S-W</span>
+    </div>
+    <h1 class="title">停止等待协议 S-W</h1>
+    <p class="subtitle">三个协议<b>同一套骨架</b>，只是参数不同。这一张看 S-W 的<b>四根柱子</b>怎么立。</p>
+  </div>
+
+  <div class="sec">① 四根柱子，一个不少</div>
+  <div class="four">
+    <div class="who" style="--acc:var(--teal)">
+      <div class="k">滑动窗口</div>
+      <div class="big">1 <em>/</em> 1</div>
+      <div class="note">发窗口 / 收窗口，同一刻只有一帧在路上</div>
+    </div>
+    <div class="who" style="--acc:var(--teal)">
+      <div class="k">确认机制</div>
+      <div class="big">逐帧</div>
+      <div class="note">收对了回 ACK<sub>i</sub>，收错回 NAK<sub>i</sub></div>
+    </div>
+    <div class="who" style="--acc:var(--amber)">
+      <div class="k">重传机制</div>
+      <div class="big">超时</div>
+      <div class="note">只有超时重传，等不到 ACK<sub>i</sub> 就重发这一帧</div>
+    </div>
+    <div class="who" style="--acc:var(--brand)">
+      <div class="k">帧编号</div>
+      <div class="big">1 bit</div>
+      <div class="note">1 + 1 = 2，正好用满 2¹</div>
+    </div>
+  </div>
+
+  <div class="sec a">② 一帧去、一帧回，周期就是这四段</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按一组具体参数画的时序图。帧长一千比特，链路速率两兆比特每秒，所以一个帧的发送时延是零点五毫秒；单向传播一点五毫秒，往返就是三毫秒；确认帧两百比特，发送时延零点一毫秒。图下时间尺把这四段按真实比例画出来，合起来三点六毫秒就是一个周期。"><path d="M 140 90 H 1000" style="fill:none;stroke:var(--line-strong);stroke-width:1.2"/><polygon points="1010,90 1000,86 1000,94" style="fill:var(--muted)"/><path d="M 140 190 H 1000" style="fill:none;stroke:var(--line-strong);stroke-width:1.2"/><polygon points="1010,190 1000,186 1000,194" style="fill:var(--muted)"/><text x="1018" y="94" text-anchor="start" style="font-family:ui-monospace,Consolas,monospace;font-size:10.5px;fill:var(--muted);font-weight:800">t</text><text x="1018" y="194" text-anchor="start" style="font-family:ui-monospace,Consolas,monospace;font-size:10.5px;fill:var(--muted);font-weight:800">t</text><path d="M 150 74 V 228" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 5;opacity:.55"/><path d="M 200 74 V 228" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 5;opacity:.55"/><path d="M 350 74 V 228" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 5;opacity:.55"/><path d="M 510 74 V 228" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 5;opacity:.55"/><text x="20" y="95" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:900">发送方</text><text x="20" y="195" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:900">接收方</text><polygon points="150,90 200,90 350,190 300,190" style="fill:color-mix(in srgb, var(--teal) 38%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><text x="175" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">帧0</text><polygon points="350,190 360,190 510,90 500,90" style="fill:color-mix(in srgb, var(--amber) 40%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><text x="390" y="210" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">ACK0</text><polygon points="510,90 560,90 710,190 660,190" style="fill:color-mix(in srgb, var(--brand) 38%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><text x="540" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">帧1（下一轮）</text><rect x="150" y="232" width="50" height="20" style="fill:color-mix(in srgb, var(--teal) 60%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><rect x="200" y="232" width="150" height="20" style="fill:color-mix(in srgb, var(--amber) 30%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><rect x="350" y="232" width="10" height="20" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><rect x="360" y="232" width="150" height="20" style="fill:color-mix(in srgb, var(--amber) 30%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><text x="175" y="226" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">TD 0.5</text><text x="275" y="226" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">去程 1.5 ms</text><text x="355" y="226" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">TA</text><text x="435" y="226" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">回程 1.5 ms</text><path d="M 150 270 V 264 H 510 V 270" style="fill:none;stroke:var(--rose);stroke-width:1.4"/><text x="330" y="284" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:900">一个周期 = TD + RTT + TA = 0.5 + 3 + 0.1 = 3.6 ms</text><text x="150" y="314" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">U = TD ÷ 一个周期 = 0.5 ÷ 3.6 ≈ 14%</text><text x="20" y="24" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">例：帧 1000 bit，链路 2 Mb/s → TD 0.5 ms　单向 1.5 ms → RTT 3 ms　ACK 200 bit → TA 0.1 ms</text></svg>
+    <div class="figcap"><b>时间尺把 3.6 ms 按真实比例拆成四段</b>：<b>TD 0.5</b>（发帧）+ <b>去程 1.5</b> + <b>TA 0.1</b>（回 ACK）+ <b>回程 1.5</b>。这 3.6 ms 里只有 <b>0.5 ms</b> 在真正发数据，所以 <b>U = 0.5 ÷ 3.6 ≈ 14%</b>。右边那条是下一轮 —— <b>必须等 ACK0 回到发送方，帧 1 才能上路</b>，这就是「一次只放一帧出去」的代价。</div>
+  </div>
+
+  <div class="sec t">③ 四种异常，一一对应</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>出了什么事</th><th>接收方怎么做</th><th>发送方怎么做</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">数据帧丢了</td><td>什么也收不到</td><td>超时，重传这一帧</td></tr>
+      <tr><td class="lv">数据帧出错</td><td>丢弃，回 <b>NAK</b></td><td>收到 NAK，<b>立刻</b>重传，不用等超时</td></tr>
+      <tr><td class="lv">ACK 丢了</td><td>收到重复帧，丢弃它，<b>再回一次 ACK</b></td><td>超时，重传这一帧</td></tr>
+      <tr><td class="lv">ACK 迟到</td><td>收到重复帧，丢弃它，再回一次 ACK</td><td>已重传过，迟到的 ACK <b>直接忽略</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · 停止等待协议</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 开放定址法：线性探测与堆积</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">数据结构</span>
+    <span class="pill">第7章 查找</span>
+    <span class="pill">7.5.3 开放定址法</span>
+  </div>
+  <h1 class="title">线性探测：表尾回绕，堆积越积越长</h1>
+  <p class="subtitle">撞了往后挪一格，让出的空位又被别人占；雪球就这样滚起来</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>1,2,…,m−1</b>增量</span><span class="sep"></span><span class="item"><b>%m</b>回绕</span><span class="sep"></span><span class="item"><b>2.5</b>教材例 ASL</span></div>
+
+<div class="sec">① 12 个关键字连成一片，从 1 号挤到 12 号</div>
+<div class="figure"><svg viewBox="0 0 1040 380" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="340" rx="16" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>
+<rect x="42" y="80" width="56" height="96" rx="10" style="fill:var(--surface-2);stroke:var(--line-strong);stroke-width:1.2"/>
+<rect x="102" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="162" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="222" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="282" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="342" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="402" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="462" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="522" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="582" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="642" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="702" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="762" y="80" width="56" height="96" rx="10" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<rect x="822" y="80" width="56" height="96" rx="10" style="fill:var(--surface-2);stroke:var(--line-strong);stroke-width:1.2"/>
+<rect x="882" y="80" width="56" height="96" rx="10" style="fill:var(--surface-2);stroke:var(--line-strong);stroke-width:1.2"/>
+<rect x="942" y="80" width="56" height="96" rx="10" style="fill:var(--surface-2);stroke:var(--line-strong);stroke-width:1.2"/>
+<path d="M970,176 L970,300 L70,300 L70,182" style="fill:none;stroke:var(--brand);stroke-width:1.8;color:var(--brand);stroke-linecap:true;stroke-linejoin:round" marker-end="url(#arw)"/>
+<line x1="100" y1="216" x2="100" y2="224" style="stroke:var(--amber);stroke-width:1.6;color:var(--amber)"/>
+<line x1="100" y1="224" x2="820" y2="224" stroke-dasharray="7 5" style="stroke:var(--amber);stroke-width:1.6;color:var(--amber)"/>
+<line x1="820" y1="216" x2="820" y2="224" style="stroke:var(--amber);stroke-width:1.6;color:var(--amber)"/>
+<text x="70" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--muted)">0</text>
+<text x="130" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">1·14</text>
+<text x="190" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">2·01</text>
+<text x="250" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">3·68</text>
+<text x="310" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">4·27</text>
+<text x="370" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">5·55</text>
+<text x="430" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">6·19</text>
+<text x="490" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">7·20</text>
+<text x="550" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">8·84</text>
+<text x="610" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">9·79</text>
+<text x="670" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">10·23</text>
+<text x="730" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">11·11</text>
+<text x="790" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--amber-ink)">12·10</text>
+<text x="850" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--muted)">13</text>
+<text x="910" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--muted)">14</text>
+<text x="970" y="132" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;font-weight:900;fill:var(--muted)">15</text></svg><div class="figcap">表长 m = 16，H(key) = key % 13，格子里写的是「地址·关键字」。本来只该占 1、3、6、7、10、11 这几个落点，结果 1~12 被填成一整条连续区 —— 这就是堆积；底部箭头是探到表尾 15 之后回绕到 0 号地址。</div></div>
+
+<div class="sec t">② 探测序列与堆积怎么算出来</div>
+<div class="kvs">
+  <div class="k">探测序列</div><div class="v">初始地址 H₀ = H(key)；第 i 次撞上就换 <span class="fm">Hᵢ = (H(key) + dᵢ) % m</span>，一直试到某个 H_k 是空单元，那就是它的落脚点</div>
+  <div class="k">字母是什么</div><div class="v">H(key) = 散列函数算出的初始地址；dᵢ = 第 i 次探测的增量；m = 散列表表长；i = 1,2,…,k，且探测次数上限 <b>k ≤ m−1</b></div>
+  <div class="k">线性探测的增量</div><div class="v">dᵢ = <b>1,2,…,m−1</b>：撞了就顺序看下一个单元，探到表尾 m−1 之后回绕到 0 —— 只要表没满，一定能找到空位</div>
+  <div class="k">堆积怎么长出来</div><div class="v">本该落在 i 的同义词被存进 <b>i+1</b>，本来就该在 i+1 的元素被迫让到 <b>i+2</b>，一路顶下去；同义词挤走非同义词，查找就得多比好几下</div>
+  <div class="k">教材例 ASL</div><div class="v">(1×6 + 2 + 3×3 + 4 + 9) / 12 = 30 / 12 = <b>2.5</b>：6 个关键字一次就中，79 却要一路探到第 9 次</div>
+  <div class="k">删除只能打标记</div><div class="v">直接物理删除会<b>截断同义词的查找路径</b>，让后面的查找误判失败；必须留删除标记做逻辑删除，标记攒多了表就「看似满、其实空」</div>
+</div>
+
+<div class="sec a">③ 增量序列一换，性格就变</div>
+<div class="cols">
+  <div class="px p2"><div class="bhead"><i>线性探测</i><b>表未满必找到</b></div><span>增量 1,2,…,m−1 正好走遍所有偏移，只要还剩一个空位就一定能停下；代价是堆积。</span></div>
+  <div class="px p2"><div class="bhead"><i>平方探测</i><b>m 须是 4k+3 的素数</b></div><span>增量取 1²、−1²、2²、−2²…，能打散堆积，但扫不全表 —— 至少还能覆盖一半地址空间。</span></div>
+  <div class="px p3"><div class="bhead"><i>双散列法</i><b>增量 i·H₂(key)</b></div><span>第二个散列函数专门算「一跳多远」，步子随关键字变，不容易扎堆。</span></div>
+  <div class="px p3"><div class="bhead"><i>伪随机序列法</i><b>dᵢ 取第 i 个伪随机数</b></div><span>增量由伪随机数生成器给出，看上去是随机乱跳，但同一序列是可复现的。</span></div>
+</div>
+
+<div class="foot">
+  <span>数据结构 · 查找 · 开放定址法：线性探测与堆积</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

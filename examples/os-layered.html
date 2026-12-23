@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 分层结构</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">操作系统概述 · 操作系统结构</span>
+      <span class="pill ghost">核心知识点 · 分层结构</span>
+    </div>
+    <h1 class="title">分层结构：单向依赖 —— 好换层，但不灵活</h1>
+    <p class="subtitle">第 n 层<strong>只能调第 n−1 层</strong> —— 调用关系被<strong>定死</strong>。这既带来「<strong>换掉一整层都不影响别人</strong>」的好处，也带来「<strong>不灵活</strong>」和「<strong>效率低</strong>」两个代价。</p>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">① 分层的调用规则：只能逐层往下</div>
+    <div class="figure">
+    <svg viewBox="0 0 500 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="分层结构的调用规则：四层加一层裸机自上而下叠放，每层只能用向下箭头调用紧邻的下一层；左侧一条从第 1 层绕到第 3 层的箭头被打上叉，表示不能跨层、也不能向上调用">
+      <rect x="152" y="20" width="280" height="50" rx="10" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:color-mix(in srgb, var(--brand) 55%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="292" y="52" text-anchor="middle">第 4 层</text>
+      <rect x="152" y="90" width="280" height="50" rx="10" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:color-mix(in srgb, var(--brand) 38%, transparent);stroke-width:1.2"/>
+      <text class="bt" x="292" y="122" text-anchor="middle">第 3 层</text>
+      <rect x="152" y="160" width="280" height="50" rx="10" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:color-mix(in srgb, var(--brand) 38%, transparent);stroke-width:1.2"/>
+      <text class="bt" x="292" y="192" text-anchor="middle">第 2 层</text>
+      <rect x="152" y="230" width="280" height="50" rx="10" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:color-mix(in srgb, var(--brand) 38%, transparent);stroke-width:1.2"/>
+      <text class="bt" x="292" y="262" text-anchor="middle">第 1 层</text>
+      <rect x="152" y="300" width="280" height="50" rx="10" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:color-mix(in srgb, var(--brand) 38%, transparent);stroke-width:1.2"/>
+      <text class="bt" x="292" y="332" text-anchor="middle">裸机 / 硬件</text>
+      <path d="M 292 70 V 82" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="292,90 286,78 298,78" style="fill:var(--muted)"/>
+      <path d="M 292 140 V 152" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="292,160 286,148 298,148" style="fill:var(--muted)"/>
+      <path d="M 292 210 V 222" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="292,230 286,218 298,218" style="fill:var(--muted)"/>
+      <path d="M 292 280 V 292" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="292,300 286,288 298,288" style="fill:var(--muted)"/>
+      <path d="M 152 255 H 78 V 115 H 140" style="fill:none;stroke:var(--rose);stroke-width:2.2"/>
+      <polygon points="152,115 140,109 140,121" style="fill:var(--rose)"/>
+      <path d="M 68 175 L 88 195 M 88 175 L 68 195" style="fill:none;stroke:var(--rose);stroke-width:3"/>
+      <text class="bd" x="250" y="386" text-anchor="middle" style="fill:var(--brand-ink)">✔ 只能调用紧邻的下一层</text>
+      <text class="bd" x="250" y="414" text-anchor="middle" style="fill:var(--rose-ink)">✗ 不能跨层，也不能向上调用</text>
+    </svg>
+    <div class="figcap">虚线框外那条绕上去的红箭头就是被禁掉的路 —— <strong>分层不灵活，根子就在这儿</strong>。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">② 三条要点，别搞混</div>
+    <div class="three stack">
+      <div class="who tag"><h4>单向依赖：特点</h4><div class="src">第 n 层只能用第 n−1 层</div>
+        <p>层次一旦定好，<strong>调用关系就固定了</strong> —— 不能跨层、不能向上。这就是它<strong>「不灵活」的根源</strong>，也是它和其它结构最容易混的地方。</p></div>
+      <div class="who idx"><h4>好换整层：优点</h4><div class="src">只要不改「层间接口」</div>
+        <p>加一层、换一层、换掉一层里的模块，<strong>都不影响其他层</strong> → <strong>易于扩充和维护</strong>；结构清晰，便于<strong>自底向上</strong>逐层调试与验证。</p></div>
+      <div class="who idx"><h4>不灵活 + 效率低：缺点</h4><div class="src">两个代价</div>
+        <p>① 依赖关系被定死，<strong>不够灵活</strong>；② 每执行一个功能都要<strong>自上而下穿越多层</strong>，层层传递增加开销 → <strong>系统效率较低</strong>。</p></div>
+    </div>
+    <div class="tip rose"><span class="b">最容易错的一句</span><span>别把「<b>容易替换一层</b>」说成「<b>依赖关系灵活</b>」—— 恰恰相反：<b>正因为依赖关系被定死了，换掉一整层才安全</b>（前提是不动层间接口）。<br><b>「灵活」是模块化的词</b>；分层的词是「<b>清晰 · 好换整层 · 但不灵活 · 效率低</b>」。</span></div>
+  </div>
+  </div>
+
+  <div class="sec a">③ 和模块化怎么分</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>对比</th><th>分层结构</th><th>模块化</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">调用关系</td><td><b>单向</b>：第 n 层只能用第 n−1 层</td><td><b>任意</b>：模块之间互相调，不分上下级</td></tr>
+        <tr><td class="lv">依赖关系</td><td><b>固定死板</b> —— 层次一定，关系就定</td><td><b>灵活</b> —— 想连谁就连谁</td></tr>
+        <tr><td class="lv">优点</td><td>结构清晰；<b>不改层间接口就能加 / 换整层</b></td><td>便于<b>增删改</b>、灵活、可并行开发</td></tr>
+        <tr><td class="lv">缺点</td><td><b>不够灵活</b>；<b>效率低</b>（功能要层层穿越）</td><td>接口约束不严，<b>可靠性难保证</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 操作系统概述 · 操作系统结构</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

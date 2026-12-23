@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · I/O 接口</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">输入/输出系统 · I/O 接口</span>
+      <span class="pill ghost">核心知识点 · 结构与工作原理</span>
+    </div>
+    <h1 class="title">I/O 接口：数据、状态、控制 三个端口各管一件事</h1>
+    <p class="subtitle">它夹在<strong>系统总线</strong>和<strong>外设</strong>之间 —— 主机这边是三个<strong>端口</strong>，设备那边是一条<strong>设备线</strong>，中间靠<strong>地址译码 + 控制逻辑</strong>把两边接上。</p>
+  </div>
+
+  <div class="sec">① 结构：左边总线、右设备，中间这块就是接口</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="I/O 接口的结构：左侧是 CPU 和主存，通过数据总线、地址总线、控制总线接到中间的 I/O 接口；接口内部有数据缓冲寄存器（数据端口）、状态寄存器（状态端口）、控制寄存器（控制端口）以及地址译码和控制逻辑；右侧通过数据线、控制线、状态线连接外设">
+      <rect class="bx bx-plain" x="20" y="150" width="180" height="100" rx="12"/>
+      <text class="bt" x="110" y="206" text-anchor="middle">CPU / 主存</text>
+      <path d="M 200 165 H 274" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="280,165 268,159 268,171" style="fill:var(--muted)"/>
+      <path d="M 200 200 H 274" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="280,200 268,194 268,206" style="fill:var(--muted)"/>
+      <path d="M 200 235 H 274" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="280,235 268,229 268,241" style="fill:var(--muted)"/>
+      <text class="bd" x="237" y="155" text-anchor="middle">数据总线</text>
+      <text class="bd" x="237" y="190" text-anchor="middle">地址总线</text>
+      <text class="bd" x="237" y="225" text-anchor="middle">控制总线</text>
+      <rect class="bx bx-plain" x="280" y="30" width="540" height="310" rx="14"/>
+      <text class="zone-t" x="302" y="56">I / O   接   口</text>
+      <rect x="300" y="76" width="240" height="110" rx="12" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+      <text class="bt" x="420" y="124" text-anchor="middle">数据缓冲寄存器</text>
+      <text class="bd" x="420" y="154" text-anchor="middle">数据端口（双向）</text>
+      <rect x="560" y="76" width="240" height="110" rx="12" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text class="bt" x="680" y="124" text-anchor="middle">状态寄存器</text>
+      <text class="bd" x="680" y="154" text-anchor="middle">状态端口（只读）</text>
+      <rect x="300" y="202" width="240" height="110" rx="12" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+      <text class="bt" x="420" y="250" text-anchor="middle">控制寄存器</text>
+      <text class="bd" x="420" y="280" text-anchor="middle">控制端口（只写）</text>
+      <rect x="560" y="202" width="240" height="110" rx="12" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:var(--rose);stroke-width:1.8"/>
+      <text class="bt" x="680" y="250" text-anchor="middle">地址译码 · 控制逻辑</text>
+      <text class="bd" x="680" y="280" text-anchor="middle">认地址 · 定时序 · 管握手</text>
+      <path d="M 820 165 H 894" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="900,165 888,159 888,171" style="fill:var(--muted)"/>
+      <path d="M 820 200 H 894" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="900,200 888,194 888,206" style="fill:var(--muted)"/>
+      <path d="M 894 235 H 826" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="820,235 832,229 832,241" style="fill:var(--muted)"/>
+      <text class="bd" x="860" y="155" text-anchor="middle">数据线</text>
+      <text class="bd" x="860" y="190" text-anchor="middle">控制线</text>
+      <text class="bd" x="860" y="225" text-anchor="middle">状态线</text>
+      <rect class="bx bx-plain" x="900" y="150" width="120" height="100" rx="12"/>
+      <text class="bt" x="960" y="206" text-anchor="middle">外设</text>
+    </svg>
+    <div class="figcap">左三根是<strong>系统总线</strong>（主机侧），右三根是<strong>设备线</strong>（设备侧）—— 接口就是这两组线中间的"翻译 + 缓冲"。</div>
+  </div>
+
+  <div class="sec a">② 工作原理：CPU 输出一个数据的四步</div>
+  <div class="pipeline">
+    <div class="pstep t"><div class="k">第 1 步 · 选设备</div><div class="h">地址译码挑中它</div><div class="d">CPU 把接口地址送上<strong>地址总线</strong>，接口里的<strong>地址译码</strong>认出"这是在叫我"，再按低位选中是哪一个端口。</div></div>
+    <div class="pstep t"><div class="k">第 2 步 · 送数据</div><div class="h">先落进数据缓冲</div><div class="d">CPU 把数据送上<strong>数据总线</strong>，写进<strong>数据缓冲寄存器 DBR</strong> —— 主机这一拍就算交差了。</div></div>
+    <div class="pstep b"><div class="k">第 3 步 · 发命令</div><div class="h">控制寄存器接下这一单</div><div class="d">CPU 发写命令，写进<strong>控制寄存器 CR</strong>；接口的<strong>控制逻辑</strong>随即启动，把<strong>状态寄存器</strong>置成"忙"。</div></div>
+    <div class="pstep end"><div class="k">第 4 步 · 交给设备</div><div class="h">按外设的节奏慢慢送</div><div class="d">接口照外设自己的<strong>速率和格式</strong>，把 DBR 里的数据逐字节 / 逐位送出去；送完把状态改回<strong>就绪</strong>，CPU 读状态或收到<strong>中断</strong>就知道完成了。</div></div>
+  </div>
+
+  <div class="sec r">③ 一条判据：CPU 该敲哪个口</div>
+  <div class="strip">
+    <span class="label">看方向</span>
+    <span class="sep"></span>
+    <span class="item">CPU 要<b>读</b>它的内容 → 状态端口</span>
+    <span class="sep"></span>
+    <span class="item">CPU 要往里<b>写命令</b> → 控制端口</span>
+    <span class="sep"></span>
+    <span class="item">两个方向都要走 → 数据端口</span>
+  </div>
+
+  <div class="tip teal"><span class="b">为什么非要这么一块东西</span><span>主机和设备之间横着三道坎 —— <b>速度</b>差几个数量级、<b>数据格式</b>不一样（串行 ↔ 并行）、<b>时序</b>不同步。接口就是来抹平这三样的：<b>缓冲</b>管速度、<b>格式转换</b>管格式、<b>握手联络</b>管时序。</span></div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 输入/输出系统 · I/O 接口</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

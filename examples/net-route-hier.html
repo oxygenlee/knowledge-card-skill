@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 分层次的路由选择</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.strip .item{font-size:15px;}
+.tbl-wrap table.data{font-size:15px;}
+.tbl-wrap table.data thead th{font-size:14px;padding:11px 16px;}
+.tbl-wrap table.data td{padding:12px 16px;color:var(--ink);}
+.tbl-wrap table.data td.it{font-weight:900;color:var(--ink);white-space:nowrap;}
+.bcards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:14px;}
+.bcards>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 17px 15px;}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.bhead i{font-style:normal;font-size:16px;font-weight:900;color:var(--ink);line-height:1.35;}
+.bhead b{flex:0 0 auto;font-size:13px;font-weight:900;padding:3px 11px;border-radius:999px;line-height:1.35;}
+.bcards span{font-size:14.5px;color:var(--ink-2);line-height:1.6;}
+.p1 b{background:color-mix(in srgb, var(--brand) 12%, var(--surface));color:var(--brand-ink);border:1px solid var(--brand);}
+.p2 b{background:color-mix(in srgb, var(--teal) 14%, var(--surface));color:var(--teal-ink);border:1px solid var(--teal);}
+.p3 b{background:color-mix(in srgb, var(--amber) 15%, var(--surface));color:var(--amber-ink);border:1px solid var(--amber);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · 分层次路由</span>
+    </div>
+    <h1 class="title">分层路由：域内算最短，域间讲策略</h1>
+    <p class="subtitle">AS 内自己挑协议，AS 间只求「到得了」—— 规模和政策都不允许算最优。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">一句话</span>
+    <span class="item"><b>AS</b> 自治系统</span><span class="sep"></span>
+    <span class="item"><b>IGP</b> 域内：RIP / OSPF</span><span class="sep"></span>
+    <span class="item"><b>EGP</b> 域间：BGP</span>
+  </div>
+
+  <div class="sec t">① 互联网被切成一个个 AS</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两个自治系统并列：AS1 内部三个路由器跑域内协议 IGP，右边是边界路由器；AS2 内部同样跑 IGP。两个边界路由器之间用外部网关协议 BGP 交换路由信息，跨越 AS 的那条链路上只有 eBGP 会话。">
+<defs>
+<linearGradient id="hr-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.05"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.012"/></linearGradient>
+<linearGradient id="hr-as" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.12"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.03"/></linearGradient>
+<linearGradient id="hr-rt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--surface)" stop-opacity="1"/><stop offset="1" stop-color="var(--surface-2)" stop-opacity="1"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="290" rx="16" style="fill:url(#hr-panel);stroke:var(--line);stroke-width:1.4"/>
+<rect x="52" y="66" width="360" height="192" rx="58" style="fill:url(#hr-as);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.6"/>
+<rect x="628" y="66" width="360" height="192" rx="58" style="fill:url(#hr-as);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.6"/>
+<text x="232" y="52" text-anchor="middle" style="font-size:15px;font-weight:900;fill:var(--teal-ink)">自治系统 AS1</text>
+<text x="808" y="52" text-anchor="middle" style="font-size:15px;font-weight:900;fill:var(--teal-ink)">自治系统 AS2</text>
+<text x="232" y="286" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--muted)">内部跑 IGP：RIP 或 OSPF</text>
+<text x="808" y="286" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--muted)">内部跑 IGP：用哪个自己定</text>
+<path d="M 148 116 L 336 152" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<path d="M 148 208 L 336 174" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<path d="M 120 138 V 186" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<circle cx="120" cy="112" r="26" style="fill:url(#hr-rt);stroke:var(--line-strong);stroke-width:1.8"/>
+<text x="120" y="117" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:900;fill:var(--ink)">R1</text>
+<circle cx="120" cy="212" r="26" style="fill:url(#hr-rt);stroke:var(--line-strong);stroke-width:1.8"/>
+<text x="120" y="217" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:900;fill:var(--ink)">R2</text>
+<circle cx="362" cy="163" r="28" style="fill:url(#hr-rt);stroke:var(--brand);stroke-width:2.2"/>
+<text x="362" y="160" text-anchor="middle" style="font-size:12px;font-weight:900;fill:var(--brand-ink)">边界</text>
+<text x="362" y="176" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:900;fill:var(--brand-ink)">R3</text>
+<path d="M 892 116 L 704 152" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<path d="M 892 208 L 704 174" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<path d="M 920 138 V 186" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<circle cx="920" cy="112" r="26" style="fill:url(#hr-rt);stroke:var(--line-strong);stroke-width:1.8"/>
+<text x="920" y="117" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:900;fill:var(--ink)">R4</text>
+<circle cx="920" cy="212" r="26" style="fill:url(#hr-rt);stroke:var(--line-strong);stroke-width:1.8"/>
+<text x="920" y="217" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:900;fill:var(--ink)">R5</text>
+<circle cx="678" cy="163" r="28" style="fill:url(#hr-rt);stroke:var(--brand);stroke-width:2.2"/>
+<text x="678" y="160" text-anchor="middle" style="font-size:12px;font-weight:900;fill:var(--brand-ink)">边界</text>
+<text x="678" y="176" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:900;fill:var(--brand-ink)">R6</text>
+<path d="M 396 163 H 640" style="fill:none;stroke:var(--brand);stroke-width:2.6;stroke-dasharray:7 5"/>
+<text x="518" y="146" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--brand-ink)">eBGP 会话 · TCP 179</text>
+</svg>
+    <div class="figcap">跨 AS 的那一段不跑 IGP —— 两边的边界路由器各自跑「内部协议 + 外部协议」两套，靠 eBGP 交换「我这个 AS 里有哪些网络」。</div>
+  </div>
+
+  <div class="sec">② IGP 与 EGP 的分工</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>对照项</th><th>内部网关协议 IGP</th><th>外部网关协议 EGP</th></tr></thead>
+      <tbody>
+        <tr><td class="it">干活范围</td><td>一个 AS 内部</td><td>AS 与 AS 之间</td></tr>
+        <tr><td class="it">目标</td><td>找<strong>最短/最低代价</strong>的路</td><td>找一条<strong>能到且不太差</strong>的路（不许兜圈子）</td></tr>
+        <tr><td class="it">为什么不同</td><td>网络规模可控，可以算最优</td><td>规模太大算不动；还要服从<strong>政治、安全、经济</strong>策略</td></tr>
+        <tr><td class="it">典型协议</td><td>RIP、OSPF</td><td>BGP（当前只有它）</td></tr>
+        <tr><td class="it">别名</td><td>域内路由选择</td><td>域间路由选择</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec a">③ 三个必背的落点</div>
+  <div class="bcards">
+    <div class="p1"><div class="bhead"><i>AS 对外表现</i><b>单一实体</b></div><span>一个 AS 对外只有一套路由策略，内部用什么都行，外面看不见。</span></div>
+    <div class="p2"><div class="bhead"><i>边界路由器</i><b>两套都跑</b></div><span>既跑内部的 IGP，又跑对外的 BGP；AS 之间的路必须经过它。</span></div>
+    <div class="p3"><div class="bhead"><i>为什么分层</i><b>规模 + 隐私</b></div><span>互联网太大不宜扁平管理；各单位也不愿暴露内部拓扑细节。</span></div>
+  </div>
+
+  <div class="tip"><span class="b">口诀</span>AS 内求最优 → IGP（RIP/OSPF）；AS 间求可达 → EGP（BGP）。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · 分层次路由</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

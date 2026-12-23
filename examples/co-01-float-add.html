@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 浮点数的加减运算五步</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">计算机组成原理</span>
+    <span class="pill">第2章 数据的表示和运算</span>
+    <span class="pill">2.3 浮点数的运算</span>
+  </div>
+  <h1 class="title">浮点加减：五步流水，溢出只看阶码</h1>
+  <p class="subtitle">小阶向大阶看齐；尾数溢出能救，阶码溢出不能</p>
+</div>
+
+<div class="strip"><span class="label">五步走完</span><span class="item"><b>ΔE</b>位右移</span><span class="sep"></span><span class="item"><b>2</b>位符号位</span><span class="sep"></span><span class="item"><b>阶码</b>判溢出</span></div>
+
+<div class="sec t">① 五步流水，第 ① 步最要命</div>
+<div class="figure"><svg viewBox="0 0 1040 400" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="360" rx="16" style="fill:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke:var(--line);stroke-width:1.4"/>
+<line x1="107" y1="84" x2="866" y2="84" style="stroke:var(--line-strong);stroke-width:2.2;color:var(--line-strong);stroke-linecap:round" marker-end="url(#arw)"/>
+<circle cx="128" cy="84" r="21" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="128" y="90" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--amber-ink)">1</text>
+<text x="128" y="132" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--amber-ink)">对阶</text>
+<circle cx="320" cy="84" r="21" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.6"/>
+<text x="320" y="90" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--muted)">2</text>
+<text x="320" y="132" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--ink)">尾数加减</text>
+<circle cx="512" cy="84" r="21" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.6"/>
+<text x="512" y="90" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--muted)">3</text>
+<text x="512" y="132" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--ink)">规格化</text>
+<circle cx="704" cy="84" r="21" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.6"/>
+<text x="704" y="90" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--muted)">4</text>
+<text x="704" y="132" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--ink)">舍入</text>
+<circle cx="896" cy="84" r="21" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.6"/>
+<text x="896" y="90" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--muted)">5</text>
+<text x="896" y="132" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--ink)">判溢出</text>
+<text x="48" y="200" text-anchor="start" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--ink)">① 对阶放大：小阶的尾数右移，末位被挤出字长</text>
+<text x="58" y="270" text-anchor="start" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--ink)">B</text>
+<text x="110" y="269" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:15px;font-weight:800;fill:var(--muted)">E=2</text>
+<rect x="212" y="246" width="42" height="36" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="233" y="271" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--ink)">1</text>
+<rect x="260" y="246" width="42" height="36" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="281" y="271" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--ink)">0</text>
+<rect x="308" y="246" width="42" height="36" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="329" y="271" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--ink)">0</text>
+<rect x="356" y="246" width="42" height="36" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="377" y="271" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--ink)">1</text>
+<text x="58" y="340" text-anchor="start" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--ink)">B′</text>
+<text x="110" y="339" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:15px;font-weight:800;fill:var(--muted)">E=3</text>
+<rect x="212" y="316" width="42" height="36" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="233" y="341" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--ink)">0</text>
+<rect x="260" y="316" width="42" height="36" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="281" y="341" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--ink)">1</text>
+<rect x="308" y="316" width="42" height="36" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="329" y="341" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--ink)">0</text>
+<rect x="356" y="316" width="42" height="36" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="377" y="341" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--ink)">0</text>
+<rect x="404" y="316" width="42" height="36" rx="8" stroke-dasharray="5 4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<text x="425" y="341" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--amber-ink)">1</text>
+<path d="M 377 286 V 300 H 425 V 312" stroke-dasharray="4 4" style="fill:none;stroke:var(--amber);stroke-width:1.6;color:var(--amber);stroke-linecap:true;stroke-linejoin:round" marker-end="url(#arw)"/>
+<rect x="512" y="236" width="468" height="116" rx="12" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+<text x="540" y="274" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:21px;font-weight:900;fill:var(--amber-ink)">ΔE = 3 − 2 = 1</text>
+<text x="540" y="310" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">小阶 B 右移 1 位，阶码补到 3</text>
+<text x="540" y="332" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">右移 = 除以 2，丢的只是最低位</text></svg><div class="figcap">格子里是尾数的小数位。B 的 4 位尾数右移一位：最高位补 0，最低位那个 1 被挤出字长（虚线格），阶码同时 +1 追平 A。这一步就丢了精度，后面的舍入是把它尽量找回来。</div></div>
+
+<div class="sec">② 符号先认清楚，再看每一步在动谁</div>
+<div class="kvs">
+  <div class="k">ΔE（阶差）</div><div class="v"><span class="fm">ΔE = 大阶 − 小阶</span> 它就是小阶那个数要右移的位数。3 阶的和 2 阶的相加，2 阶那个得往右挪 1 位才够得着。</div>
+  <div class="k">尾数 M</div><div class="v">真正做加减的<b>只有它</b>。阶码从头到尾不参与运算，只负责记账 —— 所以「尾数溢出」和「阶码溢出」压根是两回事。</div>
+  <div class="k">为什么只许右移</div><div class="v">小阶尾数右移 = 除以 2，丢的是最低位，还能靠舍入补一点；让大阶左移 = 乘 2，会把最高位挤出字长，丢了<b>永远补不回来</b>。</div>
+  <div class="k">规格化怎么判</div><div class="v">双符号位指尾数带两位符号：正常是 <span class="fm">00.…</span> 或 <span class="fm">11.…</span>。最高位和符号位相同 → <b>左规</b>：左移 1 位、阶码 −1，可能要连挪好几次；变成 <span class="fm">01.…</span> 或 <span class="fm">10.…</span> → <b>右规</b>：右移 1 位、阶码 +1，最多做一次。</div>
+  <div class="k">舍入的两种</div><div class="v"><b>0 舍 1 入</b> —— 丢掉的那位是 1 就进一；<b>恒置 1</b> —— 不看丢掉什么，末位一律写 1。对阶右移和右规之后都要补一次舍入。</div>
+  <div class="k">溢出只看阶码</div><div class="v">阶码上溢 → 真溢出，报错；阶码下溢 → 直接当 0（机器零）；尾数溢出看着吓人，右规一步就修好了。</div>
+</div>
+
+<div class="sec a">③ 四道门槛，各有一句判据</div>
+<div class="cols">
+  <div class="px p1"><div class="bhead"><i>对阶</i><b>只右移，不左移</b></div><span>小阶向大阶看齐，尾数右移 ΔE 位；反过来会挤掉高位有效数字。</span></div>
+  <div class="px p1"><div class="bhead"><i>尾数加减</i><b>阶码不动</b></div><span>两边阶码已经对齐了，这一步只把两个尾数（连同符号位）按补码加减。</span></div>
+  <div class="px p2"><div class="bhead"><i>规格化</i><b>左规多次，右规一次</b></div><span>左规一位一位挪，可能要好几次；右规说明尾数已 ≥ 1，挪一位就够。</span></div>
+  <div class="px p4"><div class="bhead"><i>判溢出</i><b>只认阶码</b></div><span>尾数溢出是假警报，右规能救；阶码上溢才是真的算不出来。</span></div>
+</div>
+
+<div class="foot">
+  <span>计算机组成原理 · 数据的表示和运算 · 浮点数的加减运算</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

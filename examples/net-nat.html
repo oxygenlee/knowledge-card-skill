@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · NAT</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.keyline{display:flex;align-items:center;gap:20px;padding:15px 22px;margin-bottom:15px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 8%,var(--surface)),var(--surface));
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);}
+.keyline .kv{font-family:var(--mono);font-size:32px;font-weight:900;color:var(--brand-ink);line-height:1;}
+.keyline .kv span{color:var(--brand-2);}
+.keyline .kt b{display:block;font-size:16px;font-weight:900;color:var(--ink);margin-bottom:4px;}
+.keyline .kt span{font-size:14.5px;color:var(--ink-2);line-height:1.6;}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px;}
+.types .ty{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brand);
+  border-radius:14px;box-shadow:var(--shadow);padding:14px 17px 15px;}
+.ty .hd{display:flex;align-items:baseline;gap:9px;margin-bottom:8px;}
+.ty .no{font-family:var(--mono);font-size:17px;font-weight:900;color:var(--brand);line-height:1;}
+.ty .nm{font-size:16.5px;font-weight:900;color:var(--ink);line-height:1.25;}
+.ty .ex{font-size:14.5px;color:var(--ink-2);line-height:1.55;font-weight:700;}
+.ty .use{font-size:14.5px;color:var(--brand-ink);line-height:1.55;font-weight:900;margin-top:7px;}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch;}
+.tips .tip{font-size:14.5px;line-height:1.62;margin:0;padding:11px 15px 12px;height:100%;box-sizing:border-box;}
+.tips .tip .b{font-size:15px;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · NAT</span>
+    </div>
+    <h1 class="title">NAT：一个公网地址换下整个内网</h1>
+    <p class="subtitle">出去把源 IP 和源端口一起换掉，回来照表改回原位。</p>
+  </div>
+
+  <div class="keyline">
+    <div class="kv">1<span>:</span>N</div>
+    <div class="kt">
+      <b>出口只留一个全球 IP，靠端口认出是谁</b>
+      <span>内网 N 台主机共用 202.117.1.1；路由器把「源 IP + 源端口」整对改写，并把这行对应关系记进转换表。</span>
+    </div>
+  </div>
+
+  <div class="figure">
+    <svg viewBox="0 0 1040 452" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="左边内网三台主机 192.168.1.10、11、12 各用一条线连到中间的 NAT 路由器；路由器里的转换表把每一台的源地址改写成本机公网 IP 202.117.1.1 加一个新端口 40001、40002、40003，其中前两台源端口都是 5000 也不冲突；三条线出了路由器合成一条到 Web 服务器 8.8.8.8:80，回程用虚线箭头，底部说明回包的目的地址会被查表改回内网地址。">
+      <defs>
+        <linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.16"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.05"/></linearGradient>
+        <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.10"/><stop offset="1" stop-color="var(--surface)" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ink)" stop-opacity="0.06"/><stop offset="1" stop-color="var(--ink)" stop-opacity="0.02"/></linearGradient>
+      </defs>
+      <rect x="20" y="20" width="1000" height="412" rx="16" style="fill:color-mix(in srgb,var(--surface) 94%,var(--brand));stroke:var(--line);stroke-width:1.4"/>
+      <text x="36" y="142" style="font-size:12.5px;font-weight:800;fill:var(--amber-ink)">内网 · 私有地址段</text>
+      <rect x="36" y="152" width="166" height="192" rx="12" style="fill:none;stroke:color-mix(in srgb,var(--amber) 34%,transparent);stroke-width:1.2;stroke-dasharray:6 4"/>
+      <rect x="44" y="160" width="150" height="56" rx="12" style="fill:url(#gh);stroke:color-mix(in srgb,var(--amber) 44%,transparent);stroke-width:1.4"/>
+      <text x="119" y="194" text-anchor="middle" style="font-size:16px;font-weight:900;fill:var(--amber-ink)">主机 A</text>
+      <rect x="44" y="214" width="150" height="56" rx="12" style="fill:url(#gh);stroke:color-mix(in srgb,var(--amber) 44%,transparent);stroke-width:1.4"/>
+      <text x="119" y="248" text-anchor="middle" style="font-size:16px;font-weight:900;fill:var(--amber-ink)">主机 B</text>
+      <rect x="44" y="268" width="150" height="56" rx="12" style="fill:url(#gh);stroke:color-mix(in srgb,var(--amber) 44%,transparent);stroke-width:1.4"/>
+      <text x="119" y="302" text-anchor="middle" style="font-size:16px;font-weight:900;fill:var(--amber-ink)">主机 C</text>
+      <path d="M 206 188 H 302" style="fill:none;stroke:var(--brand);stroke-width:2.2"/>
+      <polygon points="316,188 302,182 302,194" style="fill:var(--brand)"/>
+      <path d="M 206 242 H 302" style="fill:none;stroke:var(--brand);stroke-width:2.2"/>
+      <polygon points="316,242 302,236 302,248" style="fill:var(--brand)"/>
+      <path d="M 206 296 H 302" style="fill:none;stroke:var(--brand);stroke-width:2.2"/>
+      <polygon points="316,296 302,290 302,302" style="fill:var(--brand)"/>
+      <rect x="316" y="76" width="404" height="272" rx="16" style="fill:url(#gr);stroke:var(--brand);stroke-width:1.8"/>
+      <text x="518" y="108" text-anchor="middle" style="font-size:16px;font-weight:900;fill:var(--brand-ink)">NAT 路由器 · 出口 202.117.1.1</text>
+      <text x="420" y="146" text-anchor="middle" style="font-size:12.5px;font-weight:800;fill:var(--muted)">内网源 IP : 端口</text>
+      <text x="626" y="146" text-anchor="middle" style="font-size:12.5px;font-weight:800;fill:var(--muted)">改写后 · 公网出口</text>
+      <rect x="332" y="164" width="372" height="48" rx="10" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2"/>
+      <text x="420" y="193" text-anchor="middle" style="font-family:var(--mono);font-size:12.5px;font-weight:800;fill:var(--amber-ink)">192.168.1.10 : 5000</text>
+      <path d="M 498 188 H 536" style="fill:none;stroke:var(--teal);stroke-width:2"/>
+      <polygon points="548,188 536,182.5 536,193.5" style="fill:var(--teal)"/>
+      <text x="626" y="193" text-anchor="middle" style="font-family:var(--mono);font-size:12.5px;font-weight:800;fill:var(--teal-ink)">202.117.1.1 : 40001</text>
+      <rect x="332" y="218" width="372" height="48" rx="10" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2"/>
+      <text x="420" y="247" text-anchor="middle" style="font-family:var(--mono);font-size:12.5px;font-weight:800;fill:var(--amber-ink)">192.168.1.11 : 5000</text>
+      <path d="M 498 242 H 536" style="fill:none;stroke:var(--teal);stroke-width:2"/>
+      <polygon points="548,242 536,236.5 536,247.5" style="fill:var(--teal)"/>
+      <text x="626" y="247" text-anchor="middle" style="font-family:var(--mono);font-size:12.5px;font-weight:800;fill:var(--teal-ink)">202.117.1.1 : 40002</text>
+      <rect x="332" y="272" width="372" height="48" rx="10" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2"/>
+      <text x="420" y="301" text-anchor="middle" style="font-family:var(--mono);font-size:12.5px;font-weight:800;fill:var(--amber-ink)">192.168.1.12 : 4123</text>
+      <path d="M 498 296 H 536" style="fill:none;stroke:var(--teal);stroke-width:2"/>
+      <polygon points="548,296 536,290.5 536,301.5" style="fill:var(--teal)"/>
+      <text x="626" y="301" text-anchor="middle" style="font-family:var(--mono);font-size:12.5px;font-weight:800;fill:var(--teal-ink)">202.117.1.1 : 40003</text>
+      <rect x="800" y="210" width="196" height="64" rx="14" style="fill:url(#gs);stroke:var(--line-strong);stroke-width:1.6"/>
+      <text x="898" y="238" text-anchor="middle" style="font-size:16px;font-weight:900;fill:var(--ink)">Web 服务器</text>
+      <text x="898" y="260" text-anchor="middle" style="font-family:var(--mono);font-size:12.5px;font-weight:800;fill:var(--ink-2)">8.8.8.8 : 80</text>
+      <path d="M 724 226 H 784" style="fill:none;stroke:var(--brand);stroke-width:2.6"/>
+      <polygon points="798,226 784,219 784,233" style="fill:var(--brand)"/>
+      <path d="M 796 258 H 736" style="fill:none;stroke:var(--rose);stroke-width:2.4;stroke-dasharray:6 4"/>
+      <polygon points="722,258 736,251 736,265" style="fill:var(--rose)"/>
+      <rect x="44" y="356" width="952" height="56" rx="12" style="fill:color-mix(in srgb,var(--rose) 6%,var(--surface));stroke:color-mix(in srgb,var(--rose) 26%,transparent);stroke-width:1.2"/>
+      <text x="64" y="389" style="font-size:13.5px;font-weight:800;fill:var(--ink-2)">回程（玫红虚线）：服务器回包的目的 = 202.117.1.1:40001，路由器查表改回 192.168.1.10:5000，才转得进内网。</text>
+    </svg>
+    <div class="figcap">同一台主机换个连接，路由器给它的公网端口可以不同；外面自始至终只看见 202.117.1.1，192.168.x.x 一个字节都没出去。</div>
+  </div>
+
+  <div class="sec">三种做法：钉死一个、借一个池子、挤同一个端口</div>
+  <div class="types">
+    <div class="ty">
+      <div class="hd"><span class="no">01</span><span class="nm">静态 NAT</span></div>
+      <div class="ex">内网某台主机 ↔ 一个公网地址，长期钉死</div>
+      <div class="use">外面要能主动访问它，才这么配</div>
+    </div>
+    <div class="ty">
+      <div class="hd"><span class="no">02</span><span class="nm">动态 NAT</span></div>
+      <div class="ex">从地址池里临时借一个公网地址，用完还给池子</div>
+      <div class="use">同时上网的主机不能多于池里地址数</div>
+    </div>
+    <div class="ty">
+      <div class="hd"><span class="no">03</span><span class="nm">NAPT · 端口复用</span></div>
+      <div class="ex">N 台主机 → 同一个公网地址，靠端口区分</div>
+      <div class="use">家用路由器就是它，端口上限约 6.4 万</div>
+    </div>
+  </div>
+
+  <div class="sec t">408 里最容易翻车的三处</div>
+  <div class="tips">
+    <div class="tip teal"><b class="b">私有地址只有三块</b>10.0.0.0/8、172.16.0.0/12、192.168.0.0/16 —— 公网路由器见到这三个源地址直接丢，NAT 是它们唯一的出口。</div>
+    <div class="tip amber"><b class="b">外网主动进不来</b>表里没有对应的行，回包就没有去处；要让外面主动连内网，必须先配静态映射或端口映射。</div>
+    <div class="tip rose"><b class="b">改了地址就要重算校验和</b>IP 首部里的地址动了，首部校验和必须重算；NAPT 连端口一起改，TCP / UDP 的校验和也逃不掉。</div>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · NAT</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

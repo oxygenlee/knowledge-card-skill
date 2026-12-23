@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 拥塞控制总纲</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.tbl-wrap table.data{font-size:16px;}
+.tbl-wrap table.data thead th{font-size:14px;padding:12px 18px;}
+.tbl-wrap table.data td{padding:13px 18px;color:var(--ink);}
+.tbl-wrap table.data td.lv{font-size:16px;white-space:nowrap;}
+.fml{background:var(--surface);border:1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+  border-radius:14px;box-shadow:var(--shadow);padding:14px 20px;margin-bottom:16px;
+  display:flex;align-items:center;gap:14px;}
+.fml .k{font-size:15px;font-weight:900;color:var(--ink-2);white-space:nowrap;}
+.fml code{font-family:var(--mono);font-size:20px;font-weight:900;color:var(--brand-ink);letter-spacing:.02em;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+<div class="head">
+<div class="pill-row">
+<span class="pill">计算机网络</span>
+<span class="pill teal">传输层</span>
+<span class="pill ghost">核心知识点 · 拥塞控制</span>
+</div>
+<h1 class="title">拥塞控制管网络，流量控制管对方</h1>
+<p class="subtitle">发送窗口取两个数里较小的那个 —— 一个看接收方缓存，一个看网络状况。</p>
+</div>
+
+<div class="essence">
+<span class="tag">一句话</span>
+<p>流量控制怕 <em>把接收方灌爆</em>，拥塞控制怕 <em class="g">把整张网络压垮</em>；两个目标不同，调的是同一个发送速率。</p>
+</div>
+
+<div class="sec">① 两件事共用一个旋钮</div>
+<div class="figure">
+<svg viewBox="0 0 1040 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="流量控制与拥塞控制两个圆相交：流量控制只关心端到端的接收缓存，拥塞控制关心全局的路由器和链路，两者的共同点是都靠调节发送速率来实现。">
+<circle cx="430" cy="156" r="118" style="fill:color-mix(in srgb, var(--brand) 12%, transparent);stroke:color-mix(in srgb, var(--brand) 55%, transparent);stroke-width:1.6"/>
+<circle cx="616" cy="156" r="118" style="fill:color-mix(in srgb, var(--teal) 12%, transparent);stroke:color-mix(in srgb, var(--teal) 55%, transparent);stroke-width:1.6"/>
+<text x="360" y="96" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--brand-ink);font-weight:900">流量控制</text>
+<text x="686" y="96" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--teal-ink);font-weight:900">拥塞控制</text>
+<text x="352" y="164" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:800">端到端</text>
+<text x="352" y="190" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:800">看接收方缓存</text>
+<text x="694" y="164" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">全局</text>
+<text x="694" y="190" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">看路由器与链路</text>
+<text x="523" y="146" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--ink);font-weight:900">都靠</text>
+<text x="523" y="172" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--ink);font-weight:900">调发送速率</text>
+</svg>
+<div class="figcap">两者交集只有一件事：<b>压住发送方的速度</b>。区别在于压的依据 —— 一个是对方的剩余缓存，一个是网络的拥堵程度。判据只有一条：没按时收到确认；cwnd 的单位是 MSS，不是字节。</div>
+</div>
+
+<div class="fml">
+<span class="k">发送窗口的上限</span>
+<code>= min[ rwnd , cwnd ]</code>
+</div>
+
+<div class="sec t">② 一张表分清它们</div>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th style="width:18%">维度</th><th style="width:41%">流量控制</th><th style="width:41%">拥塞控制</th></tr></thead>
+<tbody>
+<tr><td class="lv">关心谁</td><td>接收方的处理能力</td><td>整张网络的承载能力</td></tr>
+<tr><td class="lv">范围</td><td>端到端，只有通信的两端参与</td><td>全局，涉及所有主机、路由器与链路</td></tr>
+<tr><td class="lv">依据</td><td>rwnd，由接收方按缓存算出来通告</td><td>cwnd，由发送方按网络状况自己维护</td></tr>
+<tr><td class="lv">什么时候收紧</td><td>接收方缓存不够了</td><td>判断网络出现拥塞（比如没按时收到确认）</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="foot">
+<span>计算机网络 · 传输层 · TCP 拥塞控制</span>
+<span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心底座 · Cache 缺失的 17 个周期</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统 · 总线与主存</span>
+      <span class="pill ghost">核心底座 · 接「08 缺失的完整流程」</span>
+    </div>
+    <h1 class="title">一次缺失要等 17 个周期：1 + 8 + 8</h1>
+    <p class="subtitle">主存块 64B ÷ 总线宽 8B = <strong>8 次</strong>传送，正好一次突发搬完；而 8 个模块<strong>错开启动</strong>，让数据一个接一个出来。</p>
+  </div>
+
+  <div class="sec">搬这一趟，一次突发就够</div>
+  <div class="figure">
+    <svg viewBox="0 0 1060 152" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cache 经存储器总线从主存搬一个 64B 的块">
+      <rect class="bx bx-plain" x="60" y="31" width="170" height="70" rx="12"/>
+      <rect class="ic ic-s" x="86" y="59" width="26" height="8" rx="3"/>
+      <rect class="ic ic-s" x="88" y="51" width="22" height="8" rx="3"/>
+      <rect class="ic ic-s" x="90" y="43" width="18" height="8" rx="3"/>
+      <text class="bt" x="122" y="61">Cache</text>
+      <text class="bd" x="122" y="83">要一整个块</text>
+
+      <rect class="bx bx-plain" x="800" y="31" width="200" height="70" rx="12"/>
+      <rect class="ic ic-s" x="826" y="50" width="26" height="24" rx="4"/>
+      <path class="ic" d="M 839 50 L 839 74 M 826 62 L 852 62"/>
+      <text class="bt" x="862" y="61">主存</text>
+      <text class="bd" x="862" y="83">8 个模块交叉编址</text>
+
+      <rect class="zone" x="350" y="16" width="320" height="100" rx="12"/>
+      <text class="zone-t" x="510" y="36" text-anchor="middle">存 储 器 总 线 · 宽 8B</text>
+
+      <path class="ar-u" d="M 800 80 L 230 80"/>
+      <polygon points="230,80 244,74 244,86" style="fill:var(--teal)"/>
+      <text class="mid" x="510" y="68" text-anchor="middle" style="fill:var(--teal-ink)">一次突发传送 8 × 8B = 64B</text>
+    </svg>
+    <div class="figcap">64B ÷ 8B = <strong>8 次</strong>，而突发长度刚好也是 8 —— 所以<strong>只发一次命令</strong>就能搬完整个块。</div>
+  </div>
+
+  <div class="sec">三个阶段：谁发起、谁接、花多少周期</div>
+  <div class="three">
+    <div class="who tag">
+      <h4>① 发地址 + 读命令</h4>
+      <div class="src">Cache 发起 → 主存接收</div>
+      <p>把首地址和"读"命令放上总线。</p>
+      <p><span class="fml">1 周期</span></p>
+    </div>
+    <div class="who idx">
+      <h4>② 准备第一个数据</h4>
+      <div class="src">主存内部 · 无人收</div>
+      <p>8 个模块<b>每隔一周期启动一个</b>，错开准备。</p>
+      <p><span class="fml">8 周期</span></p>
+    </div>
+    <div class="who off">
+      <h4>③ 突发传送</h4>
+      <div class="src">主存发起 → Cache 接收</div>
+      <p>每周期往数据线上放 8B，连放 8 次。</p>
+      <p><span class="fml">8 周期</span></p>
+    </div>
+  </div>
+
+  <div class="sec">17 个周期里谁在忙：斜纹 = 模块准备中，实心 = 占用总线</div>
+    <div class="gantt">
+      <div class="gl">阶段</div>
+      <div class="ph p1">①</div>
+      <div class="ph p2" style="grid-column:span 8">② 准备第一个数据（8 周期）</div>
+      <div class="ph p3" style="grid-column:span 8">③ 突发传送 8 个数据（8 周期）</div>
+      <div class="gl"></div>
+      <div class="gh">1</div>
+      <div class="gh">2</div>
+      <div class="gh">3</div>
+      <div class="gh">4</div>
+      <div class="gh">5</div>
+      <div class="gh">6</div>
+      <div class="gh">7</div>
+      <div class="gh">8</div>
+      <div class="gh">9</div>
+      <div class="gh">10</div>
+      <div class="gh">11</div>
+      <div class="gh">12</div>
+      <div class="gh">13</div>
+      <div class="gh">14</div>
+      <div class="gh">15</div>
+      <div class="gh">16</div>
+      <div class="gh">17</div>
+      <div class="rule"></div>
+      <div class="gl">总线 · 地址/命令</div>
+      <div class="gc amber"></div>
+      <div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div>
+      <div class="gl">总线 · 数据</div>
+      <div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div>
+      <div class="gc teal"></div><div class="gc teal"></div><div class="gc teal"></div><div class="gc teal"></div><div class="gc teal"></div><div class="gc teal"></div><div class="gc teal"></div><div class="gc teal"></div>
+      <div class="rule"></div>
+      <div class="gl">模块 0</div><div class="gc void"></div><div class="gc prep" style="grid-column:span 8"></div><div class="gc teal"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div>
+      <div class="gl">模块 1</div><div class="gc void"></div><div class="gc void"></div><div class="gc prep" style="grid-column:span 8"></div><div class="gc teal"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div>
+      <div class="gl">模块 2</div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc prep" style="grid-column:span 8"></div><div class="gc teal"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div>
+      <div class="gl">模块 3</div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc prep" style="grid-column:span 8"></div><div class="gc teal"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div>
+      <div class="gl">模块 4</div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc prep" style="grid-column:span 8"></div><div class="gc teal"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div>
+      <div class="gl">模块 5</div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc prep" style="grid-column:span 8"></div><div class="gc teal"></div><div class="gc void"></div><div class="gc void"></div>
+      <div class="gl">模块 6</div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc prep" style="grid-column:span 8"></div><div class="gc teal"></div><div class="gc void"></div>
+      <div class="gl">模块 7</div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc void"></div><div class="gc prep" style="grid-column:span 8"></div><div class="gc teal"></div>
+    </div>
+  <div class="tip"><span class="b">错开启动的理由</span><span>因为它们<b>共用一条总线</b>。斜纹是各自在内部准备，错开后准备完的时刻依次排开 —— 于是从第 10 周期起，<b>每个周期稳稳送出 8B</b>。若同时启动，8 个一起抢总线，反而更慢。</span></div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 存储系统 · 交叉编址与突发传送</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

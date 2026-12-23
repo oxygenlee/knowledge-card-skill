@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 预防 vs 避免</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 死锁</span>
+      <span class="pill ghost">核心知识点 · 预防 vs 避免</span>
+    </div>
+    <h1 class="title">预防 vs 避免：改规则，还是改选择</h1>
+    <p class="subtitle">两个都是事前的 —— 区别只有一条：动一次刀，还是每次都要动。</p>
+  </div>
+
+  <div class="sec">① 时间轴：一次性 vs 反复</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 212" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="用时间轴对比预防和避免：横轴是运行时间。预防死锁只在最左边动一次刀，把规则一次性定死，此后是一条虚线表示不再判断、规则一直有效；避免死锁是沿着时间轴反复打勾，每批准一次分配就判断一次会不会进入不安全状态">
+      <path d="M 108 32 H 1008" style="fill:none;stroke:var(--ink-2);stroke-width:2"/><polygon points="1020,32 1008,26 1008,38" style="fill:var(--ink-2)"/>
+      <text x="20" y="37" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:800">运行时</text>
+      <text x="20" y="90" text-anchor="start" style="font-family:var(--font);font-size:14px;fill:var(--rose-ink);font-weight:800">预防</text>
+      <path d="M 152 62 V 92" style="fill:none;stroke:var(--rose);stroke-width:3.4"/>
+      <text x="168" y="70" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--rose-ink);font-weight:800">规则在这里一次性定死</text>
+      <path d="M 152 90 H 1006" style="fill:none;stroke:var(--rose);stroke-width:2.2;stroke-dasharray:6 6"/>
+      <text x="168" y="114" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:700">此后不再判断 —— 规则一直有效</text>
+      <text x="20" y="172" text-anchor="start" style="font-family:var(--font);font-size:14px;fill:var(--teal-ink);font-weight:800">避免</text>
+      <circle cx="150" cy="167" r="13" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="150" y="172" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">✓</text>
+      <circle cx="310" cy="167" r="13" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="310" y="172" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">✓</text>
+      <circle cx="470" cy="167" r="13" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="470" y="172" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">✓</text>
+      <circle cx="630" cy="167" r="13" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="630" y="172" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">✓</text>
+      <circle cx="790" cy="167" r="13" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="790" y="172" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">✓</text>
+      <circle cx="950" cy="167" r="13" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="950" y="172" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">✓</text>
+      <text x="168" y="198" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:700">每批准一次分配，都要算一遍「会不会进不安全状态」</text>
+    </svg>
+    <div class="figcap"><strong>这条信息只有时间轴画得出来</strong>：两者的差别不在「做什么」，而在<strong>「做几次」</strong> —— 预防是时间轴上<strong>一个点</strong>，避免是<strong>一串点</strong>。</div>
+  </div>
+
+  <div class="sec a">② 三条本质差别</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>本质</th><th>预防死锁 · 静态</th><th>避免死锁 · 动态</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">判不判断</td><td><b>不判断</b> —— 规则已经定死</td><td><b>每次分配都判断</b></td></tr>
+      <tr><td class="lv">四个条件</td><td><b>拆掉一个</b> ✗</td><td><b>全部保留</b> ✓</td></tr>
+      <tr><td class="lv">需不需要预知需求</td><td><b>不需要</b></td><td><b>必须声明每个进程的 Max</b></td></tr>
+      <tr><td class="lv">一句话</td><td><b>→ 改规则</b></td><td><b>→ 改选择</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ 实际差别：代价花在哪</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>对比</th><th>预防死锁</th><th>避免死锁</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">资源利用率</td><td><b>低</b> —— 条件被拆掉，资源用得很不省</td><td><b>较高</b> —— 四个条件都保留</td></tr>
+      <tr><td class="lv">CPU 开销</td><td><b>几乎为零</b>（规则是死的）</td><td><b>每次分配都要算</b>一遍安全性</td></tr>
+      <tr><td class="lv">实现难度</td><td><b>简单</b></td><td><b>复杂</b>（安全性算法）</td></tr>
+      <tr><td class="lv">预知不准会怎样</td><td>不受影响（不依赖预知）</td><td><b>算错就可能死锁</b> ✗</td></tr>
+      <tr><td class="lv">典型手段</td><td>一次性分配 · 顺序资源分配</td><td><b>银行家算法</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">一句话分清</span><span><b>预防 = 改规则</b>：把四个必要条件拆掉一个，<b>规则一改，死锁根本凑不起来</b>。<br><b>避免 = 改选择</b>：四个条件全留着，只在<b>每一次批准分配之前</b>算一下「批了这一笔会不会进不安全状态」，会就<b>不批</b>。<br><em>类比：预防像<b>规定只能单行道</b>（事前定规矩）；避免像<b>每辆车进路口前先看会不会堵死</b>（规矩不变，靠放行与否控制）。</em></span></div>
+
+</div>
+</body>
+</html>

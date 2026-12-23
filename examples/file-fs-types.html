@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 几种文件系统的结构</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件系统</span>
+      <span class="pill ghost">核心知识点 · 文件系统类型</span>
+    </div>
+    <h1 class="title">四种文件系统：骨架不一样，找块的路子就不一样</h1>
+    <p class="subtitle">FAT 靠一张表，UNIX 靠 inode 的混合索引，ext 靠块组，NTFS 靠 MFT。</p>
+  </div>
+
+  <div class="sec">① 四种文件系统的磁盘布局</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四种文件系统的磁盘布局对比。FAT 依次是引导块、FAT1、FAT2 备份、根目录区和数据区，目录项给起始簇号后顺着 FAT 链一簇簇走。UNIX System V 依次是引导块、超级块、inode 区和数据区，目录项给 inode 号后在 inode 里查块地址。ext2 到 ext4 依次是引导块和若干块组，每个块组包含超级块副本、组描述符、inode 位图、块位图、inode 表和数据区。NTFS 依次是引导扇区、MFT 主文件表和数据区，一切皆文件，小文件直接存在 MFT 记录里。灰色是引导信息，蓝色是元数据，琥珀色是真正放内容的区域。">
+      <text x="20" y="14" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">FAT　（Windows）</text>
+      <text x="1020" y="14" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">目录项给「起始簇号」→ 顺 FAT 链一簇簇走</text>
+      <rect x="20" y="20" width="80" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 13%, var(--surface));stroke:var(--muted);stroke-width:1.3"/>
+      <text x="60" y="41" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted-ink);font-weight:800">引导块</text>
+      <rect x="104" y="20" width="150" height="32" rx="4" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="179" y="41" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand-ink);font-weight:800">FAT 1</text>
+      <rect x="258" y="20" width="150" height="32" rx="4" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="333" y="41" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand-ink);font-weight:800">FAT 2（备份）</text>
+      <rect x="412" y="20" width="140" height="32" rx="4" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="482" y="41" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand-ink);font-weight:800">根目录区</text>
+      <rect x="556" y="20" width="464" height="32" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="788" y="41" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">数据区</text>
+      <text x="20" y="72" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">UNIX System V　（408 主角）</text>
+      <text x="1020" y="72" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">目录项给「inode 号」→ inode 里查块地址</text>
+      <rect x="20" y="78" width="80" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 13%, var(--surface));stroke:var(--muted);stroke-width:1.3"/>
+      <text x="60" y="99" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted-ink);font-weight:800">引导块</text>
+      <rect x="104" y="78" width="140" height="32" rx="4" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="174" y="99" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand-ink);font-weight:800">超级块</text>
+      <rect x="248" y="78" width="290" height="32" rx="4" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="393" y="99" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand-ink);font-weight:800">inode 区</text>
+      <rect x="542" y="78" width="478" height="32" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="781" y="99" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">数据区（含目录块）</text>
+      <text x="20" y="130" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">ext2 / 3 / 4　（Linux）</text>
+      <text x="1020" y="130" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">块组 = 超级块副本 + 组描述符 + inode 位图 + 块位图 + inode 表</text>
+      <rect x="20" y="136" width="80" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 13%, var(--surface));stroke:var(--muted);stroke-width:1.3"/>
+      <text x="60" y="157" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted-ink);font-weight:800">引导块</text>
+      <rect x="104" y="136" width="320" height="32" rx="4" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="264" y="157" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand-ink);font-weight:800">块组 0</text>
+      <rect x="428" y="136" width="320" height="32" rx="4" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="588" y="157" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand-ink);font-weight:800">块组 1</text>
+      <rect x="752" y="136" width="268" height="32" rx="4" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="886" y="157" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand-ink);font-weight:800">…</text>
+      <text x="20" y="188" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">NTFS　（Windows）</text>
+      <text x="1020" y="188" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">一切皆文件，小文件直接存在 MFT 记录里</text>
+      <rect x="20" y="194" width="90" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 13%, var(--surface));stroke:var(--muted);stroke-width:1.3"/>
+      <text x="65" y="215" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted-ink);font-weight:800">引导扇区</text>
+      <rect x="114" y="194" width="470" height="32" rx="4" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="349" y="215" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand-ink);font-weight:800">MFT（主文件表）</text>
+      <rect x="588" y="194" width="432" height="32" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="804" y="215" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">数据区</text>
+      <text x="20" y="240" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">灰 = 引导信息　｜　蓝 = 元数据（谁存块号、谁存空闲）　｜　琥珀 = 真正放内容的区域　—— 四家的区别只在中间那一段怎么切</text>
+    </svg>
+    <div class="figcap"><strong>四家的区别只在中间那一段怎么切</strong>：<b>FAT 把块号摊成一张全局大表</b>；<b>UNIX / ext 把它塞进每个文件的 inode</b>；<b>NTFS 把它塞进 MFT 的一条记录</b> —— 谁都想解决「下一个块在哪」这一个问题。</div>
+  </div>
+
+  <div class="sec a">② 四种文件系统的关键区别</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>文件系统</th><th>元数据放哪</th><th>「下一个块在哪」怎么记</th><th>一句话特点</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>FAT</b></td><td>根目录区里的<b>目录项</b></td><td><b>一张全局 FAT 表</b>：目录项只记「起始簇号」，然后一簇簇顺着查（<b>显式链接</b>）</td><td>结构最简单；<b>表可能很大</b>，所以配两份互为备份</td></tr>
+      <tr><td class="lv"><b>UNIX System V</b></td><td><b>inode 区</b>（全盘集中）</td><td>每个 inode 自带<b>混合索引</b>：10 直接 + 一级 / 二级 / 三级间接</td><td><b>小文件不付大文件的代价</b>；但 inode 集中放，找起来跳得远</td></tr>
+      <tr><td class="lv"><b>ext2 / 3 / 4</b></td><td><b>各块组内的 inode 表</b>（打散）</td><td>同 UNIX 用 inode；另外多了 <b>inode 位图 / 块位图</b> 来管空闲</td><td><b>块组</b>让元数据和数据放得近，分配快、局部性好；ext3 起加<b>日志</b></td></tr>
+      <tr><td class="lv"><b>NTFS</b></td><td><b>MFT 里的一条记录</b></td><td>记录里直接列出数据所在的 <b>Run（起始 + 长度）</b>；<b>小文件直接存在记录内</b>，不必再读数据块</td><td><b>一切皆文件</b>，连 MFT 自己也是；功能最全（日志 / 加密 / 配额）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p style="font-size:var(--fs-body);line-height:1.85;color:var(--ink-2);margin:0 0 14px">演进其实只有一条线：<b>全局一张表 → 每个文件一张小表 → 按块组打散 → 塞进一条记录</b>。四代都在回答同一个问题 —— <b>「这个文件的下一个块在哪」</b>，只是越往后越想把这个问题回答得「离数据更近、跳得更少」。</p>
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 四家的区别只有一处：块号存在哪</b> —— 全局 FAT 表 / 每个文件一个 inode / 块组里的 inode 表 / MFT 一条记录 ✓<br><b>② FAT 的两份表是备份关系</b>，不是「一个存空闲、一个存占用」 ✓<br><em><b>③ ext 的块组是「把元数据和数据放近一点」</b>，目的是分配快、局部性好，不是省空间 ✓<br><b>④ NTFS 的小文件连数据块都不用读</b>，内容直接躺在 MFT 记录里 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 文件系统</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

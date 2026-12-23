@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 程序以为的地址</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 跨课程</span>
+      <span class="pill ghost">核心知识点 · 虚拟地址与物理地址</span>
+    </div>
+    <h1 class="title">程序以为的地址，不是真正的地址</h1>
+    <p class="subtitle">计组算出来的那个数，进程当它是「真地址」；其实还要拿页号去换成块号。</p>
+  </div>
+
+  <div class="sec">① 同一个 0x1228，两个进程落到两块不同的内存</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 272" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两个进程的地址对比。进程 A 和进程 B 各自算出的地址都是 0x00001228，一模一样，因为在各自的地址空间里它们都从 0 开始编号。但经过 MMU 拿页号查表之后，进程 A 拿到的是物理块 0x1F0，进程 B 拿到的是物理块 0x2A0。所以物理地址分别是 0x001F0228 和 0x002A0228，落在内存条上两个完全不同的位置。下面是一条物理内存条，被切成很多块，0x1F0 和 0x2A0 两块被高亮标出来">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">进程</text>
+      <text x="110" y="18" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">程序算出的那个地址</text>
+      <text x="110" y="31" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--faint);font-weight:700">它以为这就是真地址</text>
+      <text x="470" y="18" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">MMU 拿页号去查表</text>
+      <text x="470" y="31" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--faint);font-weight:700">换出来的物理块号</text>
+      <text x="700" y="18" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">内存条上真正的位置</text>
+      <text x="700" y="31" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--faint);font-weight:700">这才是物理地址</text>
+      <rect x="20" y="44" width="76" height="46" rx="6" style="fill:color-mix(in srgb, var(--muted) 8%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="58" y="72" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">进程 A</text>
+      <rect x="110" y="44" width="320" height="46" rx="6" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="270" y="73" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:14px;fill:var(--brand-ink);font-weight:800">0x0000 1228</text>
+      <path d="M 434 67 L 458 67" style="fill:none;stroke:var(--ink-2);stroke-width:1.8"/><polygon points="468,67 458,62 458,72" style="fill:var(--ink-2)"/>
+      <rect x="470" y="44" width="190" height="46" rx="6" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+      <text x="565" y="73" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:14px;fill:var(--amber-ink);font-weight:800">块 0x1F0</text>
+      <path d="M 664 67 L 688 67" style="fill:none;stroke:var(--ink-2);stroke-width:1.8"/><polygon points="698,67 688,62 688,72" style="fill:var(--ink-2)"/>
+      <rect x="700" y="44" width="320" height="46" rx="6" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="860" y="73" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:14px;fill:var(--teal-ink);font-weight:800">0x001F 0228</text>
+      <rect x="20" y="102" width="76" height="46" rx="6" style="fill:color-mix(in srgb, var(--muted) 8%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="58" y="130" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">进程 B</text>
+      <rect x="110" y="102" width="320" height="46" rx="6" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="270" y="131" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:14px;fill:var(--brand-ink);font-weight:800">0x0000 1228</text>
+      <path d="M 434 125 L 458 125" style="fill:none;stroke:var(--ink-2);stroke-width:1.8"/><polygon points="468,125 458,120 458,130" style="fill:var(--ink-2)"/>
+      <rect x="470" y="102" width="190" height="46" rx="6" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+      <text x="565" y="131" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:14px;fill:var(--amber-ink);font-weight:800">块 0x2A0</text>
+      <path d="M 664 125 L 688 125" style="fill:none;stroke:var(--ink-2);stroke-width:1.8"/><polygon points="698,125 688,120 688,130" style="fill:var(--ink-2)"/>
+      <rect x="700" y="102" width="320" height="46" rx="6" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="860" y="131" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:14px;fill:var(--teal-ink);font-weight:800">0x002A 0228</text>
+      <path d="M 110 160 H 430" style="stroke:var(--brand);stroke-width:1.4"/><path d="M 110 160 V 166 M 430 160 V 166" style="stroke:var(--brand);stroke-width:1.4"/>
+      <text x="270" y="182" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">一模一样：都以为自己是 0x1228</text>
+      <path d="M 470 160 H 1020" style="stroke:var(--rose);stroke-width:1.4"/><path d="M 470 160 V 166 M 1020 160 V 166" style="stroke:var(--rose);stroke-width:1.4"/>
+      <text x="745" y="182" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">完全不一样：一个在 0x1F0 块，一个在 0x2A0 块</text>
+      <text x="20" y="208" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">物理内存（同一块内存条，被切成很多块）</text>
+      <rect x="20" y="214" width="130" height="34" rx="3" style="fill:color-mix(in srgb, var(--muted) 6%, var(--surface));stroke:var(--line);stroke-width:1"/>
+      <text x="85" y="236" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--muted);font-weight:800">…</text>
+      <rect x="150" y="214" width="110" height="34" rx="3" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="205" y="236" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--teal-ink);font-weight:800">0x1F0</text>
+      <rect x="260" y="214" width="190" height="34" rx="3" style="fill:color-mix(in srgb, var(--muted) 6%, var(--surface));stroke:var(--line);stroke-width:1"/>
+      <text x="355" y="236" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--muted);font-weight:800">…</text>
+      <rect x="450" y="214" width="150" height="34" rx="3" style="fill:color-mix(in srgb, var(--muted) 6%, var(--surface));stroke:var(--line);stroke-width:1"/>
+      <text x="525" y="236" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--muted);font-weight:800">…</text>
+      <rect x="600" y="214" width="130" height="34" rx="3" style="fill:color-mix(in srgb, var(--muted) 6%, var(--surface));stroke:var(--line);stroke-width:1"/>
+      <text x="665" y="236" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--muted);font-weight:800">…</text>
+      <rect x="730" y="214" width="110" height="34" rx="3" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="785" y="236" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--teal-ink);font-weight:800">0x2A0</text>
+      <rect x="840" y="214" width="180" height="34" rx="3" style="fill:color-mix(in srgb, var(--muted) 6%, var(--surface));stroke:var(--line);stroke-width:1"/>
+      <text x="930" y="236" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--muted);font-weight:800">…</text>
+      <text x="205" y="262" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">进程 A 的 0x1228</text>
+      <text x="785" y="262" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">进程 B 的 0x1228</text>
+    </svg>
+    <div class="figcap"><strong>数字一样，地方不同</strong>：每个进程都以为自己的地址从 <b>0</b> 开始、自己独占一整块内存 —— 这个「以为」就是<b>虚拟地址</b>。</div>
+  </div>
+
+  <div class="sec a">② 一个地址的三层身份</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>在哪一层</th><th>叫什么</th><th>谁产生的</th><th>例子</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">指令里</td><td>有效地址 EA</td><td><b>编译器 + 计组的寻址方式</b>算出来</td><td><code>0x0000 1228</code></td></tr>
+      <tr><td class="lv">交给 MMU</td><td><b>逻辑地址 = 虚拟地址</b></td><td>同一个数，只是换了个名字</td><td><code>0x0000 1228</code></td></tr>
+      <tr><td class="lv">内存条上</td><td><b>物理地址</b></td><td><b>MMU 查页表</b>换出来的</td><td><code>0x001F 0228</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ 计组和 OS 各管哪一半</div>
+  <p style="font-size:var(--fs-body);line-height:1.85;color:var(--ink-2);margin:0 0 10px">把进程想成<b>一间会搬家的房子</b>：房子里面的房间号是「客厅、卧室、书房」，从进门开始编号，<b>搬到哪里都不变</b>。</p>
+  <p style="font-size:var(--fs-body);line-height:1.85;color:var(--ink-2);margin:0 0 10px"><b>计组的寻址方式</b>管的是「在这间房子里，第几个房间」—— 基址、变址、相对，全都是在<b>算房间号</b>，算出来的永远是<b>房子内部</b>的号。</p>
+  <p style="font-size:var(--fs-body);line-height:1.85;color:var(--ink-2);margin:0 0 14px"><b>OS 的地址变换</b>管的是「这间房子现在盖在<b>小区哪一块地</b>上」—— 它拿着房间号里的<b>页号</b>去查页表，换成<b>物理块号</b>，再把门牌号拼出来。房子搬到别的块，只改页表，<b>房子里的房间号一个都不用动</b>。</p>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 程序算的是「房子里的房间号」</b>，它以为这就是真地址 —— 其实只是虚拟地址 ✓<br><b>② 唯一被换掉的是「页号 → 块号」</b>；页内偏移一位不改 ✓<br><em><b>③ 两个进程的同一个数字可以指向完全不同的内存</b> —— 靠各自的页表区分，互不干扰 ✓<br><b>④ 房子能搬家，正是因为房间号没写死</b>：动态重定位 + 页表让「挪位置」变得廉价 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 跨课程</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

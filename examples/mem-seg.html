@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 基本分段存储管理</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 分段</span>
+      <span class="pill ghost">核心知识点 · 基本分段</span>
+    </div>
+    <h1 class="title">基本分段：按程序的逻辑结构切</h1>
+    <p class="subtitle">代码、数据各成一段，长度不等 —— 所以偏移量没法定死，得靠段长来查。</p>
+  </div>
+
+  <div class="sec">① 段是「逻辑单位」，长度不固定</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三栏铺开看分段。左边是程序，按逻辑结构分成代码段 4K、数据段 2K、栈段 1K，高度按容量成比例；中间是物理内存，同样三段被放在不连续的位置，中间夹着空闲；右边是段表，每段一项，记录段号、段长和段基址。段表项除了基址还要存段长，因为段长度不固定，必须靠段长判断偏移有没有越界">
+      <text x="20" y="20" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">程序（按逻辑结构分段）</text>
+      <text x="300" y="20" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">物理内存（段可以放任何地方）</text>
+      <text x="650" y="20" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">段表（每段一项）</text>
+      <rect x="20" y="30" width="220" height="78" rx="5" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="130" y="74" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--brand-ink);font-weight:800">代码段 4K</text>
+      <rect x="20" y="112" width="220" height="52" rx="5" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="130" y="143" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--brand-ink);font-weight:800">数据段 2K</text>
+      <rect x="20" y="168" width="220" height="36" rx="5" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="130" y="191" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--brand-ink);font-weight:800">栈段 1K</text>
+      <rect x="300" y="30" width="280" height="12" rx="4" style="fill:color-mix(in srgb, var(--muted) 7%, var(--surface));stroke:var(--muted);stroke-width:1"/>
+      <rect x="300" y="42" width="280" height="78" rx="4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+      <text x="440" y="86" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">代码段</text>
+      <rect x="300" y="120" width="280" height="10" rx="4" style="fill:color-mix(in srgb, var(--muted) 7%, var(--surface));stroke:var(--muted);stroke-width:1"/>
+      <rect x="300" y="130" width="280" height="52" rx="4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+      <text x="440" y="161" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">数据段</text>
+      <rect x="300" y="182" width="280" height="10" rx="4" style="fill:color-mix(in srgb, var(--muted) 7%, var(--surface));stroke:var(--muted);stroke-width:1"/>
+      <rect x="300" y="192" width="280" height="36" rx="4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+      <text x="440" y="215" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">栈段</text>
+      <rect x="300" y="228" width="280" height="8" rx="4" style="fill:color-mix(in srgb, var(--muted) 7%, var(--surface));stroke:var(--muted);stroke-width:1"/>
+      <rect x="650" y="30" width="370" height="176" rx="6" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="710" y="56" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">段号</text>
+      <text x="828" y="56" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">段长</text>
+      <text x="946" y="56" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">段基址</text>
+      <text x="710" y="88" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">0</text>
+      <text x="828" y="88" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">4K</text>
+      <text x="946" y="88" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">54</text>
+      <text x="710" y="126" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">1</text>
+      <text x="828" y="126" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">2K</text>
+      <text x="946" y="126" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">156</text>
+      <text x="710" y="164" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">2</text>
+      <text x="828" y="164" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">1K</text>
+      <text x="946" y="164" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">232</text>
+      <text x="20" y="252" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">★ 页表项只存块号；段表项要存「段长 + 段基址」</text>
+    </svg>
+    <div class="figcap"><strong>和分页最大的不同</strong>：页是<b>物理上切</b>（大小固定），段是<b>按程序逻辑切</b>（大小不等）—— 所以段表项必须多存一个<b>段长</b>。</div>
+  </div>
+
+  <div class="sec a">② 地址变换：横向四步，两处越界</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="分段的地址变换横向流程：第一步逻辑地址拆成段号和段内偏移；第二步段表寄存器给出段表始址和段表长度，拿段号跟段表长度比一比，段号大于等于段表长度就越界中断；第三步查段表，取出段长和段基址，再拿偏移跟段长比一比，偏移大于等于段长也越界中断；第四步用段基址加上偏移得到物理地址。两条越界检查各自画在对应步骤的正下方">
+      <rect x="20" y="20" width="200" height="62" rx="6" style="fill:color-mix(in srgb, var(--brand) 15%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+      <text x="120" y="48" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:800">① 逻辑地址 A</text>
+      <text x="120" y="69" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">段号 S · 偏移 W</text>
+      <path d="M 224 51 L 254 51" style="fill:none;stroke:var(--brand);stroke-width:2"/><polygon points="262,51 253,46 253,56" style="fill:var(--brand)"/>
+      <rect x="266" y="20" width="200" height="62" rx="6" style="fill:color-mix(in srgb, var(--muted) 15%, var(--surface));stroke:var(--muted);stroke-width:1.8"/>
+      <text x="366" y="48" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--muted-ink);font-weight:800">② 段表寄存器</text>
+      <text x="366" y="69" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted-ink);font-weight:800">段表始址 · 段表长度</text>
+      <path d="M 470 51 L 500 51" style="fill:none;stroke:var(--ink-2);stroke-width:2"/><polygon points="508,51 499,46 499,56" style="fill:var(--ink-2)"/>
+      <rect x="512" y="20" width="200" height="62" rx="6" style="fill:color-mix(in srgb, var(--amber) 15%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+      <text x="612" y="48" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:800">③ 查段表</text>
+      <text x="612" y="69" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--amber-ink);font-weight:800">→ 段长 L · 段基址 B</text>
+      <path d="M 716 51 L 746 51" style="fill:none;stroke:var(--amber);stroke-width:2"/><polygon points="754,51 745,46 745,56" style="fill:var(--amber)"/>
+      <rect x="758" y="20" width="240" height="62" rx="6" style="fill:color-mix(in srgb, var(--teal) 15%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="878" y="48" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">④ 物理地址</text>
+      <text x="878" y="69" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">= 段基址 B + 偏移 W</text>
+      <path d="M 366 84 L 366 104" style="fill:none;stroke:var(--rose);stroke-width:2"/><polygon points="366,114 361,104 371,104" style="fill:var(--rose)"/>
+      <rect x="266" y="118" width="200" height="34" rx="5" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="366" y="140" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">S ≥ 段表长度 → 中断</text>
+      <path d="M 612 84 L 612 104" style="fill:none;stroke:var(--rose);stroke-width:2"/><polygon points="612,114 607,104 617,104" style="fill:var(--rose)"/>
+      <rect x="512" y="118" width="200" height="34" rx="5" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="612" y="140" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">W ≥ 段长 L → 中断</text>
+      <text x="20" y="182" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">★ 分页只有一处越界检查；分段有这两处 —— 因为每段长度都不一样，偏移也必须单独验</text>
+    </svg>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 段长不固定</b> —— 这是段和页最根本的区别，也是段表项要多存「段长」的原因 ✗<br><b>② 段内偏移的位数不固定</b> —— 页内偏移由页面大小决定（固定），段内偏移要看最大段长 ✓<br><em><b>③ 分段没有内部碎片，但有外部碎片</b> —— 段按需切、段里不浪费；可段与段之间会留下塞不下的小洞 ✗<br><b>④ 分段是二维地址</b>：<code>(段号, 偏移)</code>，段号要<b>显式给出</b>；分页是一维的，页号由硬件算出来 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 分段</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

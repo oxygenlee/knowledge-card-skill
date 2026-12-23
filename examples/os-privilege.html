@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 用户态与内核态</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">操作系统概述 · 运行环境</span>
+      <span class="pill ghost">核心知识点 · 用户态 / 内核态</span>
+    </div>
+    <h1 class="title">用户态和内核态：换态只有一条路，叫中断</h1>
+    <p class="subtitle">两种状态的差别只有一句话 —— <strong>能不能执行特权指令</strong>；而<strong>从用户态进内核态，只有“中断”这一条路</strong>（系统调用、异常、外中断都算）。</p>
+  </div>
+
+  <div class="sec">① 两种状态的分界线：能不能执行特权指令</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="用户态只能执行非特权指令，算术逻辑运算、取数存数、转移、寄存器清零都在这里；陷入指令也在用户态执行。内核态能执行全部指令，比用户态多出来的就是特权指令：置时钟、停机、开关中断、清内存、置程序状态字；中断处理程序在内核态运行。用户态到内核态靠中断，内核态到用户态靠执行特权指令修改程序状态字">
+      <rect class="bx bx-plain" x="40" y="60" width="380" height="240" rx="14" style="fill:color-mix(in srgb, var(--brand) 6%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+      <text class="zone-t" x="62" y="88">用 户 态 · 目 态</text>
+      <text class="bt" x="230" y="128" text-anchor="middle">只能执行「非特权指令」</text>
+      <text class="bd" x="230" y="168" text-anchor="middle">算术 / 逻辑运算 · 取数 / 存数</text>
+      <text class="bd" x="230" y="196" text-anchor="middle">转移指令 · 寄存器清零</text>
+      <line x1="62" y1="228" x2="398" y2="228" style="stroke:var(--line);stroke-width:1"/>
+      <text class="bd" x="230" y="258" text-anchor="middle" style="fill:var(--brand-ink)">★ 陷入指令也在这里执行</text>
+      <rect class="bx bx-plain" x="620" y="60" width="380" height="240" rx="14" style="fill:color-mix(in srgb, var(--teal) 6%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text class="zone-t" x="642" y="88">内 核 态 · 管 态</text>
+      <text class="bt" x="810" y="128" text-anchor="middle">能执行「全部指令」</text>
+      <text class="bd" x="810" y="168" text-anchor="middle">比用户态多出来的，就是特权指令</text>
+      <text class="bd" x="810" y="196" text-anchor="middle">置时钟 · 停机 · 开关中断 · 清内存 · 置 PSW</text>
+      <line x1="642" y1="228" x2="978" y2="228" style="stroke:var(--line);stroke-width:1"/>
+      <text class="bd" x="810" y="258" text-anchor="middle" style="fill:var(--teal-ink)">★ 中断处理程序在这里跑</text>
+      <path d="M 426 150 H 612" style="fill:none;stroke:var(--muted);stroke-width:2.4"/>
+      <polygon points="620,150 606,143 606,157" style="fill:var(--muted)"/>
+      <text class="bt" x="520" y="140" text-anchor="middle">中断</text>
+      <path d="M 614 256 H 428" style="fill:none;stroke:var(--muted);stroke-width:2.4"/>
+      <polygon points="420,256 434,249 434,263" style="fill:var(--muted)"/>
+      <text class="bt" x="520" y="246" text-anchor="middle">特权指令</text>
+    </svg>
+    <div class="figcap">上路写着“中断”，但它是<strong>广义</strong>的 —— 系统调用、异常、外中断三种都算；下路是“执行特权指令改 PSW”。</div>
+  </div>
+
+  <div class="sec a">② 两个方向的换态，途径不一样</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>方向</th><th>途径</th><th>具体情形</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">用户态 → 内核态</td><td><b>只有一条：中断</b>（广义）</td><td>① <b>系统调用</b>（陷入指令 trap）② <b>异常 / 故障</b>（缺页、除零、越权）③ <b>外部中断</b>（时钟、I/O）</td></tr>
+        <tr><td class="lv">内核态 → 用户态</td><td>执行<b>特权指令</b>，把 PSW 的状态位改回去</td><td>通常由<b>中断返回</b>指令完成（恢复 PSW）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec r">③ 一条判据：这条指令能不能在用户态跑</div>
+  <div class="strip">
+    <span class="label">分三档</span>
+    <span class="sep"></span>
+    <span class="item"><b>特权指令</b>（置时钟 / 停机 / 开关中断…）→ <b>只能内核态</b></span>
+    <span class="sep"></span>
+    <span class="item"><b>非特权指令</b>（算术 / 转移）→ 两边都能跑</span>
+    <span class="sep"></span>
+    <span class="item"><b>陷入指令</b> → 用户态跑，跑完进内核态</span>
+  </div>
+
+  <div class="tip rose"><span class="b">最容易踩的三个坑</span><span>① <b>修改 PSW</b> 是换态的<b>动作</b>，不是“途径”，而且它本身就是特权指令 —— 用户态根本执行不了。② <b>中断处理程序</b>在<b>内核态</b>跑，那是换态<b>之后</b>的事，不是换态的原因。③ <b>陷入指令</b>在<b>用户态</b>执行，执行完才进内核态 —— 看清题目问的是“<b>指令</b>”还是“<b>处理程序</b>”。</span></div>
+
+  <div class="foot">
+    <span>操作系统 · 操作系统概述 · 运行环境</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

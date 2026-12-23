@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>一个对象，几个 RTT</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/app-layer.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill">应用层</span>
+      <span class="pill">6.5 万维网</span>
+    </div>
+    <h1 class="title">一个对象，几个 RTT</h1>
+    <p class="subtitle">1.0 每个对象 2 个 RTT；1.1 非流水线每个 1 个；流水线全部只要 1 个 —— 差在握手和等待</p>
+  </div>
+
+  <div class="strip"><span class="label">一句话</span><span class="item"><b>2 RTT</b>非持续每对象</span><span class="sep"></span><span class="item"><b>1 RTT</b>持续非流水线</span><span class="sep"></span><span class="item"><b>1 RTT</b>流水线全部</span></div>
+
+
+  <div class="sec">① 三种连接方式，时间差在这</div>
+  <div class="figure">
+<svg viewBox="0 0 1040 386" width="100%" role="img" style="display:block;overflow:visible"><defs><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".05"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".015"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".17"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".05"/></linearGradient><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity=".17"/><stop offset="1" stop-color="var(--teal)" stop-opacity=".05"/></linearGradient><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity=".17"/><stop offset="1" stop-color="var(--amber)" stop-opacity=".05"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rose)" stop-opacity=".17"/><stop offset="1" stop-color="var(--rose)" stop-opacity=".05"/></linearGradient><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--muted)" stop-opacity=".17"/><stop offset="1" stop-color="var(--muted)" stop-opacity=".05"/></linearGradient><marker id="arwB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--brand)"/></marker><marker id="arwT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--teal)"/></marker><marker id="arwA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--amber)"/></marker><marker id="arwR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--rose)"/></marker><marker id="arwM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs><rect x="20" y="20" width="1000" height="346" rx="16" style="fill:url(#gP);stroke:var(--line);stroke-width:1.4"/><path d="M 320 62 H 840" style="fill:none;stroke:var(--line-strong);stroke-width:1.4"/><path d="M 320 57 V 67" style="fill:none;stroke:var(--line-strong);stroke-width:1.4"/><text x="320" y="50" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--muted)">开始</text><path d="M 450 57 V 67" style="fill:none;stroke:var(--line-strong);stroke-width:1.4"/><text x="450" y="50" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--muted)">1 RTT</text><path d="M 580 57 V 67" style="fill:none;stroke:var(--line-strong);stroke-width:1.4"/><text x="580" y="50" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--muted)">2 RTT</text><path d="M 710 57 V 67" style="fill:none;stroke:var(--line-strong);stroke-width:1.4"/><text x="710" y="50" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--muted)">3 RTT</text><path d="M 840 57 V 67" style="fill:none;stroke:var(--line-strong);stroke-width:1.4"/><text x="840" y="50" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--muted)">4 RTT</text><text x="40" y="106" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">HTTP/1.0</text><text x="40" y="130" text-anchor="start" style="font-family:var(--font);font-size:14.5px;font-weight:900;fill:var(--ink)">非持续连接</text><text x="40" y="150" text-anchor="start" style="font-family:var(--font);font-size:12.5px;font-weight:600;fill:var(--ink-2)">每个对象各建一次连接</text><text x="40" y="202" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">HTTP/1.1</text><text x="40" y="226" text-anchor="start" style="font-family:var(--font);font-size:14.5px;font-weight:900;fill:var(--ink)">持续 · 非流水线</text><text x="40" y="246" text-anchor="start" style="font-family:var(--font);font-size:12.5px;font-weight:600;fill:var(--ink-2)">建一次连接，一个一个来</text><text x="40" y="298" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">HTTP/1.1</text><text x="40" y="322" text-anchor="start" style="font-family:var(--font);font-size:14.5px;font-weight:900;fill:var(--ink)">持续 · 流水线</text><text x="40" y="342" text-anchor="start" style="font-family:var(--font);font-size:12.5px;font-weight:600;fill:var(--ink-2)">建一次连接，一起请求</text><rect x="320" y="92" width="130" height="56" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="385" y="124.5" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--muted)">握手</text><rect x="450" y="92" width="130" height="56" rx="10" style="fill:url(#gB);stroke:var(--brand);stroke-width:1.4"/><text x="515" y="124.5" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--brand-ink)">请求 + 响应</text><rect x="580" y="92" width="130" height="56" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="645" y="124.5" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--muted)">握手</text><rect x="710" y="92" width="130" height="56" rx="10" style="fill:url(#gB);stroke:var(--brand);stroke-width:1.4"/><text x="775" y="124.5" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--brand-ink)">请求 + 响应</text><rect x="320" y="188" width="130" height="56" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="385" y="220.5" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--muted)">握手</text><rect x="450" y="188" width="130" height="56" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4"/><text x="515" y="220.5" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--teal-ink)">对象 1</text><rect x="580" y="188" width="130" height="56" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4"/><text x="645" y="220.5" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--teal-ink)">对象 2</text><rect x="710" y="188" width="130" height="56" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4"/><text x="775" y="220.5" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--teal-ink)">对象 3</text><rect x="320" y="284" width="130" height="56" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="385" y="316.5" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--muted)">握手</text><rect x="450" y="284" width="130" height="56" rx="10" style="fill:url(#gA);stroke:var(--amber);stroke-width:1.4"/><text x="515" y="316.5" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--amber-ink)">全部对象</text><text x="586" y="318" text-anchor="start" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--amber-ink)">← 一口气发，一共只要 1 个 RTT</text></svg>
+    <div class="figcap">每一格是一个 RTT。非持续连接每多一个对象就多 2 个 RTT；持续连接省掉重复握手；流水线再省掉“等一个再要下一个”。</div>
+  </div>
+
+  <div class="sec t">② 三条要背的数</div>
+  <div class="kvs">
+    <div class="k">非持续</div><div class="v">一个对象 = <b>2 RTT</b>（1 个建连接 + 1 个请求响应）+ 传输时间；所以 1.0 页面元素越多越慢</div>
+    <div class="k">持续非流水线</div><div class="v">建一次连接，之后<b>每个对象 1 RTT</b>；服务器发完一个就干等，连接闲着</div>
+    <div class="k">流水线</div><div class="v">请求连着发、响应连着回，<b>全部对象只要 1 RTT</b></div>
+    <div class="k">别高兴太早</div><div class="v">HTTP 基于 TCP，初始拥塞窗口往往只有 <b>1 个 MSS</b>，数据量大时实际仍要多个 RTT</div>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 应用层 · HTTP 连接方式与时延</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

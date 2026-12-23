@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 设备分配的四张表</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">输入输出</span>
+      <span class="pill ghost">核心知识点 · 四张表</span>
+    </div>
+    <h1 class="title">四张表到底装什么：SDT / DCT / COCT / CHCT</h1>
+    <p class="subtitle">它们的关系是「总目录 → 设备 → 控制器 → 通道」，字段几乎一一对应 —— 看穿一张就懂全部。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> <b>SDT 只有 1 张</b>（总目录），另外三张是<b>每个硬件 1 张</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> 每张表都有<b>「状态」+「指向下一张表的指针」+「等待队列」</b>这三样</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> <b>SDT 独有「驱动程序入口」</b> —— 分配成功后靠它启动 I/O</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> <b>DCT 独有「重复执行次数」</b> —— 多次仍失败才判 I/O 失败</div>
+    </div>
+  </div>
+
+  <div class="sec">① 四张表逐字段拆开</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 414" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="设备分配的四张表逐字段详解，字段按五类用色标区分：标识表示我是谁，状态表示我忙不忙，指针表示我归谁管，队列表示谁在等我，独有表示只有这张表有。SDT 系统设备表全系统一张，字段有设备类型、设备标识符、指向 DCT 的指针、驱动程序入口。DCT 设备控制表每台设备一张，字段有设备类型、设备标识符、设备状态、指向 COCT 的指针、重复执行次数或时间、队列队首队尾。COCT 控制器控制表每个控制器一张，字段有控制器标识符、控制器状态、指向 CHCT 的指针、队列队首队尾。CHCT 通道控制表每个通道一张，字段有通道标识符、通道状态、连本通道的控制器首址、队列队首队尾。同一套字段换一个主语就是下一张表。">
+      <text x="20" y="22" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">四张表其实是同一套字段拼的 —— 只有五类：</text>
+      <rect x="268" y="8" width="40" height="18" rx="3" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:1"/>
+      <text x="288" y="21" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">标识</text>
+      <text x="320" y="21" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">我是谁</text>
+      <rect x="416" y="8" width="40" height="18" rx="3" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+      <text x="436" y="21" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">状态</text>
+      <text x="468" y="21" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">我忙不忙</text>
+      <rect x="564" y="8" width="40" height="18" rx="3" style="fill:color-mix(in srgb, var(--brand) 20%, var(--surface));stroke:var(--brand);stroke-width:1"/>
+      <text x="584" y="21" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand-ink);font-weight:800">指针</text>
+      <text x="616" y="21" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">我归谁管</text>
+      <rect x="712" y="8" width="40" height="18" rx="3" style="fill:color-mix(in srgb, var(--rose) 20%, var(--surface));stroke:var(--rose);stroke-width:1"/>
+      <text x="732" y="21" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">队列</text>
+      <text x="764" y="21" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">谁在等我</text>
+      <rect x="860" y="8" width="40" height="18" rx="3" style="fill:color-mix(in srgb, var(--muted) 20%, var(--surface));stroke:var(--muted);stroke-width:1"/>
+      <text x="880" y="21" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted-ink);font-weight:800">独有</text>
+      <text x="912" y="21" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">只有这张表有</text>
+      <rect x="20" y="38" width="496" height="168" rx="9" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <circle cx="46" cy="60" r="11" style="fill:var(--brand)"/>
+      <text x="46" y="64" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:#fff;font-weight:800">①</text>
+      <text x="66" y="64" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">SDT  系统设备表</text>
+      <text x="498" y="64" text-anchor="end" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">全系统 1 张</text>
+      <path d="M 36 76 H 500" style="stroke:var(--line-strong);stroke-width:1"/>
+      <rect x="34" y="100" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="52" y="111" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--teal-ink);font-weight:800">标识</text>
+      <text x="172" y="111" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">设备类型</text>
+      <text x="184" y="111" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">打印机 / 扫描仪 / 键盘 …</text>
+      <rect x="30" y="118" width="476" height="19" rx="3" style="fill:color-mix(in srgb, var(--muted) 8%, transparent)"/>
+      <rect x="34" y="120" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="52" y="131" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--teal-ink);font-weight:800">标识</text>
+      <text x="172" y="131" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">设备标识符</text>
+      <text x="184" y="131" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">就是物理设备名，全系统唯一</text>
+      <rect x="34" y="140" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--brand) 20%, var(--surface));stroke:var(--brand);stroke-width:.9"/>
+      <text x="52" y="151" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--brand-ink);font-weight:800">指针</text>
+      <text x="172" y="151" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">→ DCT 指针</text>
+      <text x="184" y="151" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">由它找到这台设备的 DCT</text>
+      <rect x="30" y="158" width="476" height="19" rx="3" style="fill:color-mix(in srgb, var(--muted) 8%, transparent)"/>
+      <rect x="34" y="160" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--muted) 20%, var(--surface));stroke:var(--muted);stroke-width:.9"/>
+      <text x="52" y="171" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted-ink);font-weight:800">独有</text>
+      <text x="172" y="171" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">驱动程序入口</text>
+      <text x="184" y="171" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">分配成功后直接调它启动 I/O</text>
+      <rect x="524" y="38" width="496" height="168" rx="9" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <circle cx="550" cy="60" r="11" style="fill:var(--teal)"/>
+      <text x="550" y="64" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:#fff;font-weight:800">②</text>
+      <text x="570" y="64" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">DCT  设备控制表</text>
+      <text x="1002" y="64" text-anchor="end" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">每台设备 1 张</text>
+      <path d="M 540 76 H 1004" style="stroke:var(--line-strong);stroke-width:1"/>
+      <rect x="538" y="80" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="556" y="91" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--teal-ink);font-weight:800">标识</text>
+      <text x="676" y="91" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">设备类型</text>
+      <text x="688" y="91" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">同 SDT，这里指本设备的类型</text>
+      <rect x="534" y="98" width="476" height="19" rx="3" style="fill:color-mix(in srgb, var(--muted) 8%, transparent)"/>
+      <rect x="538" y="100" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="556" y="111" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--teal-ink);font-weight:800">标识</text>
+      <text x="676" y="111" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">设备标识符</text>
+      <text x="688" y="111" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">物理设备名</text>
+      <rect x="538" y="120" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:.9"/>
+      <text x="556" y="131" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--amber-ink);font-weight:800">状态</text>
+      <text x="676" y="131" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">设备状态</text>
+      <text x="688" y="131" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">忙碌 / 空闲 / 故障 …</text>
+      <rect x="534" y="138" width="476" height="19" rx="3" style="fill:color-mix(in srgb, var(--muted) 8%, transparent)"/>
+      <rect x="538" y="140" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--brand) 20%, var(--surface));stroke:var(--brand);stroke-width:.9"/>
+      <text x="556" y="151" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--brand-ink);font-weight:800">指针</text>
+      <text x="676" y="151" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">→ COCT 指针</text>
+      <text x="688" y="151" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">找到控制它的那个控制器</text>
+      <rect x="538" y="160" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--muted) 20%, var(--surface));stroke:var(--muted);stroke-width:.9"/>
+      <text x="556" y="171" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted-ink);font-weight:800">独有</text>
+      <text x="676" y="171" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">重复执行次数/时间</text>
+      <text x="688" y="171" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">多次 I/O 仍不成功，才判为失败</text>
+      <rect x="534" y="178" width="476" height="19" rx="3" style="fill:color-mix(in srgb, var(--muted) 8%, transparent)"/>
+      <rect x="538" y="180" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--rose) 20%, var(--surface));stroke:var(--rose);stroke-width:.9"/>
+      <text x="556" y="191" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--rose-ink);font-weight:800">队列</text>
+      <text x="676" y="191" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">队首 / 队尾</text>
+      <text x="688" y="191" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">正在等这台设备的进程 PCB 队列</text>
+      <rect x="20" y="218" width="496" height="168" rx="9" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <circle cx="46" cy="240" r="11" style="fill:var(--amber)"/>
+      <text x="46" y="244" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:#fff;font-weight:800">③</text>
+      <text x="66" y="244" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">COCT  控制器控制表</text>
+      <text x="498" y="244" text-anchor="end" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">每个控制器 1 张</text>
+      <path d="M 36 256 H 500" style="stroke:var(--line-strong);stroke-width:1"/>
+      <rect x="34" y="280" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="52" y="291" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--teal-ink);font-weight:800">标识</text>
+      <text x="172" y="291" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">控制器标识符</text>
+      <text x="184" y="291" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">各控制器的唯一 ID</text>
+      <rect x="30" y="298" width="476" height="19" rx="3" style="fill:color-mix(in srgb, var(--muted) 8%, transparent)"/>
+      <rect x="34" y="300" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:.9"/>
+      <text x="52" y="311" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--amber-ink);font-weight:800">状态</text>
+      <text x="172" y="311" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">控制器状态</text>
+      <text x="184" y="311" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">忙碌 / 空闲 / 故障 …</text>
+      <rect x="34" y="320" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--brand) 20%, var(--surface));stroke:var(--brand);stroke-width:.9"/>
+      <text x="52" y="331" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--brand-ink);font-weight:800">指针</text>
+      <text x="172" y="331" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">→ CHCT 指针</text>
+      <text x="184" y="331" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">找到控制它的那个通道</text>
+      <rect x="30" y="338" width="476" height="19" rx="3" style="fill:color-mix(in srgb, var(--muted) 8%, transparent)"/>
+      <rect x="34" y="340" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--rose) 20%, var(--surface));stroke:var(--rose);stroke-width:.9"/>
+      <text x="52" y="351" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--rose-ink);font-weight:800">队列</text>
+      <text x="172" y="351" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">队首 / 队尾</text>
+      <text x="184" y="351" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">正在等这个控制器的进程队列</text>
+      <rect x="524" y="218" width="496" height="168" rx="9" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <circle cx="550" cy="240" r="11" style="fill:var(--rose)"/>
+      <text x="550" y="244" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:#fff;font-weight:800">④</text>
+      <text x="570" y="244" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">CHCT  通道控制表</text>
+      <text x="1002" y="244" text-anchor="end" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">每个通道 1 张</text>
+      <path d="M 540 256 H 1004" style="stroke:var(--line-strong);stroke-width:1"/>
+      <rect x="538" y="280" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="556" y="291" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--teal-ink);font-weight:800">标识</text>
+      <text x="676" y="291" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">通道标识符</text>
+      <text x="688" y="291" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">各通道的唯一 ID</text>
+      <rect x="534" y="298" width="476" height="19" rx="3" style="fill:color-mix(in srgb, var(--muted) 8%, transparent)"/>
+      <rect x="538" y="300" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:.9"/>
+      <text x="556" y="311" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--amber-ink);font-weight:800">状态</text>
+      <text x="676" y="311" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">通道状态</text>
+      <text x="688" y="311" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">忙碌 / 空闲 / 故障 …</text>
+      <rect x="538" y="320" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--brand) 20%, var(--surface));stroke:var(--brand);stroke-width:.9"/>
+      <text x="556" y="331" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--brand-ink);font-weight:800">指针</text>
+      <text x="676" y="331" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">连本通道的控制器首址</text>
+      <text x="688" y="331" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">由它找到本通道管的全部 COCT</text>
+      <rect x="534" y="338" width="476" height="19" rx="3" style="fill:color-mix(in srgb, var(--muted) 8%, transparent)"/>
+      <rect x="538" y="340" width="36" height="15" rx="3" style="fill:color-mix(in srgb, var(--rose) 20%, var(--surface));stroke:var(--rose);stroke-width:.9"/>
+      <text x="556" y="351" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--rose-ink);font-weight:800">队列</text>
+      <text x="676" y="351" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:800">队首 / 队尾</text>
+      <text x="688" y="351" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">正在等这个通道的进程队列</text>
+      <text x="20" y="404" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">同一套字段、换一个主语，就是下一张表 —— 这就是「四张表是一个模子」的意思。</text>
+    </svg>
+    <div class="figcap"><strong>四张表是同一个模子刻出来的</strong>：<b>标识符</b>（我是谁）→ <b>状态</b>（我忙不忙）→ <b>指针</b>（我归谁管）→ <b>队列</b>（谁在等我）。<b>只有 SDT 少了「队列」，多了「驱动入口」</b>。</div>
+  </div>
+
+  <div class="sec a">② 一次分配：沿着链走一遍</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一次设备分配的完整走位。进程用物理设备名先查系统设备表，找到这台设备。然后顺着指针查设备控制表，看设备忙不忙；忙就把进程 PCB 挂到设备等待队列。再查控制器控制表，看控制器忙不忙；忙就挂到控制器等待队列。最后查通道控制表，看通道忙不忙；忙就挂到通道等待队列。三层都空闲，三样一起占住，再用系统设备表里的驱动程序入口启动输入输出，数据开始传送。任何一层忙，进程就停在那一层的等待队列上。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">一次分配，就是拿「物理设备名」沿着这条链把四张表各翻一遍</text>
+      <rect x="30" y="34" width="210" height="62" rx="8" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="135" y="56" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">① 查 SDT</text>
+      <text x="135" y="78" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">用物理设备名找到这台设备</text>
+      <rect x="280" y="34" width="210" height="62" rx="8" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="385" y="56" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">② 查 DCT</text>
+      <text x="385" y="78" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">设备忙不忙？</text>
+      <rect x="530" y="34" width="210" height="62" rx="8" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="635" y="56" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--amber-ink);font-weight:800">③ 查 COCT</text>
+      <text x="635" y="78" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">控制器忙不忙？</text>
+      <rect x="780" y="34" width="210" height="62" rx="8" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="885" y="56" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">④ 查 CHCT</text>
+      <text x="885" y="78" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">通道忙不忙？</text>
+      <path d="M 242 65 H 268" style="fill:none;stroke:var(--brand);stroke-width:1.7"/><polygon points="276,65 268,60.5 268,69.5" style="fill:var(--brand)"/>
+      <path d="M 492 65 H 518" style="fill:none;stroke:var(--teal);stroke-width:1.7"/><polygon points="526,65 518,60.5 518,69.5" style="fill:var(--teal)"/>
+      <path d="M 742 65 H 768" style="fill:none;stroke:var(--amber);stroke-width:1.7"/><polygon points="776,65 768,60.5 768,69.5" style="fill:var(--amber)"/>
+      <path d="M 385 98 V 116" style="fill:none;stroke:var(--teal);stroke-width:1.7"/><polygon points="385,124 380.5,116 389.5,116" style="fill:var(--teal)"/>
+      <text x="395" y="114" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">忙？</text>
+      <rect x="289" y="126" width="192" height="34" rx="6" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.3;stroke-dasharray:5 3"/>
+      <text x="385" y="142" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">挂到「设备等待队列」</text>
+      <text x="385" y="155" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">PCB 睡在这儿，等它空出来</text>
+      <path d="M 635 98 V 116" style="fill:none;stroke:var(--amber);stroke-width:1.7"/><polygon points="635,124 630.5,116 639.5,116" style="fill:var(--amber)"/>
+      <text x="645" y="114" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">忙？</text>
+      <rect x="539" y="126" width="192" height="34" rx="6" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.3;stroke-dasharray:5 3"/>
+      <text x="635" y="142" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">挂到「控制器等待队列」</text>
+      <text x="635" y="155" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">PCB 睡在这儿，等它空出来</text>
+      <path d="M 885 98 V 116" style="fill:none;stroke:var(--rose);stroke-width:1.7"/><polygon points="885,124 880.5,116 889.5,116" style="fill:var(--rose)"/>
+      <text x="895" y="114" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">忙？</text>
+      <rect x="789" y="126" width="192" height="34" rx="6" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.3;stroke-dasharray:5 3"/>
+      <text x="885" y="142" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">挂到「通道等待队列」</text>
+      <text x="885" y="155" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">PCB 睡在这儿，等它空出来</text>
+      <text x="20" y="186" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">✅ 三层都空闲 → 三样一起占住 → 用 SDT 里的「驱动入口」启动 I/O → 数据开始传</text>
+      <text x="20" y="206" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">❌ 任何一层忙 → 进程就停在那一层的等待队列上，等它对应的硬件空出来再被唤醒。</text>
+    </svg>
+    <div class="figcap"><strong>「三样都拿到才算成功」的实感</strong>：进程不是在等「一台设备」，而是在等<b>设备 + 控制器 + 通道这一整条通路</b>同时空出来 —— 所以任何一环被别人占着，它都得等。</div>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 输入输出 · 设备分配的四张表</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

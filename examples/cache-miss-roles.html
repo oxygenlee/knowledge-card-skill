@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心底座 · 缺失时的分工</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统 · Cache</span>
+      <span class="pill ghost">核心底座 · 接「07 缺失的 17 个周期」</span>
+    </div>
+    <h1 class="title">一次缺失的分工：CPU 发起并等待，Cache 跑总线搬块</h1>
+    <p class="subtitle">CPU 与 Cache 之间是<strong>片内通路</strong>，Cache 与主存之间才是<strong>存储器总线</strong>。搞清楚"谁在哪条线上发起"，这类题就不会再错。</p>
+  </div>
+
+  <div class="sec">两条通路，四个动作，各自的发起方都不一样</div>
+  <div class="figure">
+    <svg viewBox="0 0 1060 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cache 缺失时的分工">
+      <!-- CPU -->
+      <rect class="bx bx-cpu" x="250" y="20" width="560" height="68" rx="13"/>
+      <rect class="ic ic-s" x="268" y="40" width="28" height="28" rx="5"/>
+      <rect class="ic-f" x="276" y="48" width="12" height="12" rx="2"/>
+      <text class="bt" x="316" y="46">CPU</text>
+      <text class="bd" x="316" y="68">执行指令要用数据 → 把地址交给 Cache → 然后就地等着</text>
+      <!-- ①④ -->
+      <path class="ar-b" d="M 530 88 L 530 128"/>
+      <polygon points="530,88 524,97 536,97" style="fill:var(--line-strong)"/>
+      <polygon points="530,128 524,119 536,119" style="fill:var(--line-strong)"/>
+      <text class="mid" x="504" y="112" text-anchor="end" style="fill:var(--brand-ink)">CPU 发起</text>
+      <text class="bd" x="556" y="112">① 地址 ↓　④ 数据 ↑（片内，不走总线）</text>
+      <!-- Cache -->
+      <rect class="bx bx-cache" x="250" y="128" width="560" height="68" rx="13"/>
+      <rect class="ic ic-s" x="268" y="174" width="28" height="8" rx="3"/>
+      <rect class="ic ic-s" x="270" y="165" width="24" height="8" rx="3"/>
+      <rect class="ic ic-s" x="272" y="156" width="20" height="8" rx="3"/>
+      <text class="bt" x="316" y="154">Cache</text>
+      <text class="bd" x="316" y="176">查标记 → 缺失 → 发起总线事务 → 收下整块并写入自己</text>
+      <!-- ② -->
+      <path class="ar-b" d="M 530 196 L 530 236"/>
+      <polygon points="530,196 524,205 536,205" style="fill:var(--line-strong)"/>
+      <polygon points="530,236 524,227 536,227" style="fill:var(--line-strong)"/>
+      <text class="mid" x="504" y="220" text-anchor="end" style="fill:var(--teal-ink)">Cache 控制器发起</text>
+      <text class="bd" x="556" y="220">② 地址 + 读命令 ↓</text>
+      <!-- 总线 -->
+      <rect class="busband" x="230" y="236" width="600" height="46" rx="11"/>
+      <text class="bt" x="256" y="264" font-size="14">存 储 器 总 线</text>
+      <text class="bd" x="804" y="264" text-anchor="end">只有走这条线，才叫"访问主存"</text>
+      <!-- ③ -->
+      <path class="ar-b" d="M 530 282 L 530 322"/>
+      <polygon points="530,282 524,291 536,291" style="fill:var(--line-strong)"/>
+      <polygon points="530,322 524,313 536,313" style="fill:var(--line-strong)"/>
+      <text class="mid" x="504" y="306" text-anchor="end" style="fill:var(--amber-ink)">主存响应</text>
+      <text class="bd" x="556" y="306">③ 64 B 数据 ↑</text>
+      <!-- 主存 -->
+      <rect class="bx bx-mem" x="250" y="322" width="560" height="68" rx="13"/>
+      <rect class="ic ic-s" x="268" y="344" width="28" height="24" rx="4"/>
+      <path class="ic" d="M 282 344 L 282 368 M 268 356 L 296 356"/>
+      <text class="bt" x="316" y="348">主存</text>
+      <text class="bd" x="316" y="370">收到命令 → 准备数据 → 把 64 B 送上总线</text>
+    </svg>
+    <div class="figcap">注意 <strong>② ③ 两步里 CPU 完全没有参与</strong> —— 它从发出地址那一刻起就一直在等（stall），直到 Cache 把数据交回给它。</div>
+  </div>
+
+  <div class="sec">三个最容易搞混的问题</div>
+  <div class="three">
+    <div class="who tag">
+      <h4>谁最先发起</h4>
+      <div class="src">CPU 发起"访问"</div>
+      <p>CPU 执行到需要数据的指令，<b>是它发起访问</b>。但那 17 个周期的<b>总线事务是 Cache 控制器发起的</b> —— 两者不是一回事。</p>
+    </div>
+    <div class="who idx">
+      <h4>CPU 会不会绕过 Cache</h4>
+      <div class="src">这个场景不会</div>
+      <p>CPU 只跟 Cache 说话，<b>全程不碰总线</b>。只有"不可缓存区域"或 Cache 被旁路时，CPU 才直接访存 —— 那是另一类题。</p>
+    </div>
+    <div class="who off">
+      <h4>Cache 不只是转发</h4>
+      <div class="src">不是，它是"收下"</div>
+      <p>Cache 把整块 64B <b>写进自己的数据阵列</b>、改写 Tag，再把 CPU 要的那几个字节交给它。<b>正因为存下来了，下次才可能命中</b>。</p>
+    </div>
+  </div>
+
+  <div class="tip"><span class="b">判据：看"在哪条线上"。</span><span>片内线上的发起方永远是 <b>CPU</b>；存储器总线上的发起方是 <b>Cache 控制器</b>（缺失时）。所以"谁发读命令"这一问，答案取决于你问的是哪条线。</span></div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 存储系统 · Cache 缺失处理的分工</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

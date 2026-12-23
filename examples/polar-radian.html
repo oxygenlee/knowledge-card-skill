@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心底座 · 弧度制与 ρdθ 的来历</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">高等数学</span>
+      <span class="pill teal">三角函数 · 弧度制</span>
+      <span class="pill ghost">核心底座 · 接「极坐标弧长」</span>
+    </div>
+    <h1 class="title">弧度制：角度是个纯数字，所以 ρ·dθ 是长度</h1>
+    <p class="subtitle">"长度 × 角度"看着像苹果乘橘子，其实不是 —— <strong>弧度本身就是一个"长度 ÷ 长度"，单位已经被约掉了。</strong></p>
+  </div>
+
+  <div class="sec">先看清弧度的定义：它就是「弧长 ÷ 半径」</div>
+  <div class="figure">
+    <svg viewBox="0 0 1060 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="弧度定义与极坐标微元对照图">
+      <!-- ===== 左：弧度的定义 ===== -->
+      <text x="150" y="40" class="mid" text-anchor="start">① 弧度的定义</text>
+      <circle class="s-circle" cx="150" cy="250" r="175"/>
+      <path class="s-fill" d="M 150 250 L 319 204.7 A 175 175 0 0 0 195.3 81 Z"/>
+      <path class="s-rad" d="M 150 250 L 319 204.7"/>
+      <path class="s-tan" d="M 319 204.7 A 175 175 0 0 0 195.3 81"/>
+      <path class="s-arc" d="M 208 234.5 A 60 60 0 0 0 165.5 192"/>
+      <circle class="s-dot" cx="150" cy="250" r="4"/>
+      <text x="128" y="272">O</text>
+      <text x="240" y="248" class="rad" text-anchor="middle">r</text>
+      <text x="187" y="212" class="mid" text-anchor="middle">θ</text>
+      <text x="300" y="100" class="tan" text-anchor="middle">s</text>
+
+      <!-- ===== 中间：两个关系是同一个 ===== -->
+      <path class="s-link" d="M 400 165 L 620 165"/>
+      <text x="510" y="152" class="mut" text-anchor="middle">同一个关系</text>
+
+      <!-- ===== 右：搬到极坐标的微元上 ===== -->
+      <text x="690" y="40" class="mid" text-anchor="start">② 原封不动搬到微元上</text>
+      <circle class="s-circle" cx="690" cy="250" r="175"/>
+      <path class="s-fill" d="M 690 250 L 859 204.7 A 175 175 0 0 0 735.3 81 Z"/>
+      <path class="s-rad" d="M 690 250 L 859 204.7"/>
+      <path class="s-tan" d="M 859 204.7 A 175 175 0 0 0 735.3 81"/>
+      <path class="s-arc" d="M 748 234.5 A 60 60 0 0 0 705.5 192"/>
+      <circle class="s-dot" cx="690" cy="250" r="4"/>
+      <text x="668" y="272">O</text>
+      <text x="782" y="248" class="rad" text-anchor="middle">ρ</text>
+      <text x="727" y="212" class="mid" text-anchor="middle">dθ</text>
+      <text x="842" y="100" class="tan" text-anchor="middle">ρ·dθ</text>
+    </svg>
+    <div class="figcap">左边是弧度的<strong>定义</strong>，右边只是把同一条半径换成了 ρ、同一个角换成了 dθ —— <strong>横向那段弧长就是 ρ·dθ</strong>。</div>
+  </div>
+
+  <div class="sec">三步走完，你就拿到那个"横向"了</div>
+  <div class="three">
+    <div class="who idx">
+      <h4>① 定义</h4>
+      <div class="src">弧度 = 弧长 ÷ 半径</div>
+      <p><span class="fml">θ <span class="op">=</span> s <span class="op">/</span> r</span></p>
+      <p>分子分母<b>都是长度</b>，约掉之后弧度是个<b>纯数字</b>，没有单位。</p>
+    </div>
+    <div class="who tag">
+      <h4>② 移项</h4>
+      <div class="src">把 r 乘过去</div>
+      <p><span class="fml">s <span class="op">=</span> r · θ</span></p>
+      <p>这就是「<b>半径 × 角度 = 弧长</b>」的出处。不是新公式，是定义的移项。</p>
+    </div>
+    <div class="who off">
+      <h4>③ 搬到微元</h4>
+      <div class="src">r 换成 ρ，θ 换成 dθ</div>
+      <p><span class="fml">横向 <span class="op">=</span> ρ · dθ</span></p>
+      <p>于是"长度 × 角度"其实是「<b>长度 × 纯数字</b>」，结果当然是长度。</p>
+    </div>
+  </div>
+  <div class="tip"><span class="b">所以不是苹果乘橘子。</span><span>角度被换成弧度之后，它已经不是一个"量"，而是一个<b>比值</b> —— 长度 除以长度。乘一个比值，量纲不变。</span></div>
+
+  <div class="foot">
+    <span>高等数学 · 弧度制 · 弧长公式 s = rθ</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

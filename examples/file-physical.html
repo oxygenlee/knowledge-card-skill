@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 文件的物理结构</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件基础</span>
+      <span class="pill ghost">核心知识点 · 物理结构</span>
+    </div>
+    <h1 class="title">文件在磁盘上怎么放：连续、链接、索引</h1>
+    <p class="subtitle">逻辑结构管「用户怎么看这个文件」，物理结构管「磁盘上这些块怎么串起来」。</p>
+  </div>
+
+  <div class="sec">① 四种分配方式（链接分隐式和显式两种）</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 284" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="文件物理结构的四种分配方式。第一种连续分配，磁盘块 0 1 2 3 必须挨着放，知道起始块号和长度就能算出第 n 块。第二种隐式链接，指针藏在每一块里跟着数据一起留在磁盘上，块 7 指向 2、2 指向 9、9 指向 4、4 是结尾，想读第 4 块必须依次读 7 2 9 4，要 4 次磁盘 IO，不支持随机访问。第三种显式链接也就是 FAT，把指针全抽出来集中成一张表常驻内存，第 i 项记录块 i 的下一块，链的遍历在内存里完成，最后只读 1 次真正的数据块，所以支持随机访问。第四种索引分配，单独拿一块当索引块把所有块号列在里面，可以直接跳到第 n 块，代价是多读一次索引块">
+      <text x="20" y="14" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">① 连续分配：文件占的磁盘块必须挨着</text>
+      <rect x="20" y="20" width="76" height="36" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="58" y="42" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">0</text>
+      <rect x="100" y="20" width="76" height="36" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="138" y="42" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">1</text>
+      <rect x="180" y="20" width="76" height="36" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="218" y="42" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">2</text>
+      <rect x="260" y="20" width="76" height="36" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="298" y="42" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">3</text>
+      <rect x="340" y="20" width="76" height="36" rx="5" style="fill:color-mix(in srgb, var(--muted) 5%, var(--surface));stroke:var(--line);stroke-width:1"/>
+      <text x="378" y="42" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--muted);font-weight:800">4</text>
+      <rect x="420" y="20" width="76" height="36" rx="5" style="fill:color-mix(in srgb, var(--muted) 5%, var(--surface));stroke:var(--line);stroke-width:1"/>
+      <text x="458" y="42" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--muted);font-weight:800">5</text>
+      <text x="530" y="34" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">只要知道「起始块号 + 长度」，第 n 块 = 起始 + n</text>
+      <text x="530" y="50" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">→ 直接算地址，随机访问最快</text>
+      <text x="530" y="66" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">→ 但文件一变大，就得整体搬到别处</text>
+      <text x="20" y="82" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">② 隐式链接：指针藏在每一块里，跟着数据一起留在磁盘上</text>
+      <rect x="20" y="90" width="88" height="36" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="64" y="106" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">块 7</text>
+      <text x="64" y="120" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8px;fill:var(--muted);font-weight:700">→2</text>
+      <path d="M 110 108 L 120 108" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="128,108 119,103 119,113" style="fill:var(--brand)"/>
+      <rect x="128" y="90" width="88" height="36" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="172" y="106" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">块 2</text>
+      <text x="172" y="120" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8px;fill:var(--muted);font-weight:700">→9</text>
+      <path d="M 218 108 L 228 108" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="236,108 227,103 227,113" style="fill:var(--brand)"/>
+      <rect x="236" y="90" width="88" height="36" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="280" y="106" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">块 9</text>
+      <text x="280" y="120" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8px;fill:var(--muted);font-weight:700">→4</text>
+      <path d="M 326 108 L 336 108" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="344,108 335,103 335,113" style="fill:var(--brand)"/>
+      <rect x="344" y="90" width="88" height="36" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="388" y="106" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">块 4</text>
+      <text x="388" y="120" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8px;fill:var(--muted);font-weight:700">EOF</text>
+      <text x="470" y="102" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">想读第 4 块：必须依次读 7 → 2 → 9 → 4</text>
+      <text x="470" y="118" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">→ 4 次磁盘 I/O，不支持随机访问</text>
+      <text x="20" y="152" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">③ 显式链接（FAT）：把指针全抽出来集中成一张表，表常驻内存</text>
+      <text x="20" y="166" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--faint);font-weight:700">磁盘上的块（散落，块里只剩数据）</text>
+      <rect x="20" y="172" width="60" height="30" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="50" y="191" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">7</text>
+      <rect x="88" y="172" width="60" height="30" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="118" y="191" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">2</text>
+      <rect x="156" y="172" width="60" height="30" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="186" y="191" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">9</text>
+      <rect x="224" y="172" width="60" height="30" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="254" y="191" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">4</text>
+      <rect x="308" y="168" width="352" height="40" rx="6" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="322" y="184" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">FAT</text>
+      <text x="368" y="184" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--muted);font-weight:700">7</text>
+      <text x="390" y="184" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand);font-weight:800">→</text>
+      <text x="410" y="184" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--brand-ink);font-weight:800">2</text>
+      <text x="440" y="184" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--muted);font-weight:700">2</text>
+      <text x="462" y="184" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand);font-weight:800">→</text>
+      <text x="482" y="184" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--brand-ink);font-weight:800">9</text>
+      <text x="512" y="184" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--muted);font-weight:700">9</text>
+      <text x="534" y="184" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand);font-weight:800">→</text>
+      <text x="554" y="184" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--brand-ink);font-weight:800">4</text>
+      <text x="584" y="184" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--muted);font-weight:700">4</text>
+      <text x="606" y="184" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--brand);font-weight:800">→</text>
+      <text x="626" y="184" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--brand-ink);font-weight:800">EOF</text>
+      <text x="322" y="202" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">第 i 项 =「块 i 的下一块」</text>
+      <text x="690" y="182" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">链的遍历在内存里走（7→2→9→4）</text>
+      <text x="690" y="198" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">→ 只读 1 次真正的数据块，支持随机访问</text>
+      <text x="20" y="220" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">④ 索引分配：单独拿一块出来，把所有块号列在里面</text>
+      <rect x="20" y="228" width="112" height="50" rx="6" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="76" y="244" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">索引块</text>
+      <text x="76" y="264" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--brand-ink);font-weight:800">7  2  9  4</text>
+      <path d="M 134 261 L 164 261" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="172,261 163,256 163,266" style="fill:var(--brand)"/>
+      <rect x="176" y="228" width="418" height="50" rx="6" style="fill:none;stroke:var(--teal);stroke-width:1.3;stroke-dasharray:5 4"/>
+      <text x="385" y="242" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--teal-ink);font-weight:800">文件的 4 个磁盘块（可以散落）</text>
+      <rect x="190" y="248" width="90" height="24" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="235" y="264" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">7</text>
+      <rect x="290" y="248" width="90" height="24" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="335" y="264" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">2</text>
+      <rect x="390" y="248" width="90" height="24" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="435" y="264" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">9</text>
+      <rect x="490" y="248" width="90" height="24" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="535" y="264" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">4</text>
+      <text x="620" y="246" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">索引块里列着全部块号 → 可直接跳到第 n 块</text>
+      <text x="620" y="262" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">→ 支持随机访问，代价是多读一次索引块</text>
+    </svg>
+    <div class="figcap"><strong>隐式与显式差的不是结构，而是「指针放在哪」</strong>：放在<b>块里</b>就得逐块读盘才能走完链；抽出来放进 <b>FAT</b> 并让它常驻内存，链的遍历就变成纯内存操作。</div>
+  </div>
+
+  <div class="sec a">② 四种方案横向对比</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>连续分配</th><th>链接（隐式）</th><th>链接（显式 / FAT）</th><th>索引分配</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">指针放在哪</td><td>没有指针</td><td><b>每一块的末尾</b></td><td><b>集中在一张 FAT 表</b></td><td><b>集中在索引块</b></td></tr>
+      <tr><td class="lv">随机访问</td><td><b>支持</b></td><td><b>不支持</b>（只能顺链走）</td><td><b>支持</b>（FAT 在内存）</td><td><b>支持</b></td></tr>
+      <tr><td class="lv">碎片 / 开销</td><td><b>外部碎片</b></td><td>无碎片</td><td>无碎片，但要 FAT 表</td><td>无碎片，<b>要多占索引块</b></td></tr>
+      <tr><td class="lv">读第 n 块的 I/O</td><td><b>1 次</b></td><td><b>n 次</b>（最坏）</td><td><b>1 次</b>（查表不算 I/O）</td><td><b>2 次</b>（索引块 + 数据块）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ 索引分配的三种变体（文件很大怎么办）</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>变体</th><th>怎么组织</th><th>适合</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>单级索引</b></td><td>一个索引块就装下全部块号</td><td>小文件</td></tr>
+      <tr><td class="lv"><b>多级索引</b></td><td>索引块里放的不是数据块号，而是<b>下一级索引块</b>的块号</td><td>大文件</td></tr>
+      <tr><td class="lv"><b>混合索引</b></td><td><b>直接地址 + 一级间接 + 二级间接 + 三级间接</b></td><td>通用方案（UNIX inode）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 隐式链接读第 n 块要 n 次磁盘 I/O</b>，因为指针和数据在同一块里，走一步就得读一次盘 ✓<br><b>② 显式链接（FAT）把指针抽到内存</b>，链在内存里走完，最后只读 1 次数据块 ✓<br><em><b>③ 索引分配访问一个数据块要 2 次 I/O</b>：先读索引块、再读数据块 —— 这是它的代价 ✓<br><b>④ 显式链接的「FAT」整张表放在内存</b>，所以它既像链接、又能随机访问 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 文件基础</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

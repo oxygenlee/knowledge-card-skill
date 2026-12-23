@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 生产者-消费者</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 信号量应用</span>
+      <span class="pill ghost">核心知识点 · 生产者-消费者</span>
+    </div>
+    <h1 class="title">生产者-消费者：两个 P 的先后，就是死锁的分界线</h1>
+    <p class="subtitle">缓冲区空则消费者等、满则生产者等 —— 而缓冲区本身又是临界资源，所以每个进程要过两道 P。</p>
+  </div>
+
+  <div class="sec">① 场景</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="生产者消费者场景：生产者通过空位数信号量把产品放进大小为 n 的缓冲区，消费者通过产品数信号量从缓冲区取出，缓冲区是两者共享的临界资源">
+      <rect x="20" y="24" width="280" height="76" rx="9" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:color-mix(in srgb, var(--brand) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="160" y="68" text-anchor="middle" style="font-size:14px">生产者</text>
+      <path d="M 300 62 H 321" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="330,62 320,56 320,68" style="fill:var(--muted)"/>
+      <rect x="330" y="24" width="380" height="76" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="520" y="68" text-anchor="middle" style="font-size:14px">缓冲区 n 格（临界资源）</text>
+      <path d="M 710 62 H 731" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="740,62 730,56 730,68" style="fill:var(--muted)"/>
+      <rect x="740" y="24" width="280" height="76" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="880" y="68" text-anchor="middle" style="font-size:14px">消费者</text>
+      <text class="bd" x="520" y="150" text-anchor="middle">两个 P 的顺序：先 P(empty) 等空位，再 P(mutex) 进缓冲区</text>
+      <text class="bd" x="520" y="178" text-anchor="middle" style="fill:var(--rose-ink)">顺序反了就死锁 —— 缓冲区满时生产者会抱着 mutex 睡着</text>
+    </svg>
+    <div class="figcap">关键是<strong>两道 P</strong>：第一道 P 等的是<strong>资源</strong>（空位 / 产品），第二道 P 等的是<strong>锁</strong>（缓冲区）。</div>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">② 代码骨架</div>
+    <div class="figure">
+      <div style="font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:8px;white-space:nowrap;overflow:hidden"><span style="color:var(--brand);font-weight:800">■</span> 关键字 &nbsp;<span style="color:var(--teal);font-weight:800">■</span> P/V 原语 &nbsp;<span style="color:var(--amber);font-weight:800">■</span> 常量 &nbsp;<span style="color:var(--rose);font-weight:800;font-style:italic">■</span> 伪代码 &nbsp;<span style="color:var(--muted);font-style:italic">■</span> 注释</div>
+      <pre style="margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;white-space:pre;overflow:hidden"><span style="color:var(--brand);font-weight:800">semaphore</span> mutex = <span style="color:var(--amber);font-weight:800">1</span>;   <span style="color:var(--muted);font-style:italic">// 互斥进缓冲区</span>
+<span style="color:var(--brand);font-weight:800">semaphore</span> empty = n;   <span style="color:var(--muted);font-style:italic">// 空位数</span>
+<span style="color:var(--brand);font-weight:800">semaphore</span> full  = <span style="color:var(--amber);font-weight:800">0</span>;   <span style="color:var(--muted);font-style:italic">// 产品数</span>
+<span style="color:var(--rose);font-style:italic;font-weight:700">生产者</span> {
+    <span style="color:var(--rose);font-style:italic;font-weight:700">生产一个产品</span>;
+    <span style="color:var(--teal);font-weight:800">P</span>(empty);          <span style="color:var(--muted);font-style:italic">// ① 先等空位</span>
+    <span style="color:var(--teal);font-weight:800">P</span>(mutex);          <span style="color:var(--muted);font-style:italic">// ② 再进缓冲区</span>
+    <span style="color:var(--rose);font-style:italic;font-weight:700">把产品放进缓冲区</span>;
+    <span style="color:var(--teal);font-weight:800">V</span>(mutex);
+    <span style="color:var(--teal);font-weight:800">V</span>(full);           <span style="color:var(--muted);font-style:italic">// ③ 通知：有产品了</span>
+}
+
+<span style="color:var(--rose);font-style:italic;font-weight:700">消费者</span> {
+    <span style="color:var(--teal);font-weight:800">P</span>(full);           <span style="color:var(--muted);font-style:italic">// ① 先等产品</span>
+    <span style="color:var(--teal);font-weight:800">P</span>(mutex);
+    <span style="color:var(--rose);font-style:italic;font-weight:700">从缓冲区取出产品</span>;
+    <span style="color:var(--teal);font-weight:800">V</span>(mutex);
+    <span style="color:var(--teal);font-weight:800">V</span>(empty);          <span style="color:var(--muted);font-style:italic">// ② 通知：有空位了</span>
+    <span style="color:var(--rose);font-style:italic;font-weight:700">消费产品</span>;
+}</pre>
+      <div class="figcap">注意生产者和消费者的<strong>两个 P 顺序完全相同</strong>：都是<strong>先资源、后锁</strong>。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">③ 信号量设置</div>
+    <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>信号量 / 变量</th><th>初值</th><th>管什么</th></tr></thead>
+      <tbody>
+        <tr><td class="lv"><code>mutex</code></td><td><b>1</b></td><td>互斥访问缓冲区（临界资源）</td></tr>
+        <tr><td class="lv"><code>empty</code></td><td><b>n</b></td><td>还剩几个<b>空位</b>（缓冲区大小）</td></tr>
+        <tr><td class="lv"><code>full</code></td><td><b>0</b></td><td>已经放进去几个<b>产品</b></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="sec a">④ 关键点</div>
+    <div class="vflow">
+      <div class="vstep b"><span class="n">1</span><div class="bd"><b>P(empty) / P(full) 必须在 P(mutex) 之前</b> —— 资源信号量在前，互斥信号量在后。<br>反过来的话：缓冲区满时，生产者先拿到 <code>mutex</code> 再等 <code>empty</code> → <b>抱着锁睡着</b>；消费者想取产品却进不来 → <b>死锁</b>。</div></div>
+      <div class="vstep t"><span class="n">2</span><div class="bd"><b>两个 V 的先后无所谓</b> —— <code>V</code> 不会阻塞，只会唤醒别人，所以 <code>V(mutex)</code> 和 <code>V(full)</code> 谁先谁后都对。</div></div>
+      <div class="vstep a"><span class="n">3</span><div class="bd"><b>恒等式 <code>empty + full = n</code></b> —— 空位数 + 产品数 = 缓冲区总大小，可以用来验算程序有没有漏掉 V。</div></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="tip rose"><span class="b">最容易错的一点</span><span><b>「先 P 资源、再 P 锁」</b>是这类问题唯一的铁律。判断方法：看这个 <code>P</code> 等的是<b>资源</b>还是<b>锁</b> —— <b>资源 P 一定在外层</b>，因为等资源时你还没资格进临界区。</span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 信号量应用</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

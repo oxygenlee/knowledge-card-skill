@@ -72,3 +72,4 @@ for (const f of files) {
   }
 }
 console.log('\n边缘自检：扫了 ' + total + ' 张 SVG / ' + files.length + ' 个文件，有问题 ' + badFiles + ' 个文件（阈值 画布' + M_CANVAS + ' / 框' + M_FRAME + ' / 字' + M_TEXT + '）');
+process.exitCode = badFiles ? 1 : 0;

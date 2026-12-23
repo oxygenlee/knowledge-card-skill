@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 分页 vs 分段</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 分页 / 分段</span>
+      <span class="pill ghost">核心知识点 · 两者对比</span>
+    </div>
+    <h1 class="title">分页 vs 分段：六个轴</h1>
+    <p class="subtitle">一个切得整齐、一个切得讲道理 —— 各自付各自的代价。</p>
+  </div>
+
+  <div class="sec">① 同样是切，切法不一样</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上面一行是分页：把内存切成六个大小相等的页框，每个 78 单位宽，跟程序的逻辑结构没有关系；下面一行是分段：按逻辑结构切成代码段 190、数据段 120、栈段 90，三段长度不等，边界落在逻辑单位上">
+      <text x="20" y="44" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:800">分页</text>
+      <rect x="80" y="26" width="70" height="34" rx="4" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="115" y="47" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--brand-ink);font-weight:800">4K</text>
+      <rect x="156" y="26" width="70" height="34" rx="4" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <rect x="232" y="26" width="70" height="34" rx="4" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <rect x="308" y="26" width="70" height="34" rx="4" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <rect x="384" y="26" width="70" height="34" rx="4" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <rect x="460" y="26" width="70" height="34" rx="4" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="560" y="44" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:700">大小一律相等，跟程序结构无关</text>
+      <text x="20" y="128" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:800">分段</text>
+      <rect x="80" y="110" width="190" height="34" rx="4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2"/>
+      <text x="175" y="133" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">代码段</text>
+      <rect x="272" y="110" width="120" height="34" rx="4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2"/>
+      <text x="332" y="133" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">数据段</text>
+      <rect x="394" y="110" width="90" height="34" rx="4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2"/>
+      <text x="439" y="133" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">栈段</text>
+      <text x="560" y="128" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:700">大小不等，边界落在逻辑单位上</text>
+    </svg>
+    <div class="figcap"><strong>分页的边界是「按固定大小切出来的」</strong>，可能正好切在一条指令中间；<strong>分段的边界是「按程序结构切出来的」</strong>，每一段都是一个完整的逻辑单位。</div>
+  </div>
+
+  <div class="sec a">② 六个轴逐一对照</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>分页</th><th>分段</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">切分依据</td><td><b>物理</b> —— 按固定大小切</td><td><b>逻辑</b> —— 按程序结构切</td></tr>
+      <tr><td class="lv">大小</td><td><b>固定</b>（如 4KB）</td><td><b>不等</b></td></tr>
+      <tr><td class="lv">地址空间</td><td><b>一维</b> —— 页号由硬件从地址里算出来</td><td><b>二维</b> —— 段号要<b>显式给出</b></td></tr>
+      <tr><td class="lv">对用户</td><td><b>透明</b> —— 用户看不见页</td><td><b>可见</b> —— 用户看得见段</td></tr>
+      <tr><td class="lv">碎片</td><td><b>有内部、无外部</b></td><td><b>无内部、有外部</b></td></tr>
+      <tr><td class="lv">表项内容</td><td>只存<b>块号</b></td><td>存<b>段长 + 段基址</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">四个容易记混的点</span><span><b>① 碎片方向正好相反</b>：分页<b>有内部、无外部</b>；分段<b>无内部、有外部</b> ✓<br><b>② 只有分页是一维的</b> —— 页大小固定，页号可以直接从地址高位算出来；段大小不固定，必须显式给段号 ✗<br><em><b>③ 分页对用户透明，分段不透明</b> —— 用户知道「这个函数在代码段」，但不知道自己在第几页 ✓<br><b>④ 共享和保护，分段更容易</b>：段是逻辑单位，「这段代码只读」天然能表达；分页的单位是物理的，没法直接对应语义 ✗</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 分页 / 分段</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+</div>
+</body>
+</html>

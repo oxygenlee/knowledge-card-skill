@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 流量控制与可靠传输</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>.four .who{position:relative;overflow:hidden;padding:13px 16px 14px}
+.four .who::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--acc,var(--brand))}
+.four .who .k{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--muted);margin:2px 0 9px}
+.four .who .big{font-size:22px;font-weight:900;line-height:1.1;letter-spacing:-.015em;color:var(--acc,var(--brand-ink));margin-bottom:7px;white-space:nowrap}
+.four .who .note{font-size:9.5px;line-height:1.55;color:var(--muted);font-weight:700}
+.tbl-wrap table.data sup{font-size:.72em;line-height:0;font-weight:700}</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层</span>
+      <span class="pill ghost">核心知识点 · 流量控制与可靠传输（总览）</span>
+    </div>
+    <h1 class="title">流量控制与可靠传输</h1>
+    <p class="subtitle">三个协议共用四个零件，只是把<b>窗口</b>和<b>重传</b>两个旋钮拧到了不同档位。这一张只看全景。</p>
+  </div>
+
+  <div class="sec">① 四个公共零件</div>
+  <div class="four">
+    <div class="who" style="--acc:var(--teal)">
+      <div class="k">滑动窗口</div>
+      <div class="big">谁在发</div>
+      <div class="note">窗口里的帧才允许发出去</div>
+    </div>
+    <div class="who" style="--acc:var(--teal)">
+      <div class="k">确认与否认</div>
+      <div class="big">ACK / NAK</div>
+      <div class="note">收对了回 ACK，收错了回 NAK</div>
+    </div>
+    <div class="who" style="--acc:var(--amber)">
+      <div class="k">重传</div>
+      <div class="big">补发</div>
+      <div class="note">超时重传，或收到 NAK 立刻重传</div>
+    </div>
+    <div class="who" style="--acc:var(--brand)">
+      <div class="k">帧编号</div>
+      <div class="big">2ⁿ</div>
+      <div class="note">至少 n bit，W_T + W_R ≤ 2ⁿ</div>
+    </div>
+  </div>
+
+  <div class="sec a">② 丢一帧，看谁补得多</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三个协议的走法对比。同样发五帧、第三帧丢了：停止等待每发一帧就等一个往返，第三帧超时后补发一次；后退 N 帧连续发五帧，接收方只认按序到达的，第三帧一丢，四和五也被丢掉，超时后三帧一起重发；选择重传把四和五先存着，超时后只补第三帧。"><text x="20" y="20" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800;">同样发 5 帧、第 3 帧丢了，三个协议各自的走法</text><rect x="596" y="9" width="15" height="15" rx="4" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.4;"/><text x="617" y="21" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700;">正常</text><rect x="676" y="9" width="15" height="15" rx="4" style="fill:color-mix(in srgb, var(--rose) 15%, var(--surface));stroke:var(--rose);stroke-width:1.6;"/><text x="697" y="21" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700;">丢了</text><rect x="766" y="9" width="15" height="15" rx="4" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.3;stroke-dasharray:3 2;"/><text x="787" y="21" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700;">到了但被丢</text><rect x="886" y="9" width="15" height="15" rx="4" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.6;"/><text x="907" y="21" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700;">重传</text><text x="150" y="79" text-anchor="end" style="font-family:var(--font);font-size:12px;fill:var(--ink);font-weight:800;">停止等待</text><path d="M 162 74 H 1010" style="fill:none;stroke:var(--line);stroke-width:1;"/><rect x="170" y="58" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.4;"/><text x="183" y="79" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--teal-ink);font-weight:800;">1</text><rect x="256" y="58" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.4;"/><text x="269" y="79" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--teal-ink);font-weight:800;">2</text><rect x="342" y="58" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--rose) 15%, var(--surface));stroke:var(--rose);stroke-width:1.7;"/><text x="355" y="79" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--rose-ink);font-weight:800;">3</text><rect x="428" y="58" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.7;"/><text x="441" y="79" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--amber-ink);font-weight:800;">3</text><rect x="514" y="58" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.4;"/><text x="527" y="79" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--teal-ink);font-weight:800;">4</text><rect x="600" y="58" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.4;"/><text x="613" y="79" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--teal-ink);font-weight:800;">5</text><text x="640" y="79" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700;">每帧都要等一个往返</text><text x="150" y="149" text-anchor="end" style="font-family:var(--font);font-size:12px;fill:var(--ink);font-weight:800;">后退 N 帧</text><path d="M 162 144 H 1010" style="fill:none;stroke:var(--line);stroke-width:1;"/><rect x="170" y="128" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.4;"/><text x="183" y="149" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--teal-ink);font-weight:800;">1</text><rect x="200" y="128" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.4;"/><text x="213" y="149" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--teal-ink);font-weight:800;">2</text><rect x="230" y="128" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--rose) 15%, var(--surface));stroke:var(--rose);stroke-width:1.7;"/><text x="243" y="149" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--rose-ink);font-weight:800;">3</text><rect x="260" y="128" width="26" height="32" rx="5" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.7;stroke-dasharray:3 2;"/><text x="273" y="149" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--rose-ink);font-weight:800;">4</text><rect x="290" y="128" width="26" height="32" rx="5" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.7;stroke-dasharray:3 2;"/><text x="303" y="149" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--rose-ink);font-weight:800;">5</text><rect x="376" y="128" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.7;"/><text x="389" y="149" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--amber-ink);font-weight:800;">3</text><rect x="406" y="128" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.7;"/><text x="419" y="149" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--amber-ink);font-weight:800;">4</text><rect x="436" y="128" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.7;"/><text x="449" y="149" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--amber-ink);font-weight:800;">5</text><text x="474" y="149" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:700;">连补 3 帧</text><text x="150" y="219" text-anchor="end" style="font-family:var(--font);font-size:12px;fill:var(--ink);font-weight:800;">选择重传</text><path d="M 162 214 H 1010" style="fill:none;stroke:var(--line);stroke-width:1;"/><rect x="170" y="198" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.4;"/><text x="183" y="219" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--teal-ink);font-weight:800;">1</text><rect x="200" y="198" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.4;"/><text x="213" y="219" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--teal-ink);font-weight:800;">2</text><rect x="230" y="198" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--rose) 15%, var(--surface));stroke:var(--rose);stroke-width:1.7;"/><text x="243" y="219" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--rose-ink);font-weight:800;">3</text><rect x="260" y="198" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.4;"/><text x="273" y="219" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--teal-ink);font-weight:800;">4</text><rect x="290" y="198" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.4;"/><text x="303" y="219" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--teal-ink);font-weight:800;">5</text><rect x="376" y="198" width="26" height="32" rx="5" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.7;"/><text x="389" y="219" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--amber-ink);font-weight:800;">3</text><text x="414" y="219" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:700;">只补 1 帧</text></svg>
+    <div class="figcap"><b>方块 = 一帧，空档 = 等一个往返</b>。停等每帧都得等；GBN 一帧丢就整段重传；SR 把晚到的存着，只补缺的那帧。</div>
+  </div>
+
+  <div class="sec t">③ 三个协议，一句话</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>协议</th><th>一句话</th><th>发送窗口</th><th>接收窗口</th><th>出错重发</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">停止等待</td><td>发一帧等一帧</td><td><b>1</b></td><td><b>1</b></td><td>重传那一帧</td></tr>
+      <tr><td class="lv">后退 N 帧</td><td>连发一串，错了整段重来</td><td><b>≤ 2<sup>n</sup> − 1</b></td><td><b>1</b></td><td>那一帧和后面<b>全部重传</b></td></tr>
+      <tr><td class="lv">选择重传</td><td>连发一串，只补缺的那帧</td><td><b>≤ 2<sup>n−1</sup></b></td><td><b>≤ 2<sup>n−1</sup></b></td><td><b style="color:var(--teal-ink)">只重传那一帧</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec r">④ 信道利用率：三个时延搞清，公式就一句话</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="停等协议的一个周期。分组画成从发送方滑到接收方的斜条，斜条的横向宽度就是 TD；接收方回 ACK 的斜条横向宽度是 TA；一个周期等于 TD 加 RTT 加 TA。"><text x="20" y="22" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800;">按真实比例画的停等一个周期</text><path d="M 140 104 H 1000" style="fill:none;stroke:var(--line-strong);stroke-width:1.2;"/><path d="M 140 214 H 1000" style="fill:none;stroke:var(--line-strong);stroke-width:1.2;"/><polygon points="1010,104 1000,100 1000,108" style="fill:var(--muted)"/><polygon points="1010,214 1000,210 1000,218" style="fill:var(--muted)"/><text x="1018" y="108" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--muted);font-weight:800;">t</text><text x="1018" y="218" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--muted);font-weight:800;">t</text><text x="20" y="109" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800;">发送方</text><text x="20" y="219" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--amber-ink);font-weight:800;">接收方</text><polygon points="150,104 180,104 267,214 237,214" style="fill:color-mix(in srgb, var(--teal) 40%, var(--surface));stroke:var(--teal);stroke-width:1;"/><text x="208.5" y="164" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800;">分组</text><polygon points="267,214 279,214 366,104 354,104" style="fill:color-mix(in srgb, var(--amber) 40%, var(--surface));stroke:var(--amber);stroke-width:1;"/><text x="336.5" y="160" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800;">ACK</text><polygon points="366,104 396,104 483,214 453,214" style="fill:color-mix(in srgb, var(--teal) 40%, var(--surface));stroke:var(--teal);stroke-width:1;"/><path d="M 150 89 V 84 H 180 V 89" style="fill:none;stroke:var(--teal);stroke-width:1.1;"/><text x="165" y="76" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800;">TD</text><path d="M 180 89 V 84 H 366 V 89" style="fill:none;stroke:var(--muted);stroke-width:1.1;"/><text x="273" y="76" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700;">RTT + TA</text><path d="M 150 63 V 58 H 366 V 63" style="fill:none;stroke:var(--brand);stroke-width:1.1;"/><text x="258" y="50" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--brand-ink);font-weight:800;">一个周期</text><text x="282" y="230" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800;">TA</text><text x="600" y="130" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;fill:var(--brand-ink);font-weight:800;">U = TD ÷ 一个周期</text><text x="600" y="152" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:13px;fill:var(--brand-ink);font-weight:800;">= 0.5 ÷ 3.6 ≈ 14%</text><text x="600" y="176" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700;">斜条的横向宽度 = 它占的时间</text><rect x="20" y="246" width="14" height="14" rx="4" style="fill:color-mix(in srgb, var(--teal) 40%, var(--surface));"/><text x="42" y="258" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800;">TD　数据帧的发送时延</text><text x="42" y="276" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700;">数据帧长 ÷ 链路速率</text><rect x="360" y="246" width="14" height="14" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));"/><text x="382" y="258" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink-2);font-weight:800;">RTT　往返时延</text><text x="382" y="276" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700;">2 × 单程传播时延</text><rect x="700" y="246" width="14" height="14" rx="4" style="fill:color-mix(in srgb, var(--amber) 40%, var(--surface));"/><text x="722" y="258" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--amber-ink);font-weight:800;">TA　确认帧的发送时延</text><text x="722" y="276" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700;">ACK 帧长 ÷ 链路速率</text></svg>
+    <div class="figcap"><b>算一遍</b>：帧长 1000 bit、速率 2 Mbps → <b>TD = 0.5 ms</b>；单程传播 1.5 ms → <b>RTT = 3 ms</b>；ACK 200 bit → <b>TA = 0.1 ms</b>。周期 3.6 ms 里只有 0.5 ms 在传数据，<b>U = 0.5 ÷ 3.6 ≈ 14%</b>。另一种写法 <b>U = (L ÷ C) ÷ T</b>（L = 比特数，C = 速率，T = 周期）；而<b>吞吐率 = U × 发送速率</b>。</div>
+  </div>
+
+  <div class="tip rose"><span class="b">换成有窗口的协议，只改分子</span><b>一个周期 = TD + RTT + TA</b> 这三种协议共用。停等的分子是 <b>TD</b>（一周期只送一帧）；GBN / SR 的分子是 <b>W · TD</b>（一周期最多连发 W 帧）。所以 <b>U = min( 1 , W·TD ÷ 一个周期 )</b>，<b>最大速率 = min( 带宽 , W·L ÷ 一个周期 )</b>，两项取小。一旦 <b>W·TD ≥ 一个周期</b>，链路就被顶满，U = 100%。</div>
+
+  <div class="strip">
+    <span class="label">别搞混</span>
+    <span class="item">滑动窗口协议 = <b>GBN 或 SR</b></span>
+    <span class="sep"></span>
+    <span class="item">ARQ = 自动重传请求，<b>三种都算</b></span>
+    <span class="sep"></span>
+    <span class="item">连续 ARQ = <b>GBN 或 SR</b></span>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · 流量控制与可靠传输</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

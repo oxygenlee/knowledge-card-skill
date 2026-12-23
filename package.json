@@ -1,12 +1,14 @@
 {
   "name": "knowledge-card-skill",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Knowledge card skill for DeepSeek Harness / Claude Code: turn a knowledge point into an HTML/CSS card and a high-resolution PNG.",
+  "description": "Knowledge card skill for DeepSeek Harness / Claude Code: complete toolkit, templates, example library and renderer.",
   "type": "module",
   "scripts": {
     "render": "node render.mjs cards/raid-core.html out/raid-core.png",
-    "selfcheck": "node lib/demo.mjs && node render.mjs cards/_libdemo.html out/_libdemo.png"
+    "selfcheck": "node lib/demo.mjs && node render.mjs cards/_libdemo.html out/_libdemo.png",
+    "check": "node 结构自检.mjs && node 箭头自检.mjs && node 边距自检.mjs && node 贴边自检.mjs && node 遮挡自检.mjs && node 边缘自检.mjs",
+    "build:examples": "node gen/run-all.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.66.0"

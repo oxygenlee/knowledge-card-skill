@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · ISA 指令集体系结构</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">指令系统 · ISA</span>
+      <span class="pill ghost">核心知识点 · ISA</span>
+    </div>
+    <h1 class="title">ISA：规定“能做什么”，不规定“怎么做”</h1>
+    <p class="subtitle">ISA 是<strong>软件和硬件之间的接口</strong>：它规定硬件能做什么，绝不规定硬件怎么做。同一个 <strong>x86 ISA</strong>，Intel 和 AMD 可以有两套完全不同的内部实现。</p>
+  </div>
+
+  <div class="sec">① 它在哪：软件和硬件之间的那一条线</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上层是编译器、操作系统和应用程序员，他们只认 ISA；ISA 是一条横在中间的接口；线下是 Intel 和 AMD 两家各自的 x86 实现，即两套不同的微架构">
+      <text class="bt" x="520" y="30" text-anchor="middle">编译器 · 操作系统 · 应用程序员</text>
+      <rect x="60" y="68" width="920" height="56" rx="12" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:2.6"/>
+      <text class="bt" x="520" y="102" text-anchor="middle" style="fill:var(--brand-ink)">ISA · 软硬件之间的接口</text>
+      <path class="ar-d" d="M 520 38 V 56" style="fill:none"/>
+      <polygon points="520,68 514,56 526,56" style="fill:var(--brand)"/>
+      <path class="ar-d" d="M 295 124 V 140" style="fill:none"/>
+      <polygon points="295,152 289,140 301,140" style="fill:var(--brand)"/>
+      <path class="ar-d" d="M 745 124 V 140" style="fill:none"/>
+      <polygon points="745,152 739,140 751,140" style="fill:var(--brand)"/>
+      <rect class="bx bx-plain" x="140" y="152" width="310" height="76" rx="12"/>
+      <text class="bt" x="295" y="182" text-anchor="middle">Intel 的 x86 实现</text>
+      <text class="bd" x="295" y="208" text-anchor="middle">微架构 A</text>
+      <rect class="bx bx-plain" x="590" y="152" width="310" height="76" rx="12"/>
+      <text class="bt" x="745" y="182" text-anchor="middle">AMD 的 x86 实现</text>
+      <text class="bd" x="745" y="208" text-anchor="middle">微架构 B</text>
+      <text class="bd" x="520" y="196" text-anchor="middle" style="fill:var(--rose-ink)">两套不同的微架构</text>
+    </svg>
+    <div class="figcap">上层只认 ISA；底下换成谁家的芯片，程序都照样跑 —— 这就是“接口”的含义。</div>
+  </div>
+
+  <div class="sec a">② 菜单上有的 / 菜单上没有的</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>菜单上有的 —— ISA 规定“能做什么”</th><th>菜单上没有的 —— 微架构决定“怎么做”</th></tr></thead>
+      <tbody>
+        <tr><td><b>指令</b> · 有哪些指令、指令格式怎么排、分哪几类</td><td><b>控制信号</b> · RegWrite、MemRead 这些，是控制器把指令<b>译码之后</b>生成的</td></tr>
+        <tr><td><b>寻址</b> · 操作数用什么方式取（寻址模式）</td><td><b>流水线</b> · 分几级、数据冒险怎么处理</td></tr>
+        <tr><td><b>寄存器与存储</b> · 寄存器个数、存储空间大小、编址方式、大端还是小端</td><td><b>电路与门</b> · 具体怎么布线、门电路怎么搭</td></tr>
+        <tr><td><b>数据类型 · 中断与异常 · 外部 I/O</b> · 支持哪些、怎么响应、怎么接</td><td><b>执行过程</b> · 一条指令在硬件里具体怎么走完</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec r">③ 一条判据：这件事归架构还是归微架构</div>
+  <div class="strip">
+    <span class="label">判据</span>
+    <span class="sep"></span>
+    <span class="item">改了它程序得<b>重新编译</b> → 属于 ISA</span>
+    <span class="sep"></span>
+    <span class="item">改了它程序<b>照跑不误</b> → 属于微架构</span>
+  </div>
+
+  <div class="tip rose"><span class="b">防坑口诀</span><span>ISA 是<b>菜单</b>，规定能干啥（指令、寻址、寄存器、编址、大小端）；控制信号是<b>后厨</b>，属于微架构（怎么干）；架构微架构别混淆，软硬接口要记牢。</span></div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 指令系统 · ISA</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

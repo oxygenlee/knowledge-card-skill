@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 五种编码</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">物理层</span>
+      <span class="pill ghost">核心知识点 · 编码方式</span>
+    </div>
+    <h1 class="title">五种编码：只看「位中间变不变」</h1>
+    <p class="subtitle">物理层把 0 和 1 变成数字波形，就是<b>编码</b>。五花八门的名字背后只有一个判据：<b>位中间强制跳变 = 自带时钟</b>。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> <b>带同步信息</b>（位中必变）：RZ <b>弱</b> · 曼彻斯特 / 差分 <b>强</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>不带同步信息</b>（位中不变）：NRZ · NRZI → <b>必须另加时钟线</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> <b>带「反向 / 差分」的看「变没变」，不看电平高低</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> 每位 <b>2 个码元</b>的（RZ / 曼彻斯特 / 差分）效率只有 <b>50%</b></div>
+    </div>
+  </div>
+
+  <div class="sec">① 五种编码的波形</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 442" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同一串比特 111100101 用五种编码画出的波形。NRZ 不归零：高电平表示 1 低电平表示 0，位中间不变。RZ 归零：1 前半是高水平后半回到零电平，0 前半是低电平后半也回零，位中归零。NRZI 反向不归零：遇到 0 翻转遇到 1 保持不变，位中不变。曼彻斯特：每一位中间必跳变，1 是高到低，0 是低到高。差分曼彻斯特：每一位中间也必跳变，位首有没有跳变决定数据，跳 0 不跳 1。只有曼彻斯特和差分曼彻斯特位中必变，所以能自带时钟。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">同一串比特 1 1 1 1 0 0 1 0 1，五种编码各画一遍 —— 只看「位中间变不变」</text>
+      <text x="214" y="44" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">1</text>
+      <path d="M 168 52 V 404" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.6"/>
+      <text x="306" y="44" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">1</text>
+      <path d="M 260 52 V 404" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.6"/>
+      <text x="398" y="44" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">1</text>
+      <path d="M 352 52 V 404" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.6"/>
+      <text x="490" y="44" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">1</text>
+      <path d="M 444 52 V 404" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.6"/>
+      <text x="582" y="44" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">0</text>
+      <path d="M 536 52 V 404" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.6"/>
+      <text x="674" y="44" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">0</text>
+      <path d="M 628 52 V 404" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.6"/>
+      <text x="766" y="44" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">1</text>
+      <path d="M 720 52 V 404" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.6"/>
+      <text x="858" y="44" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">0</text>
+      <path d="M 812 52 V 404" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.6"/>
+      <text x="950" y="44" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">1</text>
+      <path d="M 904 52 V 404" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.6"/>
+      <path d="M 996 52 V 404" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.6"/>
+      <text x="20" y="84" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">NRZ</text>
+      <text x="20" y="98" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">不归零</text>
+      <text x="20" y="112" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">中不变</text>
+      <polyline points="168,66 214,66 214,66 260,66 260,66 306,66 306,66 352,66 352,66 398,66 398,66 444,66 444,66 490,66 490,66 536,66 536,110 536,110 582,110 582,110 628,110 628,110 674,110 674,110 720,110 720,66 720,66 766,66 766,66 812,66 812,110 812,110 858,110 858,110 904,110 904,66 904,66 950,66 950,66 996,66" style="fill:none;stroke:var(--rose);stroke-width:2.1"/>
+      <path d="M 168 88 H 996" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 6"/>
+      <text x="20" y="152" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">RZ</text>
+      <text x="20" y="166" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">归零</text>
+      <text x="20" y="180" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">中归零</text>
+      <polyline points="168,134 214,134 214,156 214,156 260,156 260,134 260,134 306,134 306,156 306,156 352,156 352,134 352,134 398,134 398,156 398,156 444,156 444,134 444,134 490,134 490,156 490,156 536,156 536,178 536,178 582,178 582,156 582,156 628,156 628,178 628,178 674,178 674,156 674,156 720,156 720,134 720,134 766,134 766,156 766,156 812,156 812,178 812,178 858,178 858,156 858,156 904,156 904,134 904,134 950,134 950,156 950,156 996,156" style="fill:none;stroke:var(--rose);stroke-width:2.1"/>
+      <path d="M 168 156 H 996" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 6"/>
+      <text x="20" y="220" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">NRZI</text>
+      <text x="20" y="234" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">反向不归零</text>
+      <text x="20" y="248" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">中不变</text>
+      <polyline points="168,246 214,246 214,246 260,246 260,246 306,246 306,246 352,246 352,246 398,246 398,246 444,246 444,246 490,246 490,246 536,246 536,202 536,202 582,202 582,202 628,202 628,246 628,246 674,246 674,246 720,246 720,246 766,246 766,246 812,246 812,202 812,202 858,202 858,202 904,202 904,202 950,202 950,202 996,202" style="fill:none;stroke:var(--rose);stroke-width:2.1"/>
+      <path d="M 168 224 H 996" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 6"/>
+      <text x="20" y="288" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">曼彻斯特</text>
+      <text x="20" y="302" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">Manchester</text>
+      <text x="20" y="316" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">中必变</text>
+      <polyline points="168,270 214,270 214,314 214,314 260,314 260,270 260,270 306,270 306,314 306,314 352,314 352,270 352,270 398,270 398,314 398,314 444,314 444,270 444,270 490,270 490,314 490,314 536,314 536,314 582,314 582,270 582,270 628,270 628,314 628,314 674,314 674,270 674,270 720,270 720,270 766,270 766,314 766,314 812,314 812,314 858,314 858,270 858,270 904,270 904,270 950,270 950,314 950,314 996,314" style="fill:none;stroke:var(--teal);stroke-width:2.1"/>
+      <path d="M 168 292 H 996" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 6"/>
+      <text x="20" y="356" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">差分曼彻斯特</text>
+      <text x="20" y="370" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">Diff-Manchester</text>
+      <text x="20" y="384" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">中必变</text>
+      <polyline points="168,382 214,382 214,338 214,338 260,338 260,338 306,338 306,382 306,382 352,382 352,382 398,382 398,338 398,338 444,338 444,338 490,338 490,382 490,382 536,382 536,338 536,338 582,338 582,382 582,382 628,382 628,338 628,338 674,338 674,382 674,382 720,382 720,382 766,382 766,338 766,338 812,338 812,382 812,382 858,382 858,338 858,338 904,338 904,338 950,338 950,382 950,382 996,382" style="fill:none;stroke:var(--teal);stroke-width:2.1"/>
+      <path d="M 168 360 H 996" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 6"/>
+      <text x="20" y="430" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink);font-weight:800">零电平那条点线是基准：只有 RZ 会「回到它」；曼彻斯特两类靠「位中必跳」自同步，NRZ / NRZI 位中平着不动。</text>
+    </svg>
+    <div class="figcap"><strong>先看每行左边那三个字</strong>：<b>中不变</b> 还是 <b>中必变</b>。这一步就决定了它<b>有没有自同步</b>，剩下都是细节。</div>
+  </div>
+
+  <div class="sec a">② 同步信息：靠「跳变」当时钟</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="都是连续五个 1 的对比。上面是 NRZ 位中不变，波形是一条水平直线，从头到尾没有跳变，收方不知道这里是 1 个长比特还是 5 个比特，位边界只能靠数时间猜，所以没有同步信息。下面是曼彻斯特位中必变，每一位中间都有一个下降沿，五个下降沿就是五个时钟，位边界自己就报出来了，跳变本身能当时钟用，这就叫自同步。所以位中间会变的 RZ 曼彻斯特差分曼彻斯特带同步信息，位中间不变的 NRZ NRZI 不带必须另加时钟线。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink);font-weight:800">都是「连续 5 个 1」—— 没跳变的收方数不出位边界，有跳变的每隔一格就有一个时钟沿</text>
+      <text x="20" y="74" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">NRZ</text>
+      <text x="20" y="90" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">位中不变</text>
+      <polyline points="200,60 800,60 800,106" style="fill:none;stroke:var(--rose);stroke-width:2.4"/>
+      <path d="M 320 54 V 112" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 5"/>
+      <path d="M 440 54 V 112" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 5"/>
+      <path d="M 560 54 V 112" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 5"/>
+      <path d="M 680 54 V 112" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 5"/>
+      <text x="816" y="74" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">← 一条直线：收方不知道这里是 1 个还是 5 个</text>
+      <text x="816" y="92" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">没有时钟沿 → 位边界只能靠「数时间」猜</text>
+      <text x="20" y="174" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">曼彻斯特</text>
+      <text x="20" y="190" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">位中必变</text>
+      <polyline points="200,160 260,160 260,206 320,206 320,160 380,160 380,206 440,206 440,160 500,160 500,206 560,206 560,160 620,160 620,206 680,206 680,160 740,160 740,206 800,206" style="fill:none;stroke:var(--teal);stroke-width:2.4"/>
+      <path d="M 260 210 V 220" style="stroke:var(--teal);stroke-width:1.6"/>
+      <polygon points="260,224 256,216 264,216" style="fill:var(--teal)"/>
+      <path d="M 380 210 V 220" style="stroke:var(--teal);stroke-width:1.6"/>
+      <polygon points="380,224 376,216 384,216" style="fill:var(--teal)"/>
+      <path d="M 500 210 V 220" style="stroke:var(--teal);stroke-width:1.6"/>
+      <polygon points="500,224 496,216 504,216" style="fill:var(--teal)"/>
+      <path d="M 620 210 V 220" style="stroke:var(--teal);stroke-width:1.6"/>
+      <polygon points="620,224 616,216 624,216" style="fill:var(--teal)"/>
+      <path d="M 740 210 V 220" style="stroke:var(--teal);stroke-width:1.6"/>
+      <polygon points="740,224 736,216 744,216" style="fill:var(--teal)"/>
+      <text x="816" y="174" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">← 5 个下降沿 = 5 个时钟，位边界自己报出来</text>
+      <text x="816" y="192" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">跳变本身就能当时钟用 → 这就叫「自同步」</text>
+      <text x="20" y="244" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">所以：位中间会变的（RZ / 曼彻斯特 / 差分曼彻斯特）带同步信息；位中间不变的（NRZ / NRZI）不带，必须另加时钟线。</text>
+    </svg>
+    <div class="figcap"><strong>「自同步」不是玄学，就是「信号里有没有可供提取时钟的跳变」</strong>：<b>位中间会变</b>的编码，收方<b>每到一个位中间就能重新对齐一次</b>；<b>位中间不变</b>的编码，一旦连续出现相同的位，就<b>彻底失去边界</b>。</div>
+  </div>
+  <div class="sec t">③ 五句口诀（照着念就能选对）</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th style="width:16%">编码</th><th style="width:38%">口诀</th><th style="width:12%">位中间</th><th style="width:13%">同步信息</th><th style="width:10%">效率</th><th>典型用途</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>NRZ</b></td><td><b>低 0 高 1，中不变</b></td><td>不变</td><td style="color:var(--rose-ink);font-weight:800">无</td><td>100%</td><td>串口（<b>要加时钟线</b>）</td></tr>
+      <tr><td class="lv"><b>RZ</b></td><td><b>低 0 高 1，中归零</b></td><td><b>归零</b></td><td style="color:var(--amber-ink);font-weight:800">弱</td><td>50%</td><td>靠「归零沿」定时钟</td></tr>
+      <tr><td class="lv"><b>NRZI</b></td><td><b>跳 0 不跳 1 看起点</b>，中不变</td><td>不变</td><td style="color:var(--rose-ink);font-weight:800">无</td><td>100%</td><td>USB（<b>连 1 就丢边界</b>）</td></tr>
+      <tr><td class="lv"><b>曼彻斯特</b></td><td><b>跳 0 反跳 1 看中间</b>，中必变</td><td><b>必变</b></td><td style="color:var(--teal-ink);font-weight:800">强</td><td>50%</td><td><b>以太网 10BASE-T</b></td></tr>
+      <tr><td class="lv"><b>差分曼彻斯特</b></td><td><b>跳 0 不跳 1 看起点</b>，中必变</td><td><b>必变</b></td><td style="color:var(--teal-ink);font-weight:800">强</td><td>50%</td><td>令牌环网</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:10px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>曼彻斯特在图上「1」还可能画成「低→高」</b>（两种约定），<b>考试以题目给的图为谁</b>；但「<b>位中必变</b>」这条永远成立。差分曼彻斯特只看<b>位首有没有跳变</b>，与电平高低无关。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 物理层 · 五种编码</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

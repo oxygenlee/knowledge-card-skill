@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 哲学家进餐</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 信号量应用</span>
+      <span class="pill ghost">核心知识点 · 哲学家进餐</span>
+    </div>
+    <h1 class="title">哲学家进餐：5 个人抢 5 根筷子，怎么才不死锁</h1>
+    <p class="subtitle">每人左右各一根筷子，要先拿两根才能吃 —— 五个人同时拿起左边那根，就全卡住了。</p>
+  </div>
+
+  <div class="sec">① 场景</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 228" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="哲学家进餐场景俯视图：五个哲学家和五根筷子交替排在同一个圆环上，每两个哲学家之间放一根筷子。如果五个人同时拿起自己左边那根筷子，就都在等右边那根，形成循环等待而死锁">
+      <rect x="204.0" y="13.0" width="52" height="26" rx="8" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text class="bt" x="230.0" y="31.0" text-anchor="middle" style="font-size:12px">哲1</text>
+      <rect x="126.0" y="69.7" width="52" height="26" rx="8" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text class="bt" x="152.0" y="87.7" text-anchor="middle" style="font-size:12px">哲2</text>
+      <rect x="155.8" y="161.3" width="52" height="26" rx="8" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text class="bt" x="181.8" y="179.3" text-anchor="middle" style="font-size:12px">哲3</text>
+      <rect x="252.2" y="161.3" width="52" height="26" rx="8" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text class="bt" x="278.2" y="179.3" text-anchor="middle" style="font-size:12px">哲4</text>
+      <rect x="282.0" y="69.7" width="52" height="26" rx="8" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text class="bt" x="308.0" y="87.7" text-anchor="middle" style="font-size:12px">哲5</text>
+      <rect x="166.8" y="31.7" width="30" height="20" rx="8" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.2"/>
+      <text class="bt" x="181.8" y="46.7" text-anchor="middle" style="font-size:11px">筷</text>
+      <rect x="137.0" y="123.3" width="30" height="20" rx="8" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.2"/>
+      <text class="bt" x="152.0" y="138.3" text-anchor="middle" style="font-size:11px">筷</text>
+      <rect x="215.0" y="180.0" width="30" height="20" rx="8" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.2"/>
+      <text class="bt" x="230.0" y="195.0" text-anchor="middle" style="font-size:11px">筷</text>
+      <rect x="293.0" y="123.3" width="30" height="20" rx="8" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.2"/>
+      <text class="bt" x="308.0" y="138.3" text-anchor="middle" style="font-size:11px">筷</text>
+      <rect x="263.2" y="31.7" width="30" height="20" rx="8" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.2"/>
+      <text class="bt" x="278.2" y="46.7" text-anchor="middle" style="font-size:11px">筷</text>
+      <text class="bd" x="230" y="220" text-anchor="middle" style="fill:var(--muted)">蓝 = 哲学家（P1~P5）　黄 = 筷子（5 根）</text>
+      <rect x="500" y="12" width="520" height="52" rx="9" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:color-mix(in srgb, var(--brand) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="760" y="44" text-anchor="middle" style="font-size:13px">五个人同时拿起左边那根</text>
+      <rect x="500" y="84" width="520" height="52" rx="9" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:color-mix(in srgb, var(--amber) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="760" y="116" text-anchor="middle" style="font-size:13px">全都在等右边那根</text>
+      <rect x="500" y="156" width="520" height="52" rx="9" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="760" y="188" text-anchor="middle" style="font-size:13px">循环等待 → 死锁，谁也吃不上</text>
+      <path d="M 760 72 V 80" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="760,88 754,77 766,77" style="fill:var(--muted)"/>
+      <path d="M 760 144 V 152" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="760,160 754,149 766,149" style="fill:var(--muted)"/>
+    </svg>
+    <div class="figcap">死锁的根源是<strong>「占着一根、再等另一根」</strong> —— 只要打破这个「<strong>持有并等待</strong>」，问题就解了。</div>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">② 解法三（标准答案）：把「拿两根」变成原子</div>
+    <div class="figure">
+<div style="font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:8px;white-space:nowrap;overflow:hidden"><span style="color:var(--brand);font-weight:800">■</span> 关键字 &nbsp;<span style="color:var(--teal);font-weight:800">■</span> P/V 原语 &nbsp;<span style="color:var(--amber);font-weight:800">■</span> 常量 &nbsp;<span style="color:var(--rose);font-weight:800;font-style:italic">■</span> 伪代码 &nbsp;<span style="color:var(--muted);font-style:italic">■</span> 注释</div>
+<pre style="margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;white-space:pre;overflow:hidden"><span style="color:var(--brand);font-weight:800">semaphore</span> chopstick[<span style="color:var(--amber);font-weight:800">5</span>] = {<span style="color:var(--amber);font-weight:800">1</span>,<span style="color:var(--amber);font-weight:800">1</span>,<span style="color:var(--amber);font-weight:800">1</span>,<span style="color:var(--amber);font-weight:800">1</span>,<span style="color:var(--amber);font-weight:800">1</span>};
+<span style="color:var(--brand);font-weight:800">semaphore</span> mutex = <span style="color:var(--amber);font-weight:800">1</span>;   <span style="color:var(--muted);font-style:italic">// 让「拿两根」变成原子</span>
+
+<span style="color:var(--rose);font-style:italic;font-weight:700">哲学家</span> i {
+    <span style="color:var(--teal);font-weight:800">P</span>(mutex);                   <span style="color:var(--muted);font-style:italic">// ① 拿筷子这段互斥</span>
+    <span style="color:var(--teal);font-weight:800">P</span>(chopstick[i]);            <span style="color:var(--muted);font-style:italic">// 拿左</span>
+    <span style="color:var(--teal);font-weight:800">P</span>(chopstick[(i+<span style="color:var(--amber);font-weight:800">1</span>)%<span style="color:var(--amber);font-weight:800">5</span>]);      <span style="color:var(--muted);font-style:italic">// 拿右</span>
+    <span style="color:var(--teal);font-weight:800">V</span>(mutex);
+    <span style="color:var(--rose);font-style:italic;font-weight:700">吃</span>;
+    <span style="color:var(--teal);font-weight:800">V</span>(chopstick[i]);
+    <span style="color:var(--teal);font-weight:800">V</span>(chopstick[(i+<span style="color:var(--amber);font-weight:800">1</span>)%<span style="color:var(--amber);font-weight:800">5</span>]);
+    <span style="color:var(--rose);font-style:italic;font-weight:700">思考</span>;
+}</pre>
+      <div class="figcap">互斥的是<strong>「拿筷子」这个动作</strong>，不是「吃饭」—— 一个人拿的时候别人不能同时拿，所以不可能出现「每人手里攥一根还盯着下一根」。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">③ 解法三的信号量设置</div>
+    <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>信号量</th><th>初值</th><th>管什么</th></tr></thead>
+      <tbody>
+        <tr><td class="lv"><code>chopstick[5]</code></td><td><b>1,1,1,1,1</b></td><td>5 根筷子，每根<b>同时只能被一个人拿</b></td></tr>
+        <tr><td class="lv"><code>mutex</code></td><td><b>1</b></td><td>护住<b>「拿两根筷子」这一段</b>，让它整体原子</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="sec a">④ 另外两种思路（只说不写）</div>
+    <div class="vflow">
+      <div class="vstep b"><span class="n">1</span><div class="bd"><span class="h">限流：最多只让 4 个人同时去拿筷子</span><span class="d">再声明一个<b>初值为 4 的信号量</b>（比如 <code>limit</code>）：<b>进餐前先 <code>P(limit)</code>、吃完再 <code>V(limit)</code></b>。<br>这样 5 个人里<b>至少有一个人拿不到两根</b>，循环等待就凑不起来了 —— 破掉的是<b>循环等待</b>。</span></div></div>
+      <div class="vstep t"><span class="n">2</span><div class="bd"><span class="h">奇偶：奇数号先拿左、偶数号先拿右</span><span class="d">把<b>拿筷子的顺序反过来</b>：<code>if (i % 2 == 0) { 先左后右 } else { 先右后左 }</code>。<br>相邻两个人就不会都盯着同一根筷子，<b>环被打断</b> —— 破掉的同样是<b>循环等待</b>。</span></div></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="tip rose"><span class="b">最容易错的一点</span><span>直接把「拿左、拿右」写成两个连续的 <code>P(chopstick[i]); P(chopstick[(i+1)%5]);</code> <b>就是死锁版</b> —— 五个人各自拿到左手那根之后全部阻塞。<br><b>死锁的四个必要条件里，这里占的是「持有并等待」和「循环等待」</b>；三种解法分别从这两个角度下手，<b>考试写对一种就行</b>。<br><em>本卡代码用的是<b>解法三</b>：它直接消掉了「持有并等待」，是王道给的标准答案。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 信号量应用</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

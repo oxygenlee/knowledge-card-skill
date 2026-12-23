@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · MMU 内存管理单元</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统 · 虚拟存储器</span>
+      <span class="pill ghost">核心知识点 · MMU</span>
+    </div>
+    <h1 class="title">MMU 内存管理单元：把虚拟地址换成物理地址的硬件</h1>
+    <p class="subtitle">CPU 发出的<strong>每一个地址</strong>都是虚拟地址，取指令、取数据都一样。把它换成物理地址、再送上地址总线的就是 MMU —— 它<strong>内部</strong>有一小块缓存叫 <strong>TLB</strong>，页表本身则在主存里、由操作系统建。</p>
+  </div>
+
+  <div class="sec">① 它在哪、替谁干活：CPU 内部，Cache 和主存的前面</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两个进程各自带着同一个虚拟地址 V，进入同一块位于 CPU 内部的 MMU，MMU 里面嵌着一小块 TLB，出来的是两个不同的物理页框，再送到 Cache 和主存">
+      <rect class="bx bx-plain" x="32" y="48" width="182" height="42" rx="10"/>
+      <text class="bt" x="123" y="77" text-anchor="middle">进程 A：虚拟地址 V</text>
+      <rect class="bx bx-plain" x="32" y="152" width="182" height="42" rx="10"/>
+      <text class="bt" x="123" y="181" text-anchor="middle">进程 B：虚拟地址 V</text>
+      <path class="ar-d" d="M 214 69 H 242" style="fill:none"/>
+      <polygon points="248,69 236,63 236,75" style="fill:var(--brand)"/>
+      <path class="ar-d" d="M 214 173 H 242" style="fill:none"/>
+      <polygon points="248,173 236,167 236,179" style="fill:var(--brand)"/>
+      <rect class="bx bx-cpu" x="248" y="40" width="228" height="168" rx="14"/>
+      <text class="bt" x="362" y="74" text-anchor="middle">MMU 内存管理单元</text>
+      <line x1="276" y1="88" x2="448" y2="88" style="stroke:color-mix(in srgb, var(--brand) 28%, transparent);stroke-width:1"/>
+      <rect class="bx bx-plain" x="266" y="100" width="192" height="52" rx="8" style="stroke:var(--brand);stroke-width:1.8"/>
+      <text class="bt" x="362" y="136" text-anchor="middle">TLB · 页表项的缓存</text>
+      <text class="bt" x="362" y="186" text-anchor="middle">A、B 各查自己的页表</text>
+      <path class="ar-a" d="M 476 69 H 508" style="fill:none"/>
+      <polygon points="514,69 502,63 502,75" style="fill:var(--amber)"/>
+      <path class="ar-a" d="M 476 173 H 508" style="fill:none"/>
+      <polygon points="514,173 502,167 502,179" style="fill:var(--amber)"/>
+      <rect class="bx bx-plain" x="514" y="48" width="190" height="42" rx="10"/>
+      <text class="bt" x="609" y="77" text-anchor="middle">物理地址 · 页框 a</text>
+      <rect class="bx bx-plain" x="514" y="152" width="190" height="42" rx="10"/>
+      <text class="bt" x="609" y="181" text-anchor="middle">物理地址 · 页框 b</text>
+      <path class="ar-a" d="M 704 69 H 740 A 8 8 0 0 1 748 77 V 121" style="fill:none"/>
+      <path class="ar-a" d="M 704 173 H 740 A 8 8 0 0 0 748 165 V 121" style="fill:none"/>
+      <path class="ar-a" d="M 748 121 H 782" style="fill:none"/>
+      <polygon points="792,121 780,115 780,127" style="fill:var(--amber)"/>
+      <rect class="bx bx-plain" x="792" y="92" width="100" height="58" rx="10"/>
+      <text class="bt" x="842" y="127" text-anchor="middle">Cache</text>
+      <path class="ar-b" d="M 892 121 H 922" style="fill:none"/>
+      <polygon points="936,121 924,115 924,127" style="fill:var(--line-strong)"/>
+      <rect class="bx bx-plain" x="936" y="92" width="76" height="58" rx="10"/>
+      <text class="bt" x="974" y="127" text-anchor="middle">主存</text>
+    </svg>
+    <div class="figcap">同一个虚拟地址 V，在两个进程里落到<strong>不同的</strong>物理页框 —— 因为 A、B 各查自己的页表。该查哪张表由<strong>页表基址寄存器</strong>指定，进程切换时操作系统改写它。</div>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec t">② 它们是什么关系：TLB 在 MMU 里面，页表在 MMU 外面</div>
+    <div class="figure">
+      <svg viewBox="0 0 500 406" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MMU 内部嵌着一小块 TLB，命中就当场给出页框号；不中才走出 MMU 去主存里查页表，查到再装回 TLB。页内偏移这一整段不参与翻译，从虚拟地址原样接到物理地址">
+        <rect x="24" y="30" width="294" height="42" rx="10" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+        <rect x="348" y="30" width="136" height="42" rx="10" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+        <text class="bt" x="171" y="57" text-anchor="middle">虚拟地址 · 虚页号 VPN</text>
+        <text class="bt" x="416" y="57" text-anchor="middle">页内偏移</text>
+        <path d="M 348 30 V 386 M 484 30 V 386" style="fill:none;stroke:var(--amber);stroke-width:1.8;stroke-dasharray:5 5;opacity:.62"/>
+        <text class="bt" x="416" y="220" text-anchor="middle" style="fill:var(--amber-ink)">偏移不参与翻译</text>
+        <path class="ar-d" d="M 171 72 V 92" style="fill:none"/>
+        <polygon points="171,104 165,92 177,92" style="fill:var(--brand)"/>
+        <rect class="zone" x="16" y="104" width="314" height="112" rx="12" style="stroke:color-mix(in srgb, var(--brand) 52%, transparent);stroke-width:1.9;fill:color-mix(in srgb, var(--brand) 4%, transparent)"/>
+        <text class="zone-t" x="30" y="122">MMU · 在 CPU 内部</text>
+        <rect class="bx bx-plain" x="30" y="130" width="286" height="50" rx="10" style="stroke:var(--brand);stroke-width:1.8"/>
+        <text class="bt" x="173" y="161" text-anchor="middle">TLB · 页表项的缓存</text>
+        <path class="ar-d" d="M 110 180 V 246" style="fill:none"/>
+        <polygon points="110,258 104,246 116,246" style="fill:var(--brand)"/>
+        <text class="mid" x="122" y="232">TLB 不中才出去查</text>
+        <path class="ar-a" d="M 290 180 V 330" style="fill:none"/>
+        <polygon points="290,342 284,330 296,330" style="fill:var(--amber)"/>
+        <rect class="bx bx-plain" x="30" y="258" width="220" height="54" rx="10"/>
+        <text class="bt" x="140" y="280" text-anchor="middle">页表 · 在主存里</text>
+        <text class="bt" x="140" y="302" text-anchor="middle">查到后装回 TLB</text>
+        <rect x="24" y="344" width="294" height="42" rx="10" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+        <rect x="348" y="344" width="136" height="42" rx="10" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+        <text class="bt" x="171" y="371" text-anchor="middle">物理地址 · 物理页框号</text>
+        <text class="bt" x="416" y="371" text-anchor="middle">页内偏移</text>
+      </svg>
+      <div class="figcap">TLB 是 MMU <strong>内部</strong>的小缓存，不是并列的部件；页表在<strong>主存里</strong>，在 MMU 外面。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec a">③ 谁跟它配合：硬件负责"查"，软件负责"建"和"补"</div>
+    <div class="tbl-wrap">
+      <table class="data">
+        <thead><tr><th>角色</th><th>它负责的那一件事</th></tr></thead>
+        <tbody>
+          <tr><td class="lv">MMU</td><td><b>硬件</b> · 拆地址、查 TLB、拼地址、查读写权限 —— <b>每一次访存</b>都要过它</td></tr>
+          <tr><td class="lv">TLB</td><td><b>硬件 · 就在 MMU 里面</b> · 存最近用过的<b>页表项</b>（虚页号 → 页框号 + 有效位 + 权限位），<b>不是数据本身</b></td></tr>
+          <tr><td class="lv">页表</td><td><b>软件建的 · 在 MMU 外面</b> · 虚页号 → 页框号 的对照表，放在主存里，<b>每个进程一套</b></td></tr>
+          <tr><td class="lv">页表基址寄存器</td><td><b>硬件</b> · 指定当前该查哪张表，进程切换时由操作系统改写</td></tr>
+          <tr><td class="lv">缺页处理</td><td><b>软件</b> · MMU 发现页表项无效就抛异常，操作系统把那一页搬进来再改表</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip teal"><span class="b">一句话记住</span><span>地址翻译是<b>硬件</b>动作，换页是<b>软件</b>动作 —— MMU 只管"查"，页表是操作系统"建"的，缺的那一页也是操作系统"补"的。</span></div>
+    <div class="tip amber"><span class="b">进程切换时</span><span>页表基址寄存器一换，TLB 里旧进程的条目就作废了 —— 整块清掉，或者给每条加一个进程号来区分。</span></div>
+  </div>
+  </div>
+
+  <div class="sec r">④ 翻译的代价：命中、缺失、缺页三种情况</div>
+  <div class="strip">
+    <span class="label">访存次数</span>
+    <span class="sep"></span>
+    <span class="item">TLB 命中 <b>翻译不额外访存</b></span>
+    <span class="sep"></span>
+    <span class="item">TLB 缺失 <b>查几级页表就多几次访存</b></span>
+    <span class="sep"></span>
+    <span class="item">页表项无效 <b>缺页异常 · 交给操作系统</b></span>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 存储系统 · 虚拟存储器（MMU）</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

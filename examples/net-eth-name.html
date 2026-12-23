@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 以太网标准命名</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.strip .item{font-size:15px;}
+.note{font-size:14px;color:var(--ink-2);line-height:1.62;margin:-2px 2px 16px;padding-top:10px;border-top:1px solid var(--line);}
+.fam{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;}
+.fam .c{display:flex;gap:11px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:13px;box-shadow:var(--shadow);padding:13px 14px 13px 13px;}
+.fam .c.a{border-left-color:var(--amber);}
+.fam .c.t{border-left-color:var(--teal);}
+.fam .ic{flex:0 0 32px;width:32px;height:32px;margin-top:1px;}
+.fam .nm{font-family:var(--mono);font-size:16px;font-weight:900;color:var(--ink);letter-spacing:.01em;line-height:1.25;}
+.fam .mt{font-size:13.5px;color:var(--ink-2);line-height:1.5;margin-top:3px;}
+.fam .ds{font-size:13.5px;font-weight:900;color:var(--brand-ink);margin-top:1px;}
+.fam .c.a .ds{color:var(--amber-ink);}
+.fam .c.t .ds{color:var(--teal-ink);}
+.bcards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:16px;}
+.bcards>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 17px 15px;}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.bhead i{font-style:normal;font-size:16px;font-weight:900;color:var(--ink);line-height:1.35;}
+.bhead b{flex:0 0 auto;font-size:13px;font-weight:900;padding:3px 10px;border-radius:999px;line-height:1.35;}
+.bcards span{font-size:14.5px;color:var(--ink-2);line-height:1.6;}
+.p1 b{background:color-mix(in srgb, var(--brand) 12%, var(--surface));color:var(--brand-ink);border:1px solid var(--brand);}
+.p2 b{background:color-mix(in srgb, var(--teal) 14%, var(--surface));color:var(--teal-ink);border:1px solid var(--teal);}
+.p3 b{background:color-mix(in srgb, var(--amber) 15%, var(--surface));color:var(--amber-ink);border:1px solid var(--amber);}
+.tip{font-size:14.5px;line-height:1.62;}
+.tip .b{font-size:15px;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层</span>
+      <span class="pill ghost">核心知识点 · 以太网代号</span>
+    </div>
+    <h1 class="title">以太网代号：三段读完就是参数</h1>
+    <p class="subtitle">数字＝速率，BASE＝基带，末段＝介质 —— 名字念完，参数就齐了。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">一段管一件事</span>
+    <span class="item"><b>10</b>速率</span><span class="sep"></span>
+    <span class="item"><b>BASE</b>基带</span><span class="sep"></span>
+    <span class="item"><b>T</b>双绞线</span>
+  </div>
+
+  <div class="sec t">① 名字被切成三段，一段管一件事</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="把 10BASE-T 拆成三段：10 是速率 10 Mb/s；BASE 是基带传输，对照的是 BROAD 宽带；T 是双绞线，段长 100 米。每一段下面各挂一张说明卡。">
+<defs>
+<linearGradient id="en-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.05"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.012"/></linearGradient>
+<linearGradient id="en-brand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.05"/></linearGradient>
+<linearGradient id="en-teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.05"/></linearGradient>
+<linearGradient id="en-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.16"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.05"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="296" rx="16" style="fill:url(#en-panel);stroke:var(--line);stroke-width:1.4"/>
+
+<text x="191" y="44" text-anchor="middle" style="font-size:12.5px;font-weight:900;fill:var(--brand-ink)">第一段 · 速率</text>
+<text x="510" y="44" text-anchor="middle" style="font-size:12.5px;font-weight:900;fill:var(--teal-ink)">第二段 · 传输方式</text>
+<text x="849" y="44" text-anchor="middle" style="font-size:12.5px;font-weight:900;fill:var(--amber-ink)">第三段 · 介质和段长</text>
+
+<rect x="86" y="56" width="210" height="66" rx="12" style="fill:url(#en-brand);stroke:color-mix(in srgb, var(--brand) 46%, transparent);stroke-width:1.6"/>
+<text x="191" y="100" text-anchor="middle" style="font-family:var(--mono);font-size:30px;font-weight:900;fill:var(--brand-ink)">10</text>
+
+<rect x="320" y="56" width="380" height="66" rx="12" style="fill:url(#en-teal);stroke:color-mix(in srgb, var(--teal) 46%, transparent);stroke-width:1.6"/>
+<text x="510" y="100" text-anchor="middle" style="font-family:var(--mono);font-size:30px;font-weight:900;fill:var(--teal-ink)">BASE</text>
+
+<rect x="724" y="56" width="250" height="66" rx="12" style="fill:url(#en-amber);stroke:color-mix(in srgb, var(--amber) 46%, transparent);stroke-width:1.6"/>
+<text x="849" y="100" text-anchor="middle" style="font-family:var(--mono);font-size:30px;font-weight:900;fill:var(--amber-ink)">T</text>
+
+<path d="M 191 124 V 136" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="191,148 185,136 197,136" style="fill:var(--brand)"/>
+<path d="M 510 124 V 136" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="510,148 504,136 516,136" style="fill:var(--teal)"/>
+<path d="M 849 124 V 136" style="fill:none;stroke:var(--amber);stroke-width:1.8"/><polygon points="849,148 843,136 855,136" style="fill:var(--amber)"/>
+
+<rect x="86" y="150" width="210" height="146" rx="12" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2"/>
+<text x="102" y="176" style="font-size:15px;font-weight:900;fill:var(--brand-ink)">速率</text>
+<text x="102" y="208" style="font-family:var(--mono);font-size:17px;font-weight:900;fill:var(--ink)">10 Mb/s</text>
+<text x="102" y="236" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">每秒多少兆比特</text>
+<text x="102" y="258" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">b 是比特，B 是字节</text>
+<text x="102" y="280" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">同一位置：100 → 100 Mb/s</text>
+
+<rect x="320" y="150" width="380" height="146" rx="12" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2"/>
+<text x="336" y="176" style="font-size:15px;font-weight:900;fill:var(--teal-ink)">传输方式</text>
+<text x="336" y="208" style="font-family:var(--mono);font-size:17px;font-weight:900;fill:var(--ink)">BASE = 基带</text>
+<text x="336" y="236" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">整条信道只传一路数字信号</text>
+<text x="336" y="258" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">BROAD = 宽带：切频段同时跑多路</text>
+<text x="336" y="280" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">教材里的例子只有 10BROAD36</text>
+
+<rect x="724" y="150" width="250" height="146" rx="12" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2"/>
+<text x="740" y="176" style="font-size:15px;font-weight:900;fill:var(--amber-ink)">介质 / 段长</text>
+<text x="740" y="206" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">T ＝ 双绞线 · 100 m</text>
+<text x="740" y="228" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">F ＝ 光纤（100BASE-FX）</text>
+<text x="740" y="250" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">5 ＝ 粗同轴 500 m</text>
+<text x="740" y="272" style="font-size:12.5px;font-weight:700;fill:var(--ink-2)">2 ＝ 细同轴 185 m</text>
+</svg>
+    <div class="figcap">三段各有各的管辖区，互不代劳：数字只定速率，中间那截只定信号怎么送，最后一段才管线和距离。所以名字里冒出一个生面孔（100BASE-FX），也能照这三段逐格拆开。</div>
+  </div>
+
+  <div class="sec">② 家族成员：同一个帧，换的是介质</div>
+  <div class="fam">
+    <div class="c a">
+      <svg class="ic" viewBox="0 0 32 32"><path d="M 7 11 H 25 A 5 5 0 0 1 25 21 H 7 A 5 5 0 0 1 7 11 Z" style="fill:none;stroke:var(--amber);stroke-width:2"/><path d="M 8 16 H 24" style="fill:none;stroke:var(--amber);stroke-width:2"/><circle cx="8" cy="16" r="1.8" style="fill:var(--amber)"/></svg>
+      <div><div class="nm">10BASE5</div><div class="mt">10 Mb/s · 粗同轴</div><div class="ds">段长 500 m</div></div>
+    </div>
+    <div class="c a">
+      <svg class="ic" viewBox="0 0 32 32"><path d="M 7 13 H 25 A 3 3 0 0 1 25 19 H 7 A 3 3 0 0 1 7 13 Z" style="fill:none;stroke:var(--amber);stroke-width:2"/><path d="M 8 16 H 24" style="fill:none;stroke:var(--amber);stroke-width:1.4;stroke-dasharray:3 3"/><circle cx="8" cy="16" r="1.6" style="fill:var(--amber)"/></svg>
+      <div><div class="nm">10BASE2</div><div class="mt">10 Mb/s · 细同轴</div><div class="ds">段长 185 m</div></div>
+    </div>
+    <div class="c">
+      <svg class="ic" viewBox="0 0 32 32"><path d="M 3 13 C 9 6, 13 20, 17 13 S 25 6, 29 13" style="fill:none;stroke:var(--brand);stroke-width:2"/><path d="M 3 22 C 9 15, 13 29, 17 22 S 25 15, 29 22" style="fill:none;stroke:var(--brand);stroke-width:2"/></svg>
+      <div><div class="nm">10BASE-T</div><div class="mt">10 Mb/s · 双绞线</div><div class="ds">段长 100 m</div></div>
+    </div>
+    <div class="c">
+      <svg class="ic" viewBox="0 0 32 32"><path d="M 3 13 C 9 6, 13 20, 17 13 S 25 6, 29 13" style="fill:none;stroke:var(--brand);stroke-width:2"/><path d="M 3 22 C 9 15, 13 29, 17 22 S 25 15, 29 22" style="fill:none;stroke:var(--brand);stroke-width:2"/></svg>
+      <div><div class="nm">100BASE-TX</div><div class="mt">100 Mb/s · 2 对 5 类线</div><div class="ds">段长 100 m</div></div>
+    </div>
+    <div class="c t">
+      <svg class="ic" viewBox="0 0 32 32"><circle cx="7" cy="16" r="4" style="fill:none;stroke:var(--teal);stroke-width:2"/><path d="M 11 16 H 29" style="fill:none;stroke:var(--teal);stroke-width:2"/></svg>
+      <div><div class="nm">100BASE-FX</div><div class="mt">100 Mb/s · 2 芯光纤</div><div class="ds">段长 2 km</div></div>
+    </div>
+    <div class="c">
+      <svg class="ic" viewBox="0 0 32 32"><path d="M 3 11 C 9 5, 13 17, 17 11 S 25 5, 29 11" style="fill:none;stroke:var(--brand);stroke-width:2"/><path d="M 3 16 C 9 10, 13 22, 17 16 S 25 10, 29 16" style="fill:none;stroke:var(--brand);stroke-width:2"/><path d="M 3 21 C 9 15, 13 27, 17 21 S 25 15, 29 21" style="fill:none;stroke:var(--brand);stroke-width:2"/></svg>
+      <div><div class="nm">1000BASE-T</div><div class="mt">1000 Mb/s · 4 对 5 类线</div><div class="ds">段长 100 m</div></div>
+    </div>
+  </div>
+  <div class="note">同轴那一代是总线型，一段能拉多长必须写清楚，所以段长被直接塞进了名字的最后一个字符里；换成双绞线、改星形以后每段一律 100 m，名字里就只剩介质代号了。</div>
+
+  <div class="sec a">③ 越跑越快，改的是这三处</div>
+  <div class="bcards">
+    <div class="p1"><div class="bhead"><i>100 Mb/s 那一代</i><b>争用期 ÷10</b></div><span>帧还是 64 B，速率乘十，争用期就从 51.2 μs 缩到 5.12 μs —— 网段只好跟着缩到 100 m，否则小帧撑不满一来一回。</span></div>
+    <div class="p2"><div class="bhead"><i>1000 Mb/s 那一代</i><b>补到 512 B</b></div><span>64 B 只够撑 0.512 μs。半双工下改用载波延伸，把短帧补到 512 B；一串短帧还能接着连发（帧突发），不必每条都补。</span></div>
+    <div class="p3"><div class="bhead"><i>全双工</i><b>整套不跑</b></div><span>收、发各占一对线，根本不会撞，CSMA/CD 的「先听、边听、退避」全都不执行；千兆以上的双绞线标准基本只跑全双工。</span></div>
+  </div>
+
+  <div class="tip"><span class="b">三段顺序</span>数字＝速率（Mb/s），BASE／BROAD＝基带／宽带，最后一段写介质。</div>
+  <div class="tip amber"><span class="b">两个数字陷阱</span>10BASE2 的 2 指「约 200 m」，实际段长 185 m；1000BASE-T 的 1000 是 1000 Mb/s，也就是 1 Gb/s。</div>
+  <div class="tip teal"><span class="b">换代不动的那部分</span>帧格式、64 B 最短帧、48 位 MAC 地址，速率翻多少倍都没改过。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · 以太网标准命名</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

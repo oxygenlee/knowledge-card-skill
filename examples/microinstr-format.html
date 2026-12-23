@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 微指令的三种格式</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">中央处理器 · 微程序控制器</span>
+      <span class="pill ghost">核心知识点 · 微指令格式</span>
+    </div>
+    <h1 class="title">微指令格式：拿字长换并行度的三种取舍</h1>
+    <p class="subtitle">一条微指令<strong>一次能同时发出几个微命令</strong>，就决定了它的字长和整段微程序的长短。三种格式就是这条轴上的三个点。</p>
+  </div>
+
+  <div class="sec">① 三种格式各长什么样：一条微指令的组成结构</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三种微指令格式的组成结构：水平型是一个很长的操作控制字段，里面每一格代表一个可以并行的微命令，右边接一个顺序控制字段；垂直型由微操作码、目的地址、源地址三段组成，字长最短；混合型由微操作码、一段简单的并行位、地址字段组成，字长居中">
+      <text class="bd" x="485" y="26" text-anchor="middle">操作控制字段（每一格 = 一个微命令，能同时发出）</text>
+      <text class="bd" x="925" y="26" text-anchor="middle">顺序控制字段</text>
+      <rect class="bx bx-plain" x="132" y="36" width="888" height="80" rx="10"/>
+      <rect x="140" y="44" width="690" height="64" rx="8" style="fill:color-mix(in srgb, var(--amber) 8%, var(--surface));stroke:color-mix(in srgb, var(--amber) 40%, transparent);stroke-width:1.4"/>
+      <text class="bt" x="16" y="82">水平型</text>
+      <rect x="838" y="44" width="174" height="64" rx="8" class="bx bx-plain"/>
+      <text class="bt" x="925" y="84" text-anchor="middle">下地址</text>
+      <rect x="150" y="54" width="70" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 26%, var(--surface));stroke:color-mix(in srgb, var(--amber) 60%, transparent);stroke-width:1.2"/>
+      <rect x="234" y="54" width="70" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 26%, var(--surface));stroke:color-mix(in srgb, var(--amber) 60%, transparent);stroke-width:1.2"/>
+      <rect x="318" y="54" width="70" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 26%, var(--surface));stroke:color-mix(in srgb, var(--amber) 60%, transparent);stroke-width:1.2"/>
+      <rect x="402" y="54" width="70" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 26%, var(--surface));stroke:color-mix(in srgb, var(--amber) 60%, transparent);stroke-width:1.2"/>
+      <rect x="486" y="54" width="70" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 26%, var(--surface));stroke:color-mix(in srgb, var(--amber) 60%, transparent);stroke-width:1.2"/>
+      <rect x="570" y="54" width="70" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 26%, var(--surface));stroke:color-mix(in srgb, var(--amber) 60%, transparent);stroke-width:1.2"/>
+      <rect x="654" y="54" width="70" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 26%, var(--surface));stroke:color-mix(in srgb, var(--amber) 60%, transparent);stroke-width:1.2"/>
+      <rect x="738" y="54" width="70" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 26%, var(--surface));stroke:color-mix(in srgb, var(--amber) 60%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="200" y="146" text-anchor="middle">微操作码</text>
+      <text class="bd" x="323" y="146" text-anchor="middle">目的地址</text>
+      <text class="bd" x="437" y="146" text-anchor="middle">源地址</text>
+      <rect class="bx bx-plain" x="132" y="156" width="360" height="80" rx="10"/>
+      <rect x="140" y="164" width="120" height="64" rx="8" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:color-mix(in srgb, var(--brand) 50%, transparent);stroke-width:1.4"/>
+      <text class="bd" x="200" y="200" text-anchor="middle">只指明 1 个微操作</text>
+      <text class="bt" x="16" y="202">垂直型</text>
+      <rect x="268" y="164" width="110" height="64" rx="8" class="bx bx-plain"/>
+      <rect x="386" y="164" width="102" height="64" rx="8" class="bx bx-plain"/>
+      <text class="bd" x="240" y="266" text-anchor="middle">微操作码</text>
+      <text class="bd" x="448" y="266" text-anchor="middle">简单并行位</text>
+      <text class="bd" x="640" y="266" text-anchor="middle">下地址字段</text>
+      <rect class="bx bx-plain" x="132" y="276" width="600" height="80" rx="10"/>
+      <rect x="140" y="284" width="200" height="64" rx="8" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:color-mix(in srgb, var(--brand) 50%, transparent);stroke-width:1.4"/>
+      <rect x="348" y="284" width="200" height="64" rx="8" style="fill:color-mix(in srgb, var(--amber) 8%, var(--surface));stroke:color-mix(in srgb, var(--amber) 40%, transparent);stroke-width:1.4"/>
+      <rect x="356" y="294" width="55" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 26%, var(--surface));stroke:color-mix(in srgb, var(--amber) 60%, transparent);stroke-width:1.2"/>
+      <rect x="421" y="294" width="55" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 26%, var(--surface));stroke:color-mix(in srgb, var(--amber) 60%, transparent);stroke-width:1.2"/>
+      <rect x="486" y="294" width="55" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 26%, var(--surface));stroke:color-mix(in srgb, var(--amber) 60%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="240" y="320" text-anchor="middle">1 个微操作</text>
+      <text class="bt" x="16" y="322">混合型</text>
+      <rect x="556" y="284" width="168" height="64" rx="8" class="bx bx-plain"/>
+      <text class="bt" x="640" y="320" text-anchor="middle">下地址</text>
+    </svg>
+    <div class="figcap">横向宽度按同一比例 = 字长；琥珀色的每一格 = 一个微命令。水平型一条塞进多个，垂直型一条只塞一个。</div>
+  </div>
+
+  <div class="sec a">② 三者怎么取舍</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>格式</th><th>一条微指令发几个微命令</th><th>微指令字长</th><th>微程序长短</th><th>执行速度</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">水平型</td><td>多个，<b>可以并行</b></td><td>长</td><td>短</td><td>快</td></tr>
+        <tr><td class="lv">垂直型</td><td><b>1 个</b>，由微操作码指明</td><td>短</td><td>长</td><td>慢</td></tr>
+        <tr><td class="lv">混合型</td><td>垂直型 <b>+ 少量简单并行</b></td><td>居中</td><td>居中</td><td>较快</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip teal"><span class="b">能不能并行，由微命令自己决定</span><span><b>相容性微命令</b>：互不干扰、可以并行完成的 —— 能塞进同一条微指令；<b>互斥性微命令</b>：不允许并行的（例如同时对同一个寄存器既读又写）—— 必须分到不同的微指令里。</span></div>
+
+  <div class="sec r">③ 一条判据：一眼认出是哪一种</div>
+  <div class="strip">
+    <span class="label">看一条微指令</span>
+    <span class="sep"></span>
+    <span class="item">只发 <b>1 个</b> 微命令 → 垂直型</span>
+    <span class="sep"></span>
+    <span class="item">发 <b>多个</b> 微命令 → 水平型</span>
+    <span class="sep"></span>
+    <span class="item">垂直型 <b>加一点并行</b> → 混合型</span>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 中央处理器 · 微程序控制器</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

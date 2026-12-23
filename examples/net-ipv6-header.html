@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · IPv6 首部</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.strip .item{font-size:15px;}
+.tbl-wrap table.data{font-size:15px;}
+.tbl-wrap table.data thead th{font-size:14px;padding:11px 16px;}
+.tbl-wrap table.data td{padding:12px 16px;color:var(--ink);}
+.tbl-wrap table.data td.it{font-weight:900;color:var(--ink);white-space:nowrap;}
+.tbl-wrap table.data td.v4{color:var(--ink-2);}
+.tbl-wrap table.data td.v6{color:var(--brand-ink);font-weight:700;}
+.pfs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;}
+.pf{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brand);
+  border-radius:12px;box-shadow:var(--shadow);padding:11px 16px 12px;}
+.pf .hd{display:flex;align-items:baseline;gap:9px;margin-bottom:5px;}
+.pf .nm{font-size:16px;font-weight:900;color:var(--ink);}
+.pf .en{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--muted);}
+.pf p{margin:0;font-size:15px;line-height:1.5;color:var(--ink-2);}
+.pf.b{border-left-color:var(--brand);}
+.pf.a{border-left-color:var(--amber);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · IPv6 首部</span>
+    </div>
+    <h1 class="title">IPv6 首部：固定 40 字节</h1>
+    <p class="subtitle">八个字段、长度不可变；校验和、选项、路由器分片全被拿掉。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">一句话</span>
+    <span class="item"><b>40 B</b> 定长</span><span class="sep"></span>
+    <span class="item"><b>8 个</b> 字段，比 IPv4 还少</span><span class="sep"></span>
+    <span class="item"><b>只丢</b> 不分片</span>
+  </div>
+
+  <div class="sec t">① 40 字节怎么切：8 个字段</div>
+  <div class="figure">
+<svg viewBox="0 0 1040 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IPv6 基本首部固定 40 字节：版本 4 位、流量类别 8 位、流标签 20 位；有效载荷长度 16 位、下一个首部 8 位、跳数限制 8 位；源地址和目的地址各 16 字节。每格下面一行写着这个字段的用途。">
+<defs>
+<linearGradient id="v6h-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.045"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.015"/></linearGradient>
+<linearGradient id="g-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.16"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.05"/></linearGradient>
+<linearGradient id="g-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.18"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.06"/></linearGradient>
+<linearGradient id="g-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.2"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.06"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="300" rx="16" style="fill:url(#v6h-panel);stroke:var(--line);stroke-width:1.4"/>
+<text x="96" y="88" text-anchor="end" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">0 B</text>
+<text x="96" y="160" text-anchor="end" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">4 B</text>
+<text x="96" y="222" text-anchor="end" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">8 B</text>
+<text x="96" y="274" text-anchor="end" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">24 B</text>
+<text x="96" y="306" text-anchor="end" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">40 B</text>
+<rect x="108" y="56" width="110" height="64" rx="9" style="fill:url(#g-b);stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.4"/>
+<text x="163" y="82" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">版本<tspan style="font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--muted)">　4 位</tspan><tspan x="163" dy="22" style="font-family:var(--font);font-size:13px;font-weight:700;fill:var(--ink-2)">值恒为 6</tspan></text>
+<rect x="218" y="56" width="220" height="64" rx="9" style="fill:url(#g-b);stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.4"/>
+<text x="328" y="82" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">流量类别<tspan style="font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--muted)">　8 位</tspan><tspan x="328" dy="22" style="font-family:var(--font);font-size:13px;font-weight:700;fill:var(--ink-2)">区分优先级和拥塞</tspan></text>
+<rect x="438" y="56" width="549" height="64" rx="9" style="fill:url(#g-b);stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.4"/>
+<text x="712.5" y="82" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">流标签<tspan style="font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--muted)">　20 位</tspan><tspan x="712.5" dy="22" style="font-family:var(--font);font-size:13px;font-weight:700;fill:var(--ink-2)">同一条流的包打同一标签，沿途按标签走</tspan></text>
+<rect x="108" y="128" width="439" height="64" rx="9" style="fill:url(#g-t);stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="327.5" y="154" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--teal-ink)">有效载荷长度<tspan style="font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--muted)">　16 位</tspan><tspan x="327.5" dy="22" style="font-family:var(--font);font-size:13px;font-weight:700;fill:var(--ink-2)">首部后面还有多少字节</tspan></text>
+<rect x="547" y="128" width="220" height="64" rx="9" style="fill:url(#g-a);stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.4"/>
+<text x="657" y="154" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--amber-ink)">下一个首部<tspan style="font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--muted)">　8 位</tspan><tspan x="657" dy="22" style="font-family:var(--font);font-size:13px;font-weight:700;fill:var(--ink-2)">后面跟扩展首部或 TCP</tspan></text>
+<rect x="767" y="128" width="220" height="64" rx="9" style="fill:url(#g-a);stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.4"/>
+<text x="877" y="154" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--amber-ink)">跳数限制<tspan style="font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--muted)">　8 位</tspan><tspan x="877" dy="22" style="font-family:var(--font);font-size:13px;font-weight:700;fill:var(--ink-2)">每跳减 1，减到 0 丢弃</tspan></text>
+<rect x="108" y="200" width="878" height="44" rx="9" style="fill:var(--surface-2);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="547" y="228" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink)">源地址<tspan style="font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--muted)">　128 位 · 16 B</tspan></text>
+<rect x="108" y="252" width="878" height="44" rx="9" style="fill:var(--surface-2);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="547" y="280" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink)">目的地址<tspan style="font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--muted)">　128 位 · 16 B</tspan></text>
+</svg>
+    <div class="figcap">首部里根本没有「首部长度」这个字段 —— 40 B 是定死的；地址占掉 32 B，剩下的 8 B 要装下其余六个字段 —— 每格的宽窄就是它的位数。</div>
+  </div>
+
+  <div class="sec">② IPv4 里的四样，IPv6 换成了什么</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>这一项</th><th>IPv4</th><th>IPv6</th></tr></thead>
+      <tbody>
+        <tr><td class="it">地址长度</td><td class="v4">32 位</td><td class="v6">128 位 —— 空间是 2⁹⁶ 倍，不是 96 倍</td></tr>
+        <tr><td class="it">首部长度</td><td class="v4">20 ~ 60 B，可变</td><td class="v6">40 B 固定，没有长度字段</td></tr>
+        <tr><td class="it">首部检验和</td><td class="v4">有，每跳都要重算</td><td class="v6">没有，交给上层和链路层</td></tr>
+        <tr><td class="it">选项字段</td><td class="v4">首部里塞可变选项</td><td class="v6">去掉，改用「扩展首部」</td></tr>
+        <tr><td class="it">分片</td><td class="v4">路由器也会分片</td><td class="v6">只有源主机分；路由器遇到太大就丢，回 ICMPv6</td></tr>
+        <tr><td class="it">TTL</td><td class="v4">叫 TTL</td><td class="v6">叫 Hop Limit，作用一样</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec a">③ 两代怎么共存：双栈 / 隧道</div>
+  <div class="pfs">
+    <div class="pf b"><div class="hd"><span class="nm">双协议栈</span><span class="en">dual stack</span></div><p>一台设备同时跑两套协议，对端用哪套就走哪套。</p></div>
+    <div class="pf a"><div class="hd"><span class="nm">隧道技术</span><span class="en">tunnel</span></div><p>IPv6 包整个塞进 IPv4 包里，穿过 IPv4 网络再取出来。</p></div>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · IPv6 首部</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

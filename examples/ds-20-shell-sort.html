@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 希尔排序</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">数据结构</span>
+    <span class="pill">第8章 排序</span>
+    <span class="pill">8.2.3 希尔排序</span>
+  </div>
+  <h1 class="title">希尔排序：缩小增量，组内插入排序</h1>
+  <p class="subtitle">先大跳着分组插，跳到最后一趟就基本顺了</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>5 → 3 → 1</b>增量逐趟缩小</span><span class="sep"></span><span class="item"><b>最后一趟</b>全体直接插入</span><span class="sep"></span><span class="item"><b>不稳定</b>仅限顺序表</span></div>
+
+<div class="sec">① 同一数组按 d 跳着分组，组内直接插入</div>
+<div class="figure"><svg viewBox="0 0 1040 448" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="408" rx="16" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>
+<text x="48" y="50" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--muted)">同一数组按 d = 5 跳着分组：上下相差 5 个位置的元素属于同一个子序列</text>
+<line x1="255" y1="182" x2="255" y2="268" stroke-dasharray="5 4" style="stroke:var(--brand);stroke-width:1.6;color:var(--brand)"/>
+<line x1="415" y1="182" x2="415" y2="268" stroke-dasharray="5 4" style="stroke:var(--brand);stroke-width:1.6;color:var(--brand)"/>
+<line x1="575" y1="182" x2="575" y2="268" stroke-dasharray="5 4" style="stroke:var(--brand);stroke-width:1.6;color:var(--brand)"/>
+<line x1="735" y1="182" x2="735" y2="268" stroke-dasharray="5 4" style="stroke:var(--brand);stroke-width:1.6;color:var(--brand)"/>
+<line x1="895" y1="182" x2="895" y2="268" stroke-dasharray="5 4" style="stroke:var(--brand);stroke-width:1.6;color:var(--brand)"/>
+<rect x="190" y="116" width="130" height="66" rx="10" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.6"/>
+<rect x="350" y="116" width="130" height="66" rx="10" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.6"/>
+<rect x="510" y="116" width="130" height="66" rx="10" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.6"/>
+<rect x="670" y="116" width="130" height="66" rx="10" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.6"/>
+<rect x="830" y="116" width="130" height="66" rx="10" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.6"/>
+<rect x="190" y="268" width="130" height="66" rx="10" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.6"/>
+<rect x="350" y="268" width="130" height="66" rx="10" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.6"/>
+<rect x="510" y="268" width="130" height="66" rx="10" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.6"/>
+<rect x="670" y="268" width="130" height="66" rx="10" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.6"/>
+<rect x="830" y="268" width="130" height="66" rx="10" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.6"/>
+<text x="255" y="158" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">49</text>
+<text x="255" y="310" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">13</text>
+<text x="415" y="158" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">38</text>
+<text x="415" y="310" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">27</text>
+<text x="575" y="158" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">65</text>
+<text x="575" y="310" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">49</text>
+<text x="735" y="158" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">97</text>
+<text x="735" y="310" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">55</text>
+<text x="895" y="158" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">76</text>
+<text x="895" y="310" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:20px;font-weight:900;fill:var(--ink)">04</text>
+<text x="56" y="155" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--ink-2)">位置 1–5</text>
+<text x="56" y="307" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--ink-2)">位置 6–10</text>
+<text x="56" y="386" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--brand-ink)">增量序列 5 → 3 → 1：每趟组越分越少，组内做直接插入</text></svg><div class="figcap">d 是增量：上下同列的两个元素下标相差 5，属于同一个子序列，就在虚线两端做直接插入。下一趟把 d 换成 3，再下一趟换成 1，一组比一组大、表一次比一次接近正序。</div></div>
+
+<div class="sec t">② 增量怎么变，代价是多少</div>
+<div class="kvs">
+  <div class="k">基本思想</div><div class="v">取一个小于 n 的增量 d，把表分成 d 个子序列（下标间隔为 d 的记录同组），各组分别做直接插入；再取更小的 d 重复这一过程</div>
+  <div class="k">增量序列</div><div class="v">依次取更小的增量 <b>d₁ &gt; d₂ &gt; … &gt; 1</b>；目前尚未找到理论上最优的增量序列，教材实现取 dk = n/2、每趟再折半</div>
+  <div class="k">每一步都是直接插入</div><div class="v">组内那一趟就是把「每次往前挪 <b>1</b> 位」换成「每次往前挪 <b>d</b> 位」，其余比较、后移、暂存单元和直接插入一模一样</div>
+  <div class="k">为什么有效</div><div class="v">大增量时元素一次能跨很远，逆序对一片一片消掉；d 缩到 1 时表已基本有序，最后一趟直接插入几乎不挪东西就收尾</div>
+  <div class="k">一趟排完什么有序</div><div class="v">只有各子序列<b>内部</b>有序，组与组之间仍然乱；要等 d = 1 那一趟做完，整表才真正有序</div>
+  <div class="k">空间</div><div class="v">仅用常数个辅助单元，空间复杂度 <b>O(1)</b>；注意 A[0] 只是<b>暂存单元，不是哨兵</b>，循环靠 j &gt; 0 自己停</div>
+  <div class="k">时间</div><div class="v">依赖所选增量序列：n 在常见范围内约为 <b>O(n^1.3)</b>，最坏情况退化到 <b>O(n²)</b></div>
+  <div class="k">稳定性</div><div class="v"><b>不稳定</b>：相等关键字一旦被分进不同子表，跨组的移动就可能交换它们的相对次序（教材示例里两个 49 就换了）</div>
+  <div class="k">适用性</div><div class="v">仅适用于<b>顺序存储</b>的线性表 —— 要按下标 i−d、i−2d 直接算出同组元素，链表只能顺着链走</div>
+</div>
+
+<div class="sec a">③ 它在排序家族里的位置</div>
+<div class="cols3">
+  <div class="px p3"><div class="bhead"><i>属于插入排序</i><b>是改进不是新类</b></div><span>它又称缩小增量排序，是直接插入排序的改进，组内那一趟用的还是直接插入。</span></div>
+  <div class="px p2"><div class="bhead"><i>每趟不一定定终位</i><b>别拿终位判它</b></div><span>它每趟只让整个表更接近正序，不保证有元素落到最终位置上。</span></div>
+  <div class="px p1"><div class="bhead"><i>增量没有最优解</i><b>只能给范围</b></div><span>最优增量序列至今是数学上的未解难题，所以时间复杂度只能写成一个范围而不是确定值。</span></div>
+</div>
+
+<div class="foot">
+  <span>数据结构 · 排序 · 希尔排序</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

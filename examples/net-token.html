@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 令牌环协议</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层</span>
+      <span class="pill ghost">核心知识点 · 轮询访问 / 令牌环</span>
+    </div>
+    <h1 class="title">令牌环协议</h1>
+    <p class="subtitle">环上只有<b>一枚令牌</b>，传到你手里才轮到你发 —— 天生不会撞，代价是<b>排队</b>。</p>
+  </div>
+
+  <div class="sec">① 一枚令牌绕环转，谁拿着谁发</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一个环形网络：四个站点 A、B、C、D 串在环上，箭头表示只能单向传。A 手里拿着令牌，所以此刻只有它能发，它发出的数据帧正沿着环走向 B；帧会绕一整圈经过 C、D 再回到 A，目的站复制一份并打上已收标记。"><rect x="40" y="6" width="960" height="328" rx="16" style="fill:color-mix(in srgb, var(--surface) 90%, var(--brand));stroke:var(--line);stroke-width:1.2"/><circle cx="280" cy="180" r="122" style="fill:none;stroke:color-mix(in srgb, var(--ink-2) 40%, transparent);stroke-width:2.6"/><polygon points="373.3,100.8 368.4,87.4 359.9,95.9" style="fill:color-mix(in srgb, var(--ink-2) 55%, transparent)"/><polygon points="359.2,273.3 372.6,268.4 364.1,259.9" style="fill:color-mix(in srgb, var(--ink-2) 55%, transparent)"/><polygon points="186.7,259.2 191.6,272.6 200.1,264.1" style="fill:color-mix(in srgb, var(--ink-2) 55%, transparent)"/><polygon points="200.8,86.7 187.4,91.6 195.9,100.1" style="fill:color-mix(in srgb, var(--ink-2) 55%, transparent)"/><circle cx="280.0" cy="58.0" r="24" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:2.8"/><text x="280.0" y="63.0" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--teal-ink);font-weight:900">A</text><circle cx="402.0" cy="180.0" r="24" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.8"/><text x="402.0" y="185.0" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--ink-2);font-weight:900">B</text><circle cx="280.0" cy="302.0" r="24" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.8"/><text x="280.0" y="307.0" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--ink-2);font-weight:900">C</text><circle cx="158.0" cy="180.0" r="24" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.8"/><text x="158.0" y="185.0" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--ink-2);font-weight:900">D</text><circle cx="358.4" cy="86.5" r="16" style="fill:var(--brand);stroke:var(--surface);stroke-width:2.4"/><text x="358.4" y="90.9" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:#fff;font-weight:900">帧</text><text x="246" y="62" text-anchor="end" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:900">A 正在发</text><text x="560" y="132" style="font-family:var(--font);font-size:13.5px;fill:var(--ink);font-weight:800">① 令牌转到 A，A 把它取走 —— 环上一个令牌都不剩</text><text x="560" y="196" style="font-family:var(--font);font-size:13.5px;fill:var(--ink);font-weight:800">② 帧绕环一整圈，目的站复制一份、打上「已收」</text><text x="560" y="260" style="font-family:var(--font);font-size:13.5px;fill:var(--ink);font-weight:800">③ 帧绕回 A：A 看「已收」位，然后收掉帧、放新令牌</text><text x="280" y="186" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--ink-2);font-weight:800">令牌已经变成这一帧</text></svg>
+    <div class="figcap">帧绕回 A，A 收掉它才放出新令牌 —— 这期间环上一个令牌都没有。</div>
+  </div>
+
+  <div class="sec a">② 拿到令牌之后，只有四种做法</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>拿牌的时候</th><th>规定动作</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">手上<b>没数据</b>要发</td><td><b>立刻传给下一站</b> —— 一小段时间都不许攥着</td></tr>
+      <tr><td class="lv">手上有数据</td><td>发，但最多只能用 <b>THT</b>（令牌持有时间）那么久 —— <b>不是「发完为止」</b></td></tr>
+      <tr><td class="lv">到 <b>THT</b> 还没发完</td><td>停手、交令牌，剩下的数据下次拿到令牌再发</td></tr>
+      <tr><td class="lv">帧绕完一圈<b>回到自己</b></td><td>不再转发它，把帧<b>收掉</b>，再放一枚<b>新令牌</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ 轻负载它不划算，重负载它最稳</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="效率随负载变化的对比曲线：CSMA/CD 在负载轻时最高，负载一重就快速下滑；令牌环的曲线先升后几乎走平，一直保持在高位。两条线在中间偏左处交叉。"><rect x="40" y="6" width="960" height="294" rx="16" style="fill:color-mix(in srgb, var(--surface) 90%, var(--brand));stroke:var(--line);stroke-width:1.2"/><path d="M 120 44 V 252 H 962" style="fill:none;stroke:var(--line-strong);stroke-width:1.6"/><text x="120" y="34" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">效率</text><text x="180" y="278" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--muted);font-weight:800">轻负载</text><text x="900" y="278" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--muted);font-weight:800">重负载</text><path d="M 120 252 Q 200 170 310 132 L 950 124" style="fill:none;stroke:var(--teal);stroke-width:3.2;stroke-linecap:round"/><path d="M 120 252 Q 200 168 310 130 Q 520 152 720 186 Q 870 208 950 214" style="fill:none;stroke:var(--rose);stroke-width:3.2;stroke-linecap:round"/><path d="M 310 132 V 252" style="fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 5"/><circle cx="310" cy="131" r="5.5" style="fill:var(--surface);stroke:var(--amber);stroke-width:2.4"/><text x="800" y="110" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:900">令牌环</text><text x="800" y="242" style="font-family:var(--font);font-size:13px;fill:var(--rose-ink);font-weight:900">CSMA/CD</text></svg>
+    <div class="figcap">轻负载时等令牌是白等；负载一重，只有令牌环还<b>不冲突</b>。</div>
+  </div>
+
+  <div class="tip amber"><span class="b">令牌丢了怎么办</span>令牌可能丢、帧可能绕着圈不掉：环上有个<b>监控站</b>，负责补一枚新令牌、把绕圈的帧清掉。站点坏了则由 <b>MAU</b> 自动把它短路，环不至于断。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · 令牌环协议</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

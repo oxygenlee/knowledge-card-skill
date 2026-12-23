@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · CSMA/CD 协议</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.fml{width:100%;box-sizing:border-box;margin:12px 0 14px;padding:18px 26px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);}
+.fml .eq{font-size:30px;font-weight:900;color:var(--ink);letter-spacing:.01em;}
+.fml .eq .u{font-size:16px;font-weight:700;color:var(--muted);}
+.note{margin:0 0 10px;font-size:15px;font-weight:800;color:var(--ink-2);}
+.tbl-wrap table.data{font-size:16px;}
+.tbl-wrap table.data thead th{font-size:13px;padding:12px 18px;}
+.tbl-wrap table.data td{padding:15px 18px;color:var(--ink);}
+.tbl-wrap table.data td.lv{font-weight:900;}
+.tbl-wrap table.data td.num{font-weight:900;}
+.fml .box{display:inline-block;padding:0 10px;border-radius:10px;background:var(--amber-soft);border:1.5px solid var(--amber);color:var(--amber-ink);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层</span>
+      <span class="pill ghost">核心知识点 · CSMA/CD</span>
+    </div>
+    <h1 class="title">CSMA/CD 协议</h1>
+    <p class="subtitle">先听后发 · 边听边发 · 撞了就停 · 退避重发 —— 帧要撑满争用期 2τ，撞了才听得见。</p>
+  </div>
+
+  <div class="sec">① 一条线走完整个协议</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CSMA/CD 的完整流程：先听后发，再边听边发，听到冲突就停发并补发干扰信号、退避后回到开头；一直发完都没冲突就算成功。"><rect x="350" y="24" width="340" height="46" rx="13" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.6"/><text x="520" y="53" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--brand-ink);font-weight:900">① 先听后发：忙就一直听着</text><path d="M 520 70 V 82" style="fill:none;stroke:var(--muted);stroke-width:1.5"/><polygon points="520,93 514.5,82 525.5,82" style="fill:var(--muted)"/><rect x="350" y="93" width="340" height="46" rx="13" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.6"/><text x="520" y="122" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--teal-ink);font-weight:900">② 边听边发：一边发一边听</text><path d="M 520 139 V 152" style="fill:none;stroke:var(--muted);stroke-width:1.5"/><polygon points="520,163 514.5,152 525.5,152" style="fill:var(--muted)"/><polygon points="520,163 626,199 520,235 414,199" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.6"/><text x="520" y="204" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--ink);font-weight:900">③ 听到冲突了</text><path d="M 414 199 H 300 V 238" style="fill:none;stroke:var(--muted);stroke-width:1.5"/><polygon points="300,249 294.5,238 305.5,238" style="fill:var(--muted)"/><path d="M 626 199 H 740 V 238" style="fill:none;stroke:var(--muted);stroke-width:1.5"/><polygon points="740,249 734.5,238 745.5,238" style="fill:var(--muted)"/><rect x="110" y="249" width="380" height="58" rx="13" style="fill:color-mix(in srgb, var(--rose) 9%, var(--surface));stroke:var(--rose);stroke-width:1.6"/><text x="300" y="273" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">立刻停发 + 补 32~48 bit 干扰</text><text x="300" y="293" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">④ 退避 r 个争用期，回到 ①</text><rect x="560" y="249" width="380" height="58" rx="13" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.6"/><text x="750" y="273" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">发完都没听到冲突 = 成功</text><text x="750" y="293" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">它没有 ACK，发完就算成</text><path d="M 110 278 H 56 V 47 H 338" style="fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:6 5"/><polygon points="350,47 339,41 339,53" style="fill:var(--muted)"/><text x="292" y="190" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">撞了</text><text x="636" y="190" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">没撞</text></svg>
+    <div class="figcap">四步就是全部；<b>没听到冲突 = 成功</b>，它没有 ACK。第 ④ 步的退避怎么算，见《二进制指数退避》。</div>
+  </div>
+
+  <div class="sec a">② 争用期 2τ：帧要撑住信号的一来一回</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="路程时间图：横轴是时间，纵轴是距离，A 端在上、B 端在下。帧从 0 一直发到 2τ；第一个比特花 τ 跑到 B 端，撞上以后冲突信号再花 τ 跑回 A 端，正好在帧发完那一刻到家。">
+<defs>
+<linearGradient id="gp-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.045"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.015"/></linearGradient>
+<linearGradient id="gp-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.24"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.10"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="312" rx="16" style="fill:url(#gp-panel);stroke:var(--line);stroke-width:1.4"/>
+<text x="105" y="95" text-anchor="end" style="font-family:var(--font);font-size:15px;fill:var(--ink-2);font-weight:800">A 端</text>
+<rect x="115" y="72" width="810" height="28" style="fill:url(#gp-amber);stroke:var(--amber);stroke-width:1.8"/>
+<text x="520" y="91" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--amber-ink);font-weight:900">帧一直在发</text>
+<line x1="115" y1="232" x2="925" y2="232" style="stroke:var(--line-strong);stroke-width:1.8;stroke-dasharray:6 5"/>
+<text x="105" y="237" text-anchor="end" style="font-family:var(--font);font-size:15px;fill:var(--ink-2);font-weight:800">B 端</text>
+<path d="M 520 232 L 925 108" style="fill:none;stroke:var(--rose);stroke-width:8;stroke-linecap:round"/>
+<polygon points="925,108 904.8,124.4 899.2,105.2" style="fill:var(--rose)"/>
+<path d="M 115 100 L 520 232" style="fill:none;stroke:var(--teal);stroke-width:8;stroke-linecap:round"/>
+<polygon points="520,232 494.1,234.1 500.3,215.1" style="fill:var(--teal)"/>
+<text x="320" y="198" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--teal-ink);font-weight:900">去程 τ</text>
+<text x="720" y="198" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--rose-ink);font-weight:900">回程 τ</text>
+<text x="548" y="258" style="font-family:var(--font);font-size:14px;fill:var(--rose-ink);font-weight:900">撞了，掉头往回跑</text>
+<line x1="520" y1="240" x2="520" y2="274" style="stroke:var(--line-strong);stroke-width:1.4;stroke-dasharray:4 4"/>
+<line x1="115" y1="280" x2="925" y2="280" style="stroke:var(--line-strong);stroke-width:2"/>
+<line x1="115" y1="278" x2="115" y2="288" style="stroke:var(--line-strong);stroke-width:2"/>
+<line x1="520" y1="278" x2="520" y2="288" style="stroke:var(--line-strong);stroke-width:2"/>
+<line x1="925" y1="278" x2="925" y2="288" style="stroke:var(--line-strong);stroke-width:2"/>
+<text x="115" y="308" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--muted);font-weight:700">0</text>
+<text x="520" y="308" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--muted);font-weight:700">τ</text>
+<text x="925" y="308" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--muted);font-weight:700">2τ</text>
+<text x="1005" y="308" text-anchor="end" style="font-family:var(--font);font-size:13.5px;fill:var(--faint);font-weight:700">时间 →</text>
+</svg>
+    <div class="figcap">帧比 2τ 短，撞的消息回到 A 时它已经收工 —— 冲突永远听不见。</div>
+  </div>
+
+  <div class="fml">
+    <span class="eq">争用期 <b class="box">2τ</b> = 最短帧长<span class="u">(bit)</span> ÷ 速率</span>
+  </div>
+
+  <p class="note">帧长都是 64 B，只换了速率 —— 争用期跟着缩到 1/10</p>
+
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>速率</th><th>最短帧长</th><th>争用期 2τ</th><th>单向 τ</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">10 Mb/s</td><td>64 B</td><td class="num">51.2 μs</td><td class="num">25.6 μs</td></tr>
+        <tr><td class="lv">100 Mb/s</td><td>64 B</td><td class="num">5.12 μs</td><td class="num">2.56 μs</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · CSMA/CD 协议</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

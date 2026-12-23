@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 互斥四层关系图</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 进程互斥</span>
+      <span class="pill ghost">核心知识点 · 互斥四层关系</span>
+    </div>
+    <h1 class="title">互斥四层：软件 → 硬件 → 互斥锁 → 信号量</h1>
+    <p class="subtitle">每一层都在补上一层缺的那一样：原子性 → 工具化 → 让权等待。</p>
+  </div>
+
+  <div class="sec">① 四层阶梯，从下往上读</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 368" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="进程互斥的四层阶梯，从下往上读：第一层是软件方法，包括单标志法、双标志先检查法、双标志后检查法和 Peterson 算法，只有普通读写指令，靠算法绕开竞态；往上补原子性就是第二层硬件方法，关中断、TestAndSet 和 Swap，把检查和上锁焊成一条原子指令；再往上补封装就是第三层互斥锁，available 加 acquire 和 release，是第一个封装好的工具但仍然忙等；最上面补等待队列就是第四层信号量，value 加等待队列，P 可能阻塞、V 叫醒别人，解决了忙等还能做同步和计数">
+      <rect x="20" y="14" width="200" height="64" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="120" y="52" text-anchor="middle" style="font-size:15px">④ 信号量</text>
+      <rect x="240" y="14" width="420" height="64" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="450" y="52" text-anchor="middle" style="font-size:13px">value + 等待队列；P 可能阻塞、V 叫醒别人</text>
+      <rect x="680" y="14" width="340" height="64" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="850" y="52" text-anchor="middle" style="font-size:13px">解决忙等，还能做同步 / 计数</text>
+      <rect x="20" y="106" width="200" height="64" rx="9" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="120" y="144" text-anchor="middle" style="font-size:15px">③ 互斥锁</text>
+      <rect x="240" y="106" width="420" height="64" rx="9" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:color-mix(in srgb, var(--brand) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="450" y="144" text-anchor="middle" style="font-size:13px">available + acquire() / release()</text>
+      <rect x="680" y="106" width="340" height="64" rx="9" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="850" y="144" text-anchor="middle" style="font-size:13px">第一个封装好的工具 —— 但仍忙等</text>
+      <rect x="20" y="198" width="200" height="64" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="120" y="236" text-anchor="middle" style="font-size:15px">② 硬件方法</text>
+      <rect x="240" y="198" width="420" height="64" rx="9" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:color-mix(in srgb, var(--amber) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="450" y="236" text-anchor="middle" style="font-size:13px">关中断 / TestAndSet / Swap</text>
+      <rect x="680" y="198" width="340" height="64" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="850" y="236" text-anchor="middle" style="font-size:13px">把「检查和上锁」焊成一条原子指令</text>
+      <rect x="20" y="290" width="200" height="64" rx="9" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="120" y="328" text-anchor="middle" style="font-size:15px">① 软件方法</text>
+      <rect x="240" y="290" width="420" height="64" rx="9" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:color-mix(in srgb, var(--rose) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="450" y="328" text-anchor="middle" style="font-size:13px">单标志 / 双标志先检查 / 双标志后检查 / Peterson</text>
+      <rect x="680" y="290" width="340" height="64" rx="9" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="850" y="328" text-anchor="middle" style="font-size:13px">只有普通读写，靠精巧算法绕开竞态</text>
+      <text class="bd" x="250" y="96" style="fill:var(--teal-ink);font-weight:800">↑ 补「等待队列」</text>
+      <path d="M 60 104 V 92" style="fill:none;stroke:var(--teal);stroke-width:2"/>
+      <polygon points="60,84 54,95 66,95" style="fill:var(--teal)"/>
+      <text class="bd" x="250" y="188" style="fill:var(--brand-ink);font-weight:800">↑ 补「封装」</text>
+      <path d="M 60 196 V 184" style="fill:none;stroke:var(--brand);stroke-width:2"/>
+      <polygon points="60,176 54,187 66,187" style="fill:var(--brand)"/>
+      <text class="bd" x="250" y="280" style="fill:var(--amber-ink);font-weight:800">↑ 补「原子性」</text>
+      <path d="M 60 288 V 276" style="fill:none;stroke:var(--amber);stroke-width:2"/>
+      <polygon points="60,268 54,279 66,279" style="fill:var(--amber)"/>
+    </svg>
+    <div class="figcap">从下往上：<strong>软件</strong>用算法绕、<strong>硬件</strong>用一条指令焊死、<strong>互斥锁</strong>把它封成工具、<strong>信号量</strong>再加上等待队列 —— <strong>层与层之间补的是同一个词：原子性 → 封装 → 让权</strong>。</div>
+  </div>
+
+  <div class="sec a">② 三个维度一眼分清</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>层次</th><th>原子性从哪来</th><th>忙等解决了吗</th><th>能干什么</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">① 软件方法</td><td><b>没有</b> —— 靠算法绕开竞态</td><td>✗ 忙等</td><td>只能互斥</td></tr>
+      <tr><td class="lv">② 硬件方法</td><td><b>硬件原子指令</b></td><td>✗ 忙等</td><td>只能互斥</td></tr>
+      <tr><td class="lv">③ 互斥锁</td><td>同上（底层踩 TS / Swap）</td><td>✗ 忙等（自旋锁）</td><td><b>只能互斥</b></td></tr>
+      <tr><td class="lv">④ 信号量</td><td>硬件 + <b>内核 block / wakeup</b></td><td>✓ <b>不忙等</b></td><td><b>互斥 + 同步 + 计数</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">一句话把关系钉死</span><span><b>前两层是「怎么造出原子性」</b> —— 软件造假原子（读写之间有空隙）、硬件真原子（一条不可中断的指令）；<b>后两层是「造好之后怎么用」</b> —— 把它们封成能直接调的工具。<br><b>互斥锁 ⊂ 信号量</b>：<code>mutex = 1</code> 就是让 <code>value</code> 只能取 0 / 1 —— 所以<b>会信号量就一定会互斥锁，反过来不成立</b>（互斥锁多做不了同步和计数）。<br><em>再往上一层是<b>管程</b>：把互斥锁 + 等待队列用<b>语言</b>封起来，程序员连 <code>P</code> / <code>V</code> 都不写了。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 进程互斥</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

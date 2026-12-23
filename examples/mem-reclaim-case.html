@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 回收一个分区</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 动态分区</span>
+      <span class="pill ghost">核心知识点 · 回收 + 排序</span>
+    </div>
+    <h1 class="title">回收一个分区：一道真题走完</h1>
+    <p class="subtitle">合并看邻居，排序看算法 —— 最佳适应是「按大小从小到大」。</p>
+  </div>
+
+  <div class="sec">① 回收前 → ② 合并 → ③ 重排</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一道真题的完整流程。第一段是回收前，内存里有四个空闲分区：20K 处 40KB、200K 处 200KB、500K 处 80KB、1000K 处 100KB；回收区始址 60K、大小 140KB，占 60K 到 200K。第二段是合并：回收区的头部正好接上 20K 那个 40KB，尾部正好接上 200K 那个 200KB，三块合成一块 380KB，从 20K 到 400K，空闲分区从四个变成三个。第三段是最佳适应算法按大小从小到大重排空闲分区链，顺序变成 500K 处 80KB、1000K 处 100KB、20K 处 380KB，所以链头是 500K、80KB">
+      <text x="20" y="20" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">① 回收前：4 个空闲分区</text>
+      <rect x="20" y="30" width="957" height="48" rx="4" style="fill:color-mix(in srgb, var(--muted) 5%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <rect x="37.4" y="32" width="34.800000000000004" height="44" rx="3" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="54.8" y="58" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">40K</text>
+      <rect x="194" y="32" width="174" height="44" rx="3" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="281" y="58" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">200K</text>
+      <rect x="455" y="32" width="69.60000000000002" height="44" rx="3" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="489.8" y="58" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">80K</text>
+      <rect x="890" y="32" width="87" height="44" rx="3" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="933.5" y="58" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">100K</text>
+      <rect x="72.2" y="32" width="121.8" height="44" rx="3" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6;stroke-dasharray:5 3"/>
+      <text x="133.1" y="58" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">回收区 140K</text>
+      <text x="20" y="88" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">0</text>
+      <text x="37.4" y="88" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">20K</text>
+      <text x="194" y="88" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">200K</text>
+      <text x="455" y="88" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">500K</text>
+      <text x="890" y="88" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">1000K</text>
+      <text x="977" y="88" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">1100K</text>
+      <text x="20" y="112" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">回收区始址 60K、大小 140K → 占 60K~200K</text>
+      <text x="20" y="142" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">② 合并：它的头尾正好贴着两个空闲分区的边</text>
+      <rect x="37.4" y="152" width="330.6" height="44" rx="3" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2"/>
+      <text x="202.7" y="178" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">380K（20K ~ 400K）</text>
+      <rect x="455" y="152" width="69.60000000000002" height="44" rx="3" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="489.8" y="178" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">80K</text>
+      <rect x="890" y="152" width="87" height="44" rx="3" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="933.5" y="178" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">100K</text>
+      <text x="20" y="214" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">上邻 40K 空闲 ✓　下邻 200K 空闲 ✓　→ 三块合成一块，空闲分区数 4 → 3</text>
+      <text x="20" y="244" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">③ 最佳适应：按分区大小从小到大重排空闲分区链</text>
+      <rect x="20" y="254" width="200" height="56" rx="7" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:2"/>
+      <text x="120" y="276" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">始址 500K</text>
+      <text x="120" y="298" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">大小 80K</text>
+      <text x="120" y="326" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">第 1 个</text>
+      <path d="M 224 282 L 254 282" style="fill:none;stroke:var(--ink-2);stroke-width:2"/><polygon points="264,282 254,277 254,287" style="fill:var(--ink-2)"/>
+      <rect x="270" y="254" width="200" height="56" rx="7" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="370" y="276" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">始址 1000K</text>
+      <text x="370" y="298" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">大小 100K</text>
+      <text x="370" y="326" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">第 2 个</text>
+      <path d="M 474 282 L 504 282" style="fill:none;stroke:var(--ink-2);stroke-width:2"/><polygon points="514,282 504,277 504,287" style="fill:var(--ink-2)"/>
+      <rect x="520" y="254" width="200" height="56" rx="7" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="620" y="276" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">始址 20K</text>
+      <text x="620" y="298" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">大小 380K</text>
+      <text x="620" y="326" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">第 3 个</text>
+    </svg>
+    <div class="figcap"><strong>三步各有各的依据</strong>：<b>能不能合</b>看「边界贴不贴」，<b>合完几个</b>数一数，<b>链头是谁</b>看算法 —— 最佳适应 = <b>先小后大</b>，所以 80KB 排第一。</div>
+  </div>
+
+  <div class="sec a">② 为什么合并成了 380KB</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>块</th><th>地址范围</th><th>大小</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">上邻空闲分区</td><td>20K ~ 60K</td><td>40 KB</td></tr>
+      <tr><td class="lv">回收区</td><td>60K ~ 200K</td><td>140 KB</td></tr>
+      <tr><td class="lv">下邻空闲分区</td><td>200K ~ 400K</td><td>200 KB</td></tr>
+      <tr><td class="lv"><b>合并后</b></td><td><b>20K ~ 400K</b></td><td><b>380 KB</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="figcap" style="margin:-6px 0 16px"><b>40 + 140 + 200 = 380</b>，起址取最小的那个 <b>20K</b> —— 三块连成一整段，中间没有缝。</div>
+
+  <div class="tip rose"><span class="b">五个必须记住的点</span><span><b>① 合并只看「边界贴不贴」</b>：上邻的末尾 = 回收区始址、下邻的始址 = 回收区末尾，两头都贴才算「上下都空闲」✓<br><b>② 上下都空闲是三块合一</b>，不是两块，也不是四次合并 ✓<br><em><b>③ 最佳适应的「排序」是「按大小递增」</b>，不是按地址 —— 所以链头是 80KB 而不是 20K 处那块 ✓<br><b>④ 空闲分区数从 4 变 3</b>：三块合成一块，净减 2 ✗<br><b>⑤ 移出链的是「被分配」的块；回收进来的是「变空闲」的块</b> —— 这道题是回收，所以链上多了回收区、又并掉了两个邻居</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 动态分区</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

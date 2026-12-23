@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · BGP</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.strip .item{font-size:15px;}
+.bcards{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-bottom:14px;}
+.bcards>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 18px 15px;}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.bhead i{font-style:normal;font-size:16.5px;font-weight:900;color:var(--ink);line-height:1.35;}
+.bhead b{flex:0 0 auto;font-size:13px;font-weight:900;padding:3px 11px;border-radius:999px;line-height:1.35;}
+.bcards span{font-size:14.5px;color:var(--ink-2);line-height:1.62;}
+.p1 b{background:color-mix(in srgb, var(--brand) 12%, var(--surface));color:var(--brand-ink);border:1px solid var(--brand);}
+.p2 b{background:color-mix(in srgb, var(--teal) 14%, var(--surface));color:var(--teal-ink);border:1px solid var(--teal);}
+.p3 b{background:color-mix(in srgb, var(--amber) 15%, var(--surface));color:var(--amber-ink);border:1px solid var(--amber);}
+.p4 b{background:color-mix(in srgb, var(--rose) 12%, var(--surface));color:var(--rose-ink);border:1px solid var(--rose);}
+.pick{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px;}
+.pick>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:13px 16px 14px;display:flex;gap:13px;}
+.pick .n{flex:0 0 30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:15px;font-weight:900;}
+.pick h4{margin:0 0 4px;font-size:15.5px;font-weight:900;color:var(--ink);line-height:1.3;}
+.pick p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-2);}
+.pick .b1 .n{background:var(--brand-soft);color:var(--brand-ink);}
+.pick .b2 .n{background:var(--teal-soft);color:var(--teal-ink);}
+.pick .b3 .n{background:var(--amber-soft);color:var(--amber-ink);}
+.pick .b4 .n{background:var(--rose-soft);color:var(--rose-ink);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · BGP</span>
+    </div>
+    <h1 class="title">BGP：不找最优，只找一条能到的路</h1>
+    <p class="subtitle">路径向量算法：路由里写着「经过哪些 AS」，每过一个 AS 就添上自己的号码。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">一句话</span>
+    <span class="item"><b>TCP 179</b> 应用层协议</span><span class="sep"></span>
+    <span class="item"><b>2 种</b> 会话：eBGP / iBGP</span><span class="sep"></span>
+    <span class="item"><b>4 条</b> 选路原则</span>
+  </div>
+
+  <div class="sec t">① AS-PATH 是怎么一格格长出来的</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三个自治系统 AS1、AS4、AS5 横向排列，网络 X 挂在 AS5 里。路由通告从右往左传：到 AS4 时 AS-PATH 是 AS5，到 AS1 时变成 AS4、AS5，每经过一个自治系统就在最前面添上自己的号码。">
+<defs>
+<linearGradient id="bg-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.05"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.012"/></linearGradient>
+<linearGradient id="bg-as" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.12"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.03"/></linearGradient>
+<linearGradient id="bg-x" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.18"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.05"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="264" rx="16" style="fill:url(#bg-panel);stroke:var(--line);stroke-width:1.4"/>
+<rect x="56" y="56" width="272" height="96" rx="48" style="fill:url(#bg-as);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.5"/>
+<rect x="384" y="56" width="272" height="96" rx="48" style="fill:url(#bg-as);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.5"/>
+<rect x="712" y="56" width="272" height="96" rx="48" style="fill:url(#bg-as);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.5"/>
+<text x="192" y="104" text-anchor="middle" style="font-size:15px;font-weight:900;fill:var(--teal-ink)">AS1</text>
+<text x="520" y="104" text-anchor="middle" style="font-size:15px;font-weight:900;fill:var(--teal-ink)">AS4</text>
+<text x="848" y="104" text-anchor="middle" style="font-size:15px;font-weight:900;fill:var(--teal-ink)">AS5</text>
+<rect x="778" y="112" width="76" height="32" rx="9" style="fill:url(#bg-x);stroke:var(--amber);stroke-width:1.5"/>
+<text x="816" y="134" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:900;fill:var(--amber-ink)">网络 X</text>
+<path d="M 704 104 H 668" style="fill:none;stroke:var(--brand);stroke-width:2.4"/>
+<path d="M 376 104 H 340" style="fill:none;stroke:var(--brand);stroke-width:2.4"/>
+<polygon points="656,104 670,98 670,110" style="fill:var(--brand)"/>
+<polygon points="328,104 342,98 342,110" style="fill:var(--brand)"/>
+<text x="186" y="196" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--muted)">X　AS-PATH = AS4 , AS5</text>
+<text x="520" y="196" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--muted)">X　AS-PATH = AS5</text>
+<text x="848" y="196" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--muted)">X 就在本 AS 内</text>
+<text x="520" y="238" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--brand-ink)">通告方向 ← 每过一站，把自己号码添到最前</text>
+<text x="520" y="266" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--muted)">AS-PATH 只记「经过了哪些 AS」，不记里面具体走了哪几个路由器</text>
+</svg>
+    <div class="figcap">所以 BGP 天然能防环：如果收到的路由里已经有自己的 ASN，直接丢掉。</div>
+  </div>
+
+  <div class="sec">② 一条 BGP 路由里只关心两个属性</div>
+  <div class="bcards">
+    <div class="p1"><div class="bhead"><i>AS-PATH：经过的 AS 序列</i><b>防环 + 算跳数</b></div><span>每经过一个 AS 就加入它的 ASN。序列里出现自己 = 绕回来了，丢弃；序列长短 = AS 跳数，用于选路。</span></div>
+    <div class="p2"><div class="bhead"><i>NEXT-HOP：下一跳地址</i><b>还要再查一次 IGP</b></div><span>通告里给的常是邻居 AS 边界路由器的接口地址，本 AS 内到不了这个地址 —— 所以要先用 IGP 查「怎么到 NEXT-HOP」，再把路由写进表。</span></div>
+  </div>
+
+  <div class="sec a">③ 两条以上的路都能到，按这四步挑</div>
+  <div class="pick">
+    <div class="b1"><span class="n">1</span><div><h4>本地偏好 LOCAL-PREF 最高</h4><p>管理员按政治、经济策略手工设的，最先生效 —— 所以 BGP 能「故意绕远」。</p></div></div>
+    <div class="b2"><span class="n">2</span><div><h4>AS 跳数最少（AS-PATH 最短）</h4><p>本地偏好都一样时比这个；但 AS 少不等于快，大 AS 里可能转很多次。</p></div></div>
+    <div class="b3"><span class="n">3</span><div><h4>热土豆：最快离开本 AS</h4><p>前两条还分不出时，选让自己转发次数最少、最快把包甩出本 AS 的那条。</p></div></div>
+    <div class="b4"><span class="n">4</span><div><h4>BGP 标识符最小</h4><p>还平不了，就比路由器自己的 BGP 标识符（通常是它的 IP），取小的。</p></div></div>
+  </div>
+
+  <div class="tip"><span class="b">三种协议一次记牢</span>RIP = <strong>应用层</strong>跑在 UDP 520；OSPF = <strong>网络层</strong>直接封装进 IP（协议号 89）；BGP = <strong>应用层</strong>跑在 TCP 179，且是<strong>半永久连接</strong>（交换完不拆）。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · BGP</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>
+

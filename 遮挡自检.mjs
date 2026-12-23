@@ -3,7 +3,7 @@ import path from "node:path";
 
 const DIR = path.join(import.meta.dirname, "cards");
 const files = process.argv.slice(2).length
-  ? process.argv.slice(2)
+  ? process.argv.slice(2).map((f) => path.resolve(f))
   : fs.readdirSync(DIR).filter((f) => f.endsWith(".html")).map((f) => path.join(DIR, f));
 
 const CJK = (ch) => ch.codePointAt(0) > 0x2e7f;

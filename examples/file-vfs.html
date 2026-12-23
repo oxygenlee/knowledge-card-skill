@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 虚拟文件系统 VFS</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件系统</span>
+      <span class="pill ghost">核心知识点 · VFS</span>
+    </div>
+    <h1 class="title">虚拟文件系统 VFS：上层一套接口，下层各自实现</h1>
+    <p class="subtitle">一台机器上同时挂着 ext4、FAT32、NTFS、光盘和网络盘 —— 凭什么它们都能用 open / read 这一套？</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 20px 13px;margin:2px 0 16px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">一句话：<span style="font-size:15px">屏蔽差异，只留一套接口</span></div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 10px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px 26px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> VFS <b>只在内存</b>，是抽象层，<b>不占磁盘</b>；磁盘上真正存数据的是下面各家</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> 靠 <b>vnode 统一表示文件</b> + <b>每类对象一张函数指针表</b>，上层调同一句、下层跑不同代码</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> <b>挂载</b>就是把一个文件系统<b>接到目录树的某个点</b>上，那个点叫挂载点</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> 所以<b>同一个路径可以跨文件系统</b>：/ 在 ext4 上，/mnt/usb 在 FAT32 上，用户感觉不到</div>
+    </div>
+  </div>
+
+  <div class="sec">① 它在整个体系里的位置</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="虚拟文件系统的分层位置。最上面是用户程序，只认 open、read、write、close、mkdir 这一套调用。中间是 VFS 虚拟文件系统，内核里的抽象层，不落盘，用统一的内存结构 vnode 表示文件，并且每类对象带一张函数指针表；上层调同一套接口，实际执行的是下面各文件系统注册进来的函数，这就是多态。下面是 ext4、FAT32、NTFS、ISO9660 四个具体实现，分别是有 inode、没有 inode 靠 FCB、靠 MFT、只读光盘。">
+      <rect x="300" y="18" width="440" height="46" rx="8" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="520" y="38" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">用户程序只认这一套调用</text>
+      <text x="520" y="55" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--muted);font-weight:700">open( ) · read( ) · write( ) · close( ) · mkdir( ) …</text>
+      <path d="M 520 64 V 83" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="520,92 515,83 525,83" style="fill:var(--brand)"/>
+      <rect x="110" y="92" width="820" height="62" rx="9" style="fill:color-mix(in srgb, var(--teal) 11%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="520" y="114" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">VFS（虚拟文件系统）：内核里的一个抽象层，不落盘</text>
+      <text x="520" y="133" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:700">用统一的内存结构（vnode）表示文件 + 每类对象一张函数指针表</text>
+      <text x="520" y="148" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">上层调同一套接口，实际执行的是下面各文件系统注册进来的函数 ── 这就是「多态」</text>
+      <path d="M 250 154 V 177" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="250,186 245,177 255,177" style="fill:var(--teal)"/>
+      <rect x="170" y="186" width="160" height="52" rx="7" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="250" y="206" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">ext4</text>
+      <text x="250" y="224" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">有 inode</text>
+      <path d="M 460 154 V 177" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="460,186 455,177 465,177" style="fill:var(--teal)"/>
+      <rect x="380" y="186" width="160" height="52" rx="7" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="460" y="206" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">FAT32</text>
+      <text x="460" y="224" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">没有 inode，靠 FCB</text>
+      <path d="M 670 154 V 177" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="670,186 665,177 675,177" style="fill:var(--teal)"/>
+      <rect x="590" y="186" width="160" height="52" rx="7" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="670" y="206" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">NTFS</text>
+      <text x="670" y="224" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">靠 MFT</text>
+      <path d="M 880 154 V 177" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="880,186 875,177 885,177" style="fill:var(--teal)"/>
+      <rect x="800" y="186" width="160" height="52" rx="7" style="fill:color-mix(in srgb, var(--muted) 12%, var(--surface));stroke:var(--muted);stroke-width:1.5"/>
+      <text x="880" y="206" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted-ink);font-weight:800">ISO9660</text>
+      <text x="880" y="224" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">只读，光盘</text>
+    </svg>
+    <div class="figcap"><strong>记住这张分层图就够了</strong>：<b>越往上越统一</b>（到用户只剩几个系统调用），<b>越往下越杂乱</b>（每家都有自己的目录结构和元数据格式）。</div>
+  </div>
+
+  <div class="sec a">② 六类结构：最常考「它在内存还是外存」</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>名称</th><th>存在位置</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>vnode</b>（虚拟节点）</td><td><b>只在主存</b></td><td>VFS <b>统一表示一个「已打开的文件」</b>；每打开一个文件就建一个</td></tr>
+      <tr><td class="lv"><b>inode</b>（索引节点）</td><td><b>主存 + 外存</b></td><td>具体文件系统用来<b>管理文件元数据</b>；外存是正本，主存是读上来的副本</td></tr>
+      <tr><td class="lv"><b>目录项</b> dentry</td><td><b>只在主存</b></td><td>缓存「<b>名字 → inode</b>」的对应，路径解析不用每次翻目录块</td></tr>
+      <tr><td class="lv"><b>file 对象</b></td><td><b>只在主存</b></td><td><b>一次打开</b>的状态：读写偏移量、打开模式；两个进程打开同一文件是两个</td></tr>
+      <tr><td class="lv"><b>超级块</b> super_block</td><td>外存 + 主存副本</td><td>一个<b>已挂载文件系统</b>的全局信息：块大小、类型、操作表</td></tr>
+      <tr><td class="lv"><b>挂载表</b> mount table</td><td><b>只在主存</b></td><td><b>记录所有已挂载的文件系统</b>：谁挂在谁的哪个目录下</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ vnode 与 inode 最大的区别</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>vnode（虚拟节点）</th><th>inode（索引节点）</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">存在位置</td><td><b>只在主存</b></td><td><b>主存 + 外存</b></td></tr>
+      <tr><td class="lv">谁定义</td><td><b>VFS 定义</b>，所有文件系统通用</td><td><b>具体文件系统定义</b>（ext4 的 inode ≠ NTFS 的）</td></tr>
+      <tr><td class="lv">一个文件几个</td><td><b>每次打开建一个</b>，关掉就没了</td><td><b>每个文件就一个</b>，放在磁盘上长期存在</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 文件系统</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

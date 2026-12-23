@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · UDP 为什么快</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.wall{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:16px;}
+.wall>div{grid-column:span 2;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:15px 18px 16px;}
+.wall>div:nth-child(n+4){grid-column:span 3;}
+.wall h4{margin:10px 0 5px;font-size:16.5px;font-weight:900;color:var(--ink);line-height:1.35;}
+.wall p{margin:0;font-size:14.5px;line-height:1.62;color:var(--ink-2);}
+.ic{width:34px;height:34px;display:block;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+<div class="head">
+<div class="pill-row">
+<span class="pill">计算机网络</span>
+<span class="pill teal">传输层</span>
+<span class="pill ghost">核心知识点 · UDP 的特点</span>
+</div>
+<h1 class="title">UDP：只干三件事，所以快</h1>
+<p class="subtitle">在 IP 之上只加了复用、分用、差错检测 —— 省下的每一样，都是它被选中的理由。</p>
+</div>
+
+<div class="essence">
+<span class="tag">一句话</span>
+<p>UDP 是 <em>IP 加一个端口和一张检验和</em>；剩下没做的 <em class="g">不是不会，是故意不做</em>。</p>
+</div>
+
+<div class="sec">① 五个优点，条条都是「省掉了什么」</div>
+<div class="wall">
+<div>
+<svg class="ic" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="17" r="4.2" style="fill:none;stroke:var(--brand);stroke-width:2.2"/><circle cx="27" cy="17" r="4.2" style="fill:none;stroke:var(--brand);stroke-width:2.2"/><path d="M12.6 17 H21.4" style="fill:none;stroke:var(--brand);stroke-width:2.2;stroke-dasharray:3.4 3.4;stroke-linecap:round"/></svg>
+<h4>无连接</h4>
+<p>不握手，省掉建立连接的整个 RTT；主机里也不用维护连接状态（发送/接收缓存、序号、拥塞参数）。</p>
+</div>
+<div>
+<svg class="ic" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="6" width="11" height="22" rx="2.6" style="fill:none;stroke:var(--brand);stroke-width:2.2"/><rect x="19" y="6" width="11" height="22" rx="2.6" style="fill:none;stroke:var(--brand);stroke-width:2.2"/></svg>
+<h4>面向报文</h4>
+<p>应用交来多大就发多大：不合并、不拆分，报文边界原样保留，收方一次收到完整的一份。</p>
+</div>
+<div>
+<svg class="ic" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="11" width="8" height="12" rx="2" style="fill:none;stroke:var(--brand);stroke-width:2.2"/><rect x="15" y="11" width="16" height="12" rx="2" style="fill:none;stroke:var(--brand);stroke-width:2.2;stroke-dasharray:3.2 2.6"/></svg>
+<h4>首部只有 8 B</h4>
+<p>TCP 首部至少 20 B。同样的负载，UDP 的首部开销不到一半，有效载荷占比更高。</p>
+</div>
+<div>
+<svg class="ic" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="17" r="3.4" style="fill:none;stroke:var(--brand);stroke-width:2.2"/><circle cx="27" cy="7" r="3.4" style="fill:none;stroke:var(--brand);stroke-width:2.2"/><circle cx="27" cy="17" r="3.4" style="fill:none;stroke:var(--brand);stroke-width:2.2"/><circle cx="27" cy="27" r="3.4" style="fill:none;stroke:var(--brand);stroke-width:2.2"/><path d="M10 15.4 L23.6 8.2 M10.2 17 H23.6 M10 18.6 L23.6 25.8" style="fill:none;stroke:var(--brand);stroke-width:2.2;stroke-linecap:round"/></svg>
+<h4>支持一对多</h4>
+<p>一对一、一对多、多对多都能走，组播和广播直接用；TCP 只能一对一。</p>
+</div>
+<div>
+<svg class="ic" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg"><path d="M4 25 C10 25 11 10 17 10 S24 25 30 25" style="fill:none;stroke:var(--brand);stroke-width:2.2;stroke-dasharray:3.6 3.6;stroke-linecap:round"/><path d="M4 17.5 H30" style="fill:none;stroke:var(--brand);stroke-width:2.6;stroke-linecap:round"/></svg>
+<h4>没有拥塞控制</h4>
+<p>发送速率由应用定，网络堵了也不降速。实时音视频要的正是这种「稳定输出、宁可丢一点」。</p>
+</div>
+</div>
+
+<div class="sec t">② 面向报文与面向字节流，差在边界</div>
+<div class="figure">
+<svg viewBox="0 0 1040 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UDP 把应用交来的三个报文原样各发一次，边界保留；TCP 把三个报文汇成一串字节流，再按 MSS 重新切段。">
+<defs>
+<linearGradient id="u5b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.05"/></linearGradient>
+<linearGradient id="u5t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.05"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="180" rx="16" style="fill:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke:var(--line);stroke-width:1.4"/>
+<path d="M 520 40 V 184" style="fill:none;stroke:var(--line-strong);stroke-width:1.2;stroke-dasharray:5 5"/>
+<text x="44" y="56" text-anchor="start" style="font-family:var(--font);font-size:13.5px;fill:var(--brand-ink);font-weight:900">UDP · 几份进，几份出</text>
+<text x="548" y="56" text-anchor="start" style="font-family:var(--font);font-size:13.5px;fill:var(--teal-ink);font-weight:900">TCP · 汇成一条河，再按 MSS 切</text>
+<rect x="44" y="74" width="440" height="30" rx="9" style="fill:url(#u5b);stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.4"/>
+<text x="58" y="94" text-anchor="start" style="font-family:var(--font);font-size:13.5px;fill:var(--ink);font-weight:800">① 100 B 报文 → 108 B 数据报</text>
+<rect x="44" y="112" width="440" height="30" rx="9" style="fill:url(#u5b);stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.4"/>
+<text x="58" y="132" text-anchor="start" style="font-family:var(--font);font-size:13.5px;fill:var(--ink);font-weight:800">② 50 B 报文 → 58 B 数据报</text>
+<rect x="44" y="150" width="440" height="30" rx="9" style="fill:url(#u5b);stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.4"/>
+<text x="58" y="170" text-anchor="start" style="font-family:var(--font);font-size:13.5px;fill:var(--ink);font-weight:800">③ 200 B 报文 → 208 B 数据报</text>
+<text x="548" y="74" text-anchor="start" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">字节序号 1</text>
+<text x="988" y="74" text-anchor="end" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">350</text>
+<rect x="548" y="82" width="440" height="40" rx="9" style="fill:url(#u5t);stroke:color-mix(in srgb, var(--teal) 42%, transparent);stroke-width:1.4"/>
+<path d="M 658 82 V 122 M 768 82 V 122 M 878 82 V 122" style="fill:none;stroke:color-mix(in srgb, var(--teal) 55%, transparent);stroke-width:1.6"/>
+<text x="603" y="107" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">1–99</text>
+<text x="713" y="107" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">100–199</text>
+<text x="823" y="107" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">200–299</text>
+<text x="933" y="107" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">300–350</text>
+<text x="548" y="152" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">切在哪里由窗口和拥塞程度定</text>
+<text x="548" y="174" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">应用写的「几次」在下面已不存在</text>
+</svg>
+<div class="figcap">左边 <b>收发次数 = 报文次数</b>，边界是应用自己的；右边 TCP 只认字节，段怎么切由它决定，应用再也看不到「第二次写了多少」。UDP 只是不提供可靠性，不是不能用 —— 应用层自己补确认和重传；报文也别开太大，分片后丢一片整份作废。</div>
+</div>
+
+<div class="foot">
+<span>计算机网络 · 传输层 · UDP 概述</span>
+<span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

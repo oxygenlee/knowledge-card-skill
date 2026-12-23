@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 大内核 vs 微内核</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">操作系统概述 · 操作系统结构</span>
+      <span class="pill ghost">核心知识点 · 大内核 / 微内核</span>
+    </div>
+    <h1 class="title">大内核 vs 微内核：一次系统调用要穿几次态边界</h1>
+    <p class="subtitle">同样是读一个文件 —— 大内核里一路<strong>函数调用</strong>走到底；微内核里要<strong>下去发消息、上来等回信</strong>，来回好几趟。</p>
+  </div>
+
+  <div class="sec">① 一次"读文件"要穿几次态边界</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="态边界穿越对比。上图大内核：用户程序陷入内核态，文件系统和磁盘驱动直接函数调用一条直线走到底，再返回用户态，共穿越态边界两次。下图微内核：用户程序下去找微内核，微内核转发给用户态的文件服务器，文件服务器再下去找微内核转发给驱动服务器，来回穿越态边界六次">
+      <text class="zone-t" x="40" y="34">大 内 核 · 穿 越 态 边 界 2 次</text>
+      <rect x="110" y="50" width="890" height="56" rx="10" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 22%, transparent);stroke-width:1.2"/>
+      <rect x="110" y="122" width="890" height="56" rx="10" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:color-mix(in srgb, var(--amber) 22%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="96" y="83" text-anchor="end">用户态</text>
+      <text class="bd" x="96" y="155" text-anchor="end">内核态</text>
+      <path d="M 190 78 L 400 150 L 620 150 L 830 78" style="fill:none;stroke:var(--brand);stroke-width:2.4"/>
+      <rect x="134" y="60" width="112" height="36" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text class="bt" x="190" y="84" text-anchor="middle" style="font-size:14px">用户程序</text>
+      <rect x="774" y="60" width="112" height="36" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text class="bt" x="830" y="84" text-anchor="middle" style="font-size:14px">拿到结果</text>
+      <rect x="344" y="132" width="112" height="36" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text class="bt" x="400" y="156" text-anchor="middle" style="font-size:14px">文件系统</text>
+      <rect x="564" y="132" width="112" height="36" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text class="bt" x="620" y="156" text-anchor="middle" style="font-size:14px">磁盘驱动</text>
+      <text class="zone-t" x="40" y="266">微 内 核 · 穿 越 态 边 界 6 次</text>
+      <rect x="110" y="282" width="890" height="56" rx="10" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 22%, transparent);stroke-width:1.2"/>
+      <rect x="110" y="354" width="890" height="56" rx="10" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:color-mix(in srgb, var(--amber) 22%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="96" y="315" text-anchor="end">用户态</text>
+      <text class="bd" x="96" y="387" text-anchor="end">内核态</text>
+      <path d="M 175 310 L 295 382 L 415 310 L 535 382 L 655 310 L 775 382 L 895 310" style="fill:none;stroke:var(--rose);stroke-width:2.4"/>
+      <rect x="119" y="292" width="112" height="36" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text class="bt" x="175" y="316" text-anchor="middle" style="font-size:14px">用户程序</text>
+      <rect x="359" y="292" width="112" height="36" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text class="bt" x="415" y="316" text-anchor="middle" style="font-size:14px">文件服务器</text>
+      <rect x="599" y="292" width="112" height="36" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text class="bt" x="655" y="316" text-anchor="middle" style="font-size:14px">驱动服务器</text>
+      <rect x="839" y="292" width="112" height="36" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text class="bt" x="895" y="316" text-anchor="middle" style="font-size:14px">拿到结果</text>
+      <rect x="239" y="364" width="112" height="36" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text class="bt" x="295" y="388" text-anchor="middle" style="font-size:14px">微内核转发</text>
+      <rect x="479" y="364" width="112" height="36" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text class="bt" x="535" y="388" text-anchor="middle" style="font-size:14px">微内核转发</text>
+      <rect x="719" y="364" width="112" height="36" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text class="bt" x="775" y="388" text-anchor="middle" style="font-size:14px">微内核转发</text>
+    </svg>
+    <div class="figcap">两幅的<strong>横轴都是"时间"</strong> —— 上下一趟就是一次态切换；微内核那条线<strong>上上下下一直在穿边界</strong>，这就是它慢的原因。</div>
+  </div>
+
+  <div class="sec a">② 逐项对比</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>对比</th><th>大内核（宏内核）</th><th>微内核</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">功能放在哪</td><td>几乎<b>全在内核态</b>，拧成一个整体</td><td>内核只留<b>调度 · IPC · 中断 · 低级存储</b>，其余搬<b>用户态</b></td></tr>
+        <tr><td class="lv">模块间怎么通信</td><td><b>直接函数调用</b></td><td><b>消息传递（IPC）</b></td></tr>
+        <tr><td class="lv">一次系统调用穿几次态边界</td><td><b>2 次</b>（进去、出来）</td><td><b>多次</b>（每找一次服务器都得来回）</td></tr>
+        <tr><td class="lv">速度</td><td><b>快</b> —— 不用来回切态、不发消息</td><td><b>慢</b> —— 态切换和消息传递都是开销</td></tr>
+        <tr><td class="lv">可靠 / 可扩展</td><td>差 —— 一个模块崩了<b>全系统跟着崩</b></td><td>好 —— 一个服务崩了<b>只崩它</b>，易扩展、易移植</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip amber"><span class="b">考试最爱问的那一句 · 一句话记牢</span><span><b>微内核</b>里操作系统的<b>大部分功能都在用户态</b>跑，内核只剩<b>进程调度 · 进程间通信 · 中断处理 · 低级存储管理</b>；它的<b>缺点就是性能</b> —— 每办一件事都要在用户态和内核态之间<b>来回切 + 发消息</b>。<br><em>反过来记：<b>大内核 = 快但脆，微内核 = 稳但慢</b>。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 操作系统概述 · 操作系统结构</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

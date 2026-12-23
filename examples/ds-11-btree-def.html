@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · B树的定义与高度</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">数据结构</span>
+    <span class="pill">第7章 查找</span>
+    <span class="pill">7.4.1 B树及其基本操作</span>
+  </div>
+  <h1 class="title">B树：结点至少半满，高度被两头夹住</h1>
+  <p class="subtitle">少跑一趟盘，胜过结点里多塞一个关键字</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>m−1</b>关键字上限</span><span class="sep"></span><span class="item"><b>⌈m/2⌉−1</b>非根下限</span><span class="sep"></span><span class="item"><b>n+1</b>个外部叶结点</span></div>
+
+<div class="sec">① 一个结点长什么样：关键字格与指针格交替排列</div>
+<div class="figure"><svg viewBox="0 0 1040 380" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="340" rx="16" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>
+<text x="44" y="52" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:700;fill:var(--muted)">m 阶结点的标准结构：n 个关键字格（琥珀）+ n+1 个指针格（青）</text>
+<rect x="187" y="86" width="667" height="86" rx="12" style="fill:color-mix(in srgb, var(--brand) 5%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+<rect x="199" y="102" width="76" height="54" rx="8" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+<text x="237" y="136" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:15px;font-weight:900;fill:var(--brand-ink)">n=3</text>
+<rect x="280" y="102" width="76" height="54" rx="8" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+<text x="318" y="136" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--teal-ink)">P₀</text>
+<rect x="361" y="102" width="76" height="54" rx="8" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+<text x="399" y="136" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--amber-ink)">13</text>
+<rect x="442" y="102" width="76" height="54" rx="8" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+<text x="480" y="136" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--teal-ink)">P₁</text>
+<rect x="523" y="102" width="76" height="54" rx="8" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+<text x="561" y="136" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--amber-ink)">22</text>
+<rect x="604" y="102" width="76" height="54" rx="8" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+<text x="642" y="136" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--teal-ink)">P₂</text>
+<rect x="685" y="102" width="76" height="54" rx="8" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+<text x="723" y="136" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--amber-ink)">35</text>
+<rect x="766" y="102" width="76" height="54" rx="8" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+<text x="804" y="136" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--teal-ink)">P₃</text>
+<line x1="318" y1="156" x2="318" y2="206" style="stroke:var(--teal);stroke-width:1.8;color:var(--teal)"/>
+<rect x="286" y="206" width="64" height="26" rx="7" stroke-dasharray="5 4" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+<line x1="480" y1="156" x2="480" y2="206" style="stroke:var(--teal);stroke-width:1.8;color:var(--teal)"/>
+<rect x="448" y="206" width="64" height="26" rx="7" stroke-dasharray="5 4" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+<line x1="642" y1="156" x2="642" y2="206" style="stroke:var(--teal);stroke-width:1.8;color:var(--teal)"/>
+<rect x="610" y="206" width="64" height="26" rx="7" stroke-dasharray="5 4" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+<line x1="804" y1="156" x2="804" y2="206" style="stroke:var(--teal);stroke-width:1.8;color:var(--teal)"/>
+<rect x="772" y="206" width="64" height="26" rx="7" stroke-dasharray="5 4" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+<rect x="44" y="250" width="952" height="1.4" style="fill:var(--line)"/>
+<text x="52" y="276" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:700;fill:var(--ink-2)">指针 Pᵢ 指的那棵子树里，所有关键字都落在开区间 (Kᵢ, Kᵢ₊₁) 内 —— 上层的关键字把关键码空间切成若干段</text>
+<text x="52" y="306" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:700;fill:var(--ink-2)">关键字严格递增 K₁ &lt; K₂ &lt; … &lt; Kₙ；n 个关键字夹出 n+1 个指针，也就是 n+1 条路</text>
+<text x="52" y="336" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:700;fill:var(--ink-2)">m=5 时：非根非叶结点关键字 2~4 个、子树 3~5 棵；根结点关键字 1~4 个、子树 2~5 棵</text></svg><div class="figcap">读图顺序就是从 P₀ 到 P₃：每两个关键字之间夹一个指针，所以 n 越大这个结点能分的路越多、树越矮。下面四个虚线方框就是指针要去的那几棵子树。</div></div>
+
+<div class="sec t">② 五条定义：上限管「塞得下」，下限管「不退化」</div>
+<div class="kvs">
+  <div class="k">子树上限</div><div class="v">每个结点至多 <b>m 棵子树</b>，即至多 <span class="fm">m−1</span> 个关键字 —— m 阶的「m」就是这个意思</div>
+  <div class="k">根的下限</div><div class="v">根结点若不是叶结点，至少有 <b>2 棵子树</b>，即至少 1 个关键字：树非空就一定分得开路</div>
+  <div class="k">非根的下限</div><div class="v">除根外每个非叶结点至少 <b>⌈m/2⌉ 棵子树</b>，即至少 <span class="fm">⌈m/2⌉−1</span> 个关键字（⌈⌉ 是向上取整，m=5 时是 3 棵子树 / 2 个关键字）</div>
+  <div class="k">叶在同一层</div><div class="v">所有叶结点都出现在<b>同一层次</b>，且不存数据，是查找失败的外部结点 —— 这类外部结点恰好 <b>n+1 个</b>，n 为整棵树的关键字总数</div>
+  <div class="k">关键字有序</div><div class="v">结点内关键字从左到右严格递增；第 i 个关键字左侧指针所指子树全小于它，右侧全大于它（准确说是落在相邻两个关键字之间）</div>
+</div>
+
+<div class="sec a">③ 高度上下界：塞满最矮，贴着下限最高</div>
+<div class="kvs">
+  <div class="k">最矮多矮</div><div class="v">每个结点都塞到 m−1 个关键字时树最矮：h 层最多装 (m−1)(1+m+…+m<sup>h−1</sup>) = m<sup>h</sup>−1 个关键字，故 <span class="fm">h ≥ log<sub>m</sub>(n+1)</span></div>
+  <div class="k">最高多高</div><div class="v">每个结点都只到下限时树最高：第 h+1 层的外部叶结点至少 2⌈m/2⌉<sup>h−1</sup> 个，而外部叶结点恒为 n+1 个，故 <span class="fm">h ≤ log<sub>⌈m/2⌉</sub>((n+1)/2) + 1</span></div>
+  <div class="k">代进去算</div><div class="v">3 阶 B 树共 8 个关键字：2 ≤ h ≤ 3.17，高度是整数，所以实际高度只能是 <b>2 ≤ h ≤ 3</b></div>
+  <div class="k">高度为何要紧</div><div class="v">B 树存在磁盘上，找一个关键字时每下降一层就要读一次盘，<b>磁盘存取次数 = 树的层数</b>（不含最底那层外部叶结点）；结点内那趟顺序 / 折半查找是在内存里做的</div>
+</div>
+
+<div class="sec">④ 顺带记住查找怎么走：一层一趟盘，结点内再二分</div>
+<div class="kvs">
+  <div class="k">两段查找</div><div class="v">① 在<b>磁盘</b>上逐层定位到目标结点，每下降一层读一次盘；② 把该结点读进<b>内存</b>，在结点内部用顺序查找或折半查找这个有序表</div>
+  <div class="k">怎么分支</div><div class="v">结点内命中就查找成功；没命中就看目标关键字落在哪两个相邻关键字之间，顺着夹住它的那个指针进入下一层子树</div>
+  <div class="k">怎么失败</div><div class="v">一路走到最底下的外部叶结点（空指针）还没命中，就说明整棵树里没有这个关键字 —— 查找失败必定停在外部叶结点上</div>
+</div>
+
+<div class="foot">
+  <span>数据结构 · 查找 · B树的定义与高度</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

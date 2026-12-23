@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 内存映射文件</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 虚拟存储</span>
+      <span class="pill ghost">核心知识点 · 内存映射文件</span>
+    </div>
+    <h1 class="title">内存映射文件：把文件挂进地址空间</h1>
+    <p class="subtitle">页表不只映射「对换区」，也能映射「文件的某一段」—— 于是读写文件变成了读写内存。</p>
+  </div>
+
+  <div class="sec">① 和 read() 比，少的是一次拷贝</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 166" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="read 和 mmap 的数据流对比，全图用同一套配色：琥珀色代表磁盘和文件，青色代表内存里的物理页也就是内核页缓存，蓝色代表进程侧的程序，玫瑰色代表多出来的那份副本。上面一条是 read 调用：磁盘经 DMA 进入内核页缓存，再拷贝一次到用户缓冲区，程序才能用，中间那次拷贝是多余的，标成玫瑰色。下面一条是 mmap：磁盘经 DMA 进入内核页缓存，页表把这段虚拟地址直接映射到这块物理页，程序用普通的 load store 指令就相当于在读文件，中间没有用户缓冲区">
+      <text x="20" y="20" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">read()：数据要拷两次</text>
+      <rect x="20" y="28" width="120" height="48" rx="6" style="fill:color-mix(in srgb, var(--amber) 11%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="80" y="49" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">磁盘</text>
+      <text x="80" y="65" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">文件区</text>
+      <rect x="190" y="28" width="190" height="48" rx="6" style="fill:color-mix(in srgb, var(--teal) 11%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="285" y="49" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">内核页缓存</text>
+      <text x="285" y="65" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">内存里的物理页</text>
+      <rect x="430" y="28" width="180" height="48" rx="6" style="fill:color-mix(in srgb, var(--rose) 11%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="520" y="49" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">用户缓冲区</text>
+      <text x="520" y="65" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">多出来的那份副本</text>
+      <rect x="660" y="28" width="150" height="48" rx="6" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="735" y="49" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">程序</text>
+      <text x="735" y="65" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">能用了</text>
+      <path d="M 140 52 L 182 52" style="fill:none;stroke:var(--amber);stroke-width:1.8;"/><polygon points="190,52 181,47 181,57" style="fill:var(--amber)"/>
+      <path d="M 380 52 L 422 52" style="fill:none;stroke:var(--rose);stroke-width:1.8;"/><polygon points="430,52 421,47 421,57" style="fill:var(--rose)"/>
+      <path d="M 610 52 L 652 52" style="fill:none;stroke:var(--brand);stroke-width:1.8;"/><polygon points="660,52 651,47 651,57" style="fill:var(--brand)"/>
+      <text x="405" y="42" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">多拷一次</text>
+      <text x="20" y="96" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">mmap()：页表直接指过去，不拷</text>
+      <rect x="20" y="104" width="120" height="48" rx="6" style="fill:color-mix(in srgb, var(--amber) 11%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="80" y="125" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">磁盘</text>
+      <text x="80" y="141" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">文件区</text>
+      <rect x="190" y="104" width="190" height="48" rx="6" style="fill:color-mix(in srgb, var(--teal) 11%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="285" y="125" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">内核页缓存</text>
+      <text x="285" y="141" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">内存里的物理页</text>
+      <rect x="660" y="104" width="150" height="48" rx="6" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="735" y="125" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">程序</text>
+      <text x="735" y="141" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">直接读写</text>
+      <path d="M 140 128 L 182 128" style="fill:none;stroke:var(--amber);stroke-width:1.8;"/><polygon points="190,128 181,123 181,133" style="fill:var(--amber)"/>
+      <path d="M 380 128 L 652 128" style="fill:none;stroke:var(--teal);stroke-width:1.8;stroke-dasharray:6 4;"/><polygon points="660,128 651,123 651,133" style="fill:var(--teal)"/>
+      <text x="516" y="120" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">页表把这段虚拟地址直接映射到这块物理页 —— 零拷贝</text>
+      <text x="516" y="142" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">程序用普通 load / store 指令就相当于在读文件</text>
+    </svg>
+    <div class="figcap"><b style="color:var(--amber-ink)">琥珀 = 磁盘 / 文件</b>　<b style="color:var(--teal-ink)">青 = 内存里的物理页</b>　<b style="color:var(--brand-ink)">蓝 = 进程侧</b>　<b style="color:var(--rose-ink)">玫瑰 = 多出来的那份副本</b><br><strong>少的那一次拷贝</strong>：传统 I/O 要「内核页缓存 → 用户缓冲区」再拷一遍；mmap 让<b>页表直接把虚拟地址指到页缓存那块物理页</b>，程序读到的东西天然就在那儿。</div>
+  </div>
+
+  <div class="sec a">② 匿名页 vs 文件映射页：差别在「磁盘上有没有原件」</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 204" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="匿名页和文件映射页的对比。左边匿名页也就是堆栈和 malloc 出来的内存，磁盘上没有原件，它是运行时才产生的，换出时必须自己抄一份到对换区。右边文件映射页包括 mmap 的文件和可执行文件，磁盘上有原件就是那个文件，换出时不用另存：没改过就直接丢掉因为原件还在，改过了才写回文件。底部说明偏移的意思是从文件头算起的字节位置，按 4KB 对齐，hello.txt 的第 2 个 4KB 块偏移就是 0x1000">
+      <rect x="20" y="16" width="480" height="182" rx="9" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="36" y="38" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">匿名页（堆、栈、malloc 出来的）</text>
+      <text x="36" y="56" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">磁盘上没有「原件」—— 它是运行时才产生的</text>
+      <rect x="36" y="66" width="170" height="42" rx="6" style="fill:color-mix(in srgb, var(--teal) 11%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="121" y="84" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">内存页框</text>
+      <text x="121" y="100" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">堆、栈的内容</text>
+      <rect x="36" y="134" width="170" height="42" rx="6" style="fill:color-mix(in srgb, var(--amber) 11%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="121" y="152" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--amber-ink);font-weight:800">对换区 swap</text>
+      <text x="121" y="168" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">临时仓库</text>
+      <path d="M 121 110 L 121 132" style="stroke:var(--rose);stroke-width:1.6;stroke-dasharray:4 3"/>
+      <polygon points="121,134 116,125 126,125" style="fill:var(--rose)"/>
+      <polygon points="121,108 116,117 126,117" style="fill:var(--rose)"/>
+      <text x="130" y="126" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">换出必须抄一份</text>
+      <text x="226" y="88" text-anchor="start" style="font-family:var(--font);font-size:8.8px;fill:var(--ink-2);font-weight:700">这块数据只活在内存里，</text>
+      <text x="226" y="104" text-anchor="start" style="font-family:var(--font);font-size:8.8px;fill:var(--ink-2);font-weight:700">磁盘上原本没有任何副本，</text>
+      <text x="226" y="120" text-anchor="start" style="font-family:var(--font);font-size:8.8px;fill:var(--ink-2);font-weight:700">所以换出时只能自己开块地存起来，</text>
+      <text x="226" y="136" text-anchor="start" style="font-family:var(--font);font-size:8.8px;fill:var(--ink-2);font-weight:700">那块地就叫「对换区」。</text>
+      <rect x="540" y="16" width="480" height="182" rx="9" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="556" y="38" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">文件映射页（mmap、可执行文件）</text>
+      <text x="556" y="56" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">磁盘上有「原件」—— 就是这个文件</text>
+      <rect x="556" y="66" width="170" height="42" rx="6" style="fill:color-mix(in srgb, var(--teal) 11%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="641" y="84" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">内存页框</text>
+      <text x="641" y="100" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">文件某一页的内容</text>
+      <rect x="556" y="134" width="170" height="42" rx="6" style="fill:color-mix(in srgb, var(--amber) 11%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="641" y="152" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--amber-ink);font-weight:800">hello.txt</text>
+      <text x="641" y="168" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">原件一直躺在这</text>
+      <path d="M 641 110 L 641 132" style="stroke:var(--rose);stroke-width:1.6;stroke-dasharray:4 3"/>
+      <polygon points="641,134 636,125 646,125" style="fill:var(--rose)"/>
+      <polygon points="641,108 636,117 646,117" style="fill:var(--rose)"/>
+      <text x="650" y="126" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">换出：没改就丢</text>
+      <text x="746" y="88" text-anchor="start" style="font-family:var(--font);font-size:8.8px;fill:var(--ink-2);font-weight:700">换出时不用另存一份：</text>
+      <text x="746" y="104" text-anchor="start" style="font-family:var(--font);font-size:8.8px;fill:var(--ink-2);font-weight:700">没改过 → 直接丢掉（原件还在）</text>
+      <text x="746" y="120" text-anchor="start" style="font-family:var(--font);font-size:8.8px;fill:var(--ink-2);font-weight:700">改过了 → 写回文件本身。</text>
+      <text x="746" y="136" text-anchor="start" style="font-family:var(--font);font-size:8.8px;fill:var(--ink-2);font-weight:700">所以它不怕被换出。</text>
+    </svg>
+    <div class="figcap"><strong>两者都在磁盘上</strong>：差别不在「哪块盘」，而在<b>磁盘上有没有一份原件</b>。「偏移」= 从文件头算起的字节位置，按 4KB 对齐 —— hello.txt 的第 2 个 4KB 块，偏移就是 <code>0x1000</code>。</div>
+  </div>
+  <div class="sec t">③ 它做了什么、没做什么</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="内存映射文件做了什么和没做什么。左边是它做的：进程 A 和进程 B 各自的页表，都指向同一块物理页框也就是内核页缓存，内存里只有这一份，所以两个进程读写同一块物理页，天然就是进程间通信。右边是它没做的三条：第一，不映射到物理地址空间，物理地址由操作系统动态分配，进程完全透明摸不到；第二，不做页到磁盘块的映射，那是页表和缺页中断本来就有的功能，mmap 只是借用；第三，它真正做的只有一件事，就是把文件映射到进程的虚拟地址空间，把页框的内容来源从对换区换成文件">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">它做了：两个进程映射同一个文件</text>
+      <rect x="20" y="26" width="520" height="140" rx="8" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.3"/>
+      <rect x="36" y="40" width="180" height="44" rx="6" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="52" y="67" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--brand-ink);font-weight:800">进程 A 的页表</text>
+      <rect x="36" y="100" width="180" height="44" rx="6" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="52" y="127" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--brand-ink);font-weight:800">进程 B 的页表</text>
+      <rect x="300" y="40" width="216" height="104" rx="8" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="408" y="78" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">物理页框</text>
+      <text x="408" y="98" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">内核页缓存</text>
+      <text x="408" y="120" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">内存里只有这一份</text>
+      <path d="M 220 62 L 292 62" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="300,62 291,57 291,67" style="fill:var(--brand)"/>
+      <path d="M 220 122 L 292 122" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="300,122 291,117 291,127" style="fill:var(--brand)"/>
+      <text x="280" y="156" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">↑ 读写同一块物理页 →  天然就是 IPC</text>
+      <text x="572" y="18" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">它没做：不碰物理地址，也不自己做映射表</text>
+      <rect x="572" y="30" width="448" height="40" rx="6" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="590" y="48" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">✗</text>
+      <text x="606" y="47" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">不映射到「物理地址空间」</text>
+      <text x="606" y="62" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">物理地址由 OS 动态分配，进程完全透明、摸不到</text>
+      <rect x="572" y="76" width="448" height="40" rx="6" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="590" y="94" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">✗</text>
+      <text x="606" y="93" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">不做「页 → 磁盘块」的映射</text>
+      <text x="606" y="108" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">那是页表 + 缺页中断本来就有的，mmap 只是借用</text>
+      <rect x="572" y="122" width="448" height="40" rx="6" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="590" y="140" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">✓</text>
+      <text x="606" y="139" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">映射的是「文件 → 进程的虚拟地址空间」</text>
+      <text x="606" y="154" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">把页框的「内容来源」从对换区换成文件 —— 就这一件事</text>
+    </svg>
+    <div class="figcap"><strong>一句话划清边界</strong>：mmap 只是把「页框的内容从哪来」这一个开关，从<b>对换区</b>掰到<b>文件</b>；<b>页表、缺页、换出那整套机制，它一样都不实现</b>，全是虚拟内存本来就有的。</div>
+  </div>
+  <div class="tip rose"><span class="b">三个必须记住的点</span><span><b>① mmap 省掉的是「页缓存 → 用户缓冲区」那一次拷贝</b>，不是磁盘到内存的那次 ✓<br><b>② 匿名页没有原件，换出必须抄到对换区；文件映射页有原件，没改就直接丢</b> ✓<br><em><b>③ 映射目标永远是「虚拟」地址空间</b>，不是物理；「页 → 磁盘块」的映射归页表 + 缺页中断管，mmap 不负责 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 虚拟存储</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

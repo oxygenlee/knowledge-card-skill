@@ -6,11 +6,15 @@ import fs from "node:fs";
 import path from "node:path";
 
 const D = path.join(import.meta.dirname, "cards");
+const files = process.argv.slice(2).length
+  ? process.argv.slice(2).map(f => path.resolve(f))
+  : fs.readdirSync(D).filter(n => n.endsWith(".html")).map(n => path.join(D, n));
 let total = 0, bad = 0;
 const problems = [];
 
-for (const f of fs.readdirSync(D).filter(n => n.endsWith(".html"))) {
-  const t = fs.readFileSync(path.join(D, f), "utf8");
+for (const fp of files) {
+  const f = path.basename(fp);
+  const t = fs.readFileSync(fp, "utf8");
 
   const grab = (m, axis) => {
     const pts = m.trim().split(/\s+/).map(p => p.split(",").map(Number));

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 超标量与超流水线</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">中央处理器 · 指令流水线</span>
+      <span class="pill ghost">核心知识点 · 超标量 / 超流水线</span>
+    </div>
+    <h1 class="title">超标量与超流水线：并发执行 vs 分时发射</h1>
+    <p class="subtitle">两条路都能把吞吐率提到 m 倍，方向却相反 —— 超标量<strong>加部件</strong>（空间并行），超流水线<strong>加级数</strong>（时间并行）。</p>
+  </div>
+
+  <div class="sec">① 同样 2 个时钟周期发 4 条指令 —— 但发法完全不同</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 362" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上幅是超标量的流水线时空图：指令1和2在同一个T1一起出发，指令3和4在T2一起出发，每个时钟周期并发两条。下幅是超流水线的时空图：把每段再切成两半，时钟周期减半，指令1到4依次错开半拍进入。两幅之间用虚线连通同一个时钟边界，淡黄竖带标出同一个T3">
+      <rect x="370" y="52" width="130" height="290" style="fill:color-mix(in srgb, var(--amber) 11%, transparent)"/>
+      <line x1="110" y1="52" x2="110" y2="342" style="stroke:color-mix(in srgb, var(--ink) 20%, transparent);stroke-width:1.4;stroke-dasharray:4 5"/>
+      <line x1="240" y1="52" x2="240" y2="342" style="stroke:color-mix(in srgb, var(--ink) 20%, transparent);stroke-width:1.4;stroke-dasharray:4 5"/>
+      <line x1="370" y1="52" x2="370" y2="342" style="stroke:color-mix(in srgb, var(--ink) 20%, transparent);stroke-width:1.4;stroke-dasharray:4 5"/>
+      <line x1="500" y1="52" x2="500" y2="342" style="stroke:color-mix(in srgb, var(--ink) 20%, transparent);stroke-width:1.4;stroke-dasharray:4 5"/>
+      <line x1="630" y1="52" x2="630" y2="342" style="stroke:color-mix(in srgb, var(--ink) 20%, transparent);stroke-width:1.4;stroke-dasharray:4 5"/>
+      <line x1="760" y1="52" x2="760" y2="342" style="stroke:color-mix(in srgb, var(--ink) 20%, transparent);stroke-width:1.4;stroke-dasharray:4 5"/>
+      <line x1="890" y1="52" x2="890" y2="342" style="stroke:color-mix(in srgb, var(--ink) 20%, transparent);stroke-width:1.4;stroke-dasharray:4 5"/>
+      <line x1="1020" y1="52" x2="1020" y2="342" style="stroke:color-mix(in srgb, var(--ink) 20%, transparent);stroke-width:1.4;stroke-dasharray:4 5"/>
+      <text class="bt" x="20" y="30">超标量（度 m = 2）· 空间并行：加部件</text>
+      <line x1="110" y1="58" x2="110" y2="176" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="240" y1="58" x2="240" y2="176" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="370" y1="58" x2="370" y2="176" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="500" y1="58" x2="500" y2="176" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="630" y1="58" x2="630" y2="176" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="760" y1="58" x2="760" y2="176" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="890" y1="58" x2="890" y2="176" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="1020" y1="58" x2="1020" y2="176" style="stroke:var(--line);stroke-width:1"/>
+      <text class="bd" x="175" y="52" text-anchor="middle">T1</text>
+      <text class="bd" x="305" y="52" text-anchor="middle">T2</text>
+      <text class="bd" x="435" y="52" text-anchor="middle">T3</text>
+      <text class="bd" x="565" y="52" text-anchor="middle">T4</text>
+      <text class="bd" x="695" y="52" text-anchor="middle">T5</text>
+      <text class="bd" x="825" y="52" text-anchor="middle">T6</text>
+      <text class="mid" x="100" y="84" text-anchor="end">指令1</text>
+      <rect x="110" y="66" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 4%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="173.5" y="84" text-anchor="middle">IF</text>
+      <rect x="240" y="66" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="303.5" y="84" text-anchor="middle">ID</text>
+      <rect x="370" y="66" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="433.5" y="84" text-anchor="middle">EX</text>
+      <rect x="500" y="66" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="563.5" y="84" text-anchor="middle">MEM</text>
+      <rect x="630" y="66" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 20%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="693.5" y="84" text-anchor="middle">WB</text>
+      <text class="mid" x="100" y="112" text-anchor="end">指令2</text>
+      <rect x="110" y="94" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 4%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="173.5" y="112" text-anchor="middle">IF</text>
+      <rect x="240" y="94" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="303.5" y="112" text-anchor="middle">ID</text>
+      <rect x="370" y="94" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="433.5" y="112" text-anchor="middle">EX</text>
+      <rect x="500" y="94" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="563.5" y="112" text-anchor="middle">MEM</text>
+      <rect x="630" y="94" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 20%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="693.5" y="112" text-anchor="middle">WB</text>
+      <text class="mid" x="100" y="140" text-anchor="end">指令3</text>
+      <rect x="240" y="122" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 4%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="303.5" y="140" text-anchor="middle">IF</text>
+      <rect x="370" y="122" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="433.5" y="140" text-anchor="middle">ID</text>
+      <rect x="500" y="122" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="563.5" y="140" text-anchor="middle">EX</text>
+      <rect x="630" y="122" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="693.5" y="140" text-anchor="middle">MEM</text>
+      <rect x="760" y="122" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 20%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="823.5" y="140" text-anchor="middle">WB</text>
+      <text class="mid" x="100" y="168" text-anchor="end">指令4</text>
+      <rect x="240" y="150" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 4%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="303.5" y="168" text-anchor="middle">IF</text>
+      <rect x="370" y="150" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="433.5" y="168" text-anchor="middle">ID</text>
+      <rect x="500" y="150" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="563.5" y="168" text-anchor="middle">EX</text>
+      <rect x="630" y="150" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="693.5" y="168" text-anchor="middle">MEM</text>
+      <rect x="760" y="150" width="127" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 20%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="823.5" y="168" text-anchor="middle">WB</text>
+      <text class="bt" x="20" y="200">超流水线（度 m = 2）· 时间并行：把每段再切两半</text>
+      <line x1="110" y1="226" x2="110" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="175" y1="226" x2="175" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="240" y1="226" x2="240" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="305" y1="226" x2="305" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="370" y1="226" x2="370" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="435" y1="226" x2="435" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="500" y1="226" x2="500" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="565" y1="226" x2="565" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="630" y1="226" x2="630" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="695" y1="226" x2="695" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="760" y1="226" x2="760" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="825" y1="226" x2="825" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="890" y1="226" x2="890" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="955" y1="226" x2="955" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <line x1="1020" y1="226" x2="1020" y2="342" style="stroke:var(--line);stroke-width:1"/>
+      <text class="bd" x="142.5" y="222" text-anchor="middle">1</text>
+      <text class="bd" x="207.5" y="222" text-anchor="middle">2</text>
+      <text class="bd" x="272.5" y="222" text-anchor="middle">3</text>
+      <text class="bd" x="337.5" y="222" text-anchor="middle">4</text>
+      <text class="bd" x="402.5" y="222" text-anchor="middle">5</text>
+      <text class="bd" x="467.5" y="222" text-anchor="middle">6</text>
+      <text class="bd" x="532.5" y="222" text-anchor="middle">7</text>
+      <text class="bd" x="597.5" y="222" text-anchor="middle">8</text>
+      <text class="bd" x="662.5" y="222" text-anchor="middle">9</text>
+      <text class="bd" x="727.5" y="222" text-anchor="middle">10</text>
+      <text class="bd" x="792.5" y="222" text-anchor="middle">11</text>
+      <text class="bd" x="857.5" y="222" text-anchor="middle">12</text>
+      <text class="bd" x="922.5" y="222" text-anchor="middle">13</text>
+      <text class="bd" x="987.5" y="222" text-anchor="middle">14</text>
+      <text class="mid" x="100" y="248" text-anchor="end">指令1</text>
+      <rect x="110" y="230" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="141" y="247" text-anchor="middle">IF</text>
+      <rect x="175" y="230" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="206" y="247" text-anchor="middle">IF</text>
+      <rect x="240" y="230" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="271" y="247" text-anchor="middle">ID</text>
+      <rect x="305" y="230" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="336" y="247" text-anchor="middle">ID</text>
+      <rect x="370" y="230" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="401" y="247" text-anchor="middle">EX</text>
+      <rect x="435" y="230" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="466" y="247" text-anchor="middle">EX</text>
+      <rect x="500" y="230" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="531" y="247" text-anchor="middle">MEM</text>
+      <rect x="565" y="230" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="596" y="247" text-anchor="middle">MEM</text>
+      <rect x="630" y="230" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="661" y="247" text-anchor="middle">WB</text>
+      <rect x="695" y="230" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="726" y="247" text-anchor="middle">WB</text>
+      <text class="mid" x="100" y="276" text-anchor="end">指令2</text>
+      <rect x="175" y="258" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="206" y="275" text-anchor="middle">IF</text>
+      <rect x="240" y="258" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="271" y="275" text-anchor="middle">IF</text>
+      <rect x="305" y="258" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="336" y="275" text-anchor="middle">ID</text>
+      <rect x="370" y="258" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="401" y="275" text-anchor="middle">ID</text>
+      <rect x="435" y="258" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="466" y="275" text-anchor="middle">EX</text>
+      <rect x="500" y="258" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="531" y="275" text-anchor="middle">EX</text>
+      <rect x="565" y="258" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="596" y="275" text-anchor="middle">MEM</text>
+      <rect x="630" y="258" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="661" y="275" text-anchor="middle">MEM</text>
+      <rect x="695" y="258" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="726" y="275" text-anchor="middle">WB</text>
+      <rect x="760" y="258" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="791" y="275" text-anchor="middle">WB</text>
+      <text class="mid" x="100" y="304" text-anchor="end">指令3</text>
+      <rect x="240" y="286" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="271" y="303" text-anchor="middle">IF</text>
+      <rect x="305" y="286" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="336" y="303" text-anchor="middle">IF</text>
+      <rect x="370" y="286" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="401" y="303" text-anchor="middle">ID</text>
+      <rect x="435" y="286" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="466" y="303" text-anchor="middle">ID</text>
+      <rect x="500" y="286" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="531" y="303" text-anchor="middle">EX</text>
+      <rect x="565" y="286" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="596" y="303" text-anchor="middle">EX</text>
+      <rect x="630" y="286" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="661" y="303" text-anchor="middle">MEM</text>
+      <rect x="695" y="286" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="726" y="303" text-anchor="middle">MEM</text>
+      <rect x="760" y="286" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="791" y="303" text-anchor="middle">WB</text>
+      <rect x="825" y="286" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="856" y="303" text-anchor="middle">WB</text>
+      <text class="mid" x="100" y="332" text-anchor="end">指令4</text>
+      <rect x="305" y="314" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="336" y="331" text-anchor="middle">IF</text>
+      <rect x="370" y="314" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="401" y="331" text-anchor="middle">IF</text>
+      <rect x="435" y="314" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="466" y="331" text-anchor="middle">ID</text>
+      <rect x="500" y="314" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="531" y="331" text-anchor="middle">ID</text>
+      <rect x="565" y="314" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="596" y="331" text-anchor="middle">EX</text>
+      <rect x="630" y="314" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="661" y="331" text-anchor="middle">EX</text>
+      <rect x="695" y="314" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="726" y="331" text-anchor="middle">MEM</text>
+      <rect x="760" y="314" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="791" y="331" text-anchor="middle">MEM</text>
+      <rect x="825" y="314" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="856" y="331" text-anchor="middle">WB</text>
+      <rect x="890" y="314" width="62" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="921" y="331" text-anchor="middle">WB</text>
+    </svg>
+    <div class="figcap">两幅横轴是同一段物理时间；虚线连通上下同一个时钟边界，淡黄那一列标出同一个 T3。</div>
+  </div>
+
+  <div class="sec a">② 差在哪</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>对比</th><th>超标量</th><th>超流水线</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">并行方式</td><td><b>空间并行</b> —— 加部件</td><td><b>时间并行</b> —— 加级数</td></tr>
+        <tr><td class="lv">手段</td><td>配多套功能部件 / 多条流水线</td><td>把每段再细分，提高时钟频率</td></tr>
+        <tr><td class="lv">一个时钟周期内</td><td><b>并发执行</b>多条独立指令</td><td><b>分时发射</b>多条指令</td></tr>
+        <tr><td class="lv">理想 CPI</td><td colspan="2">折算到同一条时钟轴上，两者都是 <b>1 / m</b>（m = 度）</td></tr>
+        <tr><td class="lv">主要代价</td><td>硬件（面积）开销大、译码与调度复杂</td><td>流水寄存器变多、冒险与额外开销增加</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec r">③ 一条判据</div>
+  <div class="strip">
+    <span class="label">判据</span>
+    <span class="sep"></span>
+    <span class="item">变多的是<b>部件</b> → 超标量</span>
+    <span class="sep"></span>
+    <span class="item">变多的是<b>级数</b>（时钟更快）→ 超流水线</span>
+  </div>
+
+  <div class="tip teal"><span class="b">两个一起用 = 超标量超流水线</span><span>既配多套部件，又把每段切细 —— 吞吐率能到 <b>m × n 倍</b>。但代价也叠加：硬件更大、时钟更难做高、冒险处理更麻烦。</span></div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 中央处理器 · 指令流水线</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

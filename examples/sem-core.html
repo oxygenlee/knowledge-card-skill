@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 信号量机制</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 信号量</span>
+      <span class="pill ghost">核心知识点 · 信号量机制</span>
+    </div>
+    <h1 class="title">信号量：一个值 + 一个队列，P 申请 V 释放</h1>
+    <p class="subtitle">P 申请、可能把自己阻塞；V 释放、顺便唤醒一个 —— 两个都必须是原子的。</p>
+  </div>
+
+<div style="font-family:var(--mono);font-size:12px;color:var(--faint);margin:-4px 0 14px;white-space:nowrap;overflow:hidden"><span style="color:var(--brand);font-weight:800">■</span> 语言关键字 &nbsp;<span style="color:var(--teal);font-weight:800">■</span> P/V 与原语（block / wakeup） &nbsp;<span style="color:var(--amber);font-weight:800">■</span> 常量 &nbsp;<span style="color:var(--rose);font-weight:800;font-style:italic">■</span> 伪代码 &nbsp;<span style="color:var(--muted);font-style:italic">■</span> 注释</div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">① P(S)：先减，减成负数就阻塞自己</div>
+    <div class="figure">
+<pre style="margin:0 0 10px;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;white-space:pre;overflow:hidden"><span style="color:var(--teal);font-weight:800">P</span>(S) {                        <span style="color:var(--muted);font-style:italic">// wait：申请一个资源</span>
+    S.value--;                <span style="color:var(--muted);font-style:italic">// ① 先减 1</span>
+    <span style="color:var(--brand);font-weight:800">if</span> (S.value &lt; <span style="color:var(--amber);font-weight:800">0</span>)          <span style="color:var(--muted);font-style:italic">// ② 减完为负 = 没资源了</span>
+        <span style="color:var(--teal);font-weight:800">block</span>(S.L);           <span style="color:var(--muted);font-style:italic">// ③ 阻塞自己，挂进队列</span>
+}</pre>
+      <div class="figcap"><b>返回了</b>说明自己拿到了资源；<b>卡住了</b>说明已经把自己挂进 <code>S.L</code> 队列。<br>注意是<b>先减再判断</b>，不是先判断再减。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">② V(S)：先加，加完仍 ≤ 0 就叫人</div>
+    <div class="figure">
+<pre style="margin:0 0 10px;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;white-space:pre;overflow:hidden"><span style="color:var(--teal);font-weight:800">V</span>(S) {                        <span style="color:var(--muted);font-style:italic">// signal：释放一个资源</span>
+    S.value++;                <span style="color:var(--muted);font-style:italic">// ① 先加 1</span>
+    <span style="color:var(--brand);font-weight:800">if</span> (S.value &lt;= <span style="color:var(--amber);font-weight:800">0</span>)         <span style="color:var(--muted);font-style:italic">// ② 加完仍 ≤ 0 = 有人在等</span>
+        <span style="color:var(--teal);font-weight:800">wakeup</span>(S.L);          <span style="color:var(--muted);font-style:italic">// ③ 叫醒队列里的一个</span>
+}</pre>
+      <div class="figcap"><code>V</code> <b>从不阻塞</b>，它只负责把别人叫醒。<br>判断的是 <b>≤ 0</b> 不是 &lt; 0：加完正好等于 0，说明<b>之前是 −1</b>，正好有一个在等。</div>
+    </div>
+  </div>
+  </div>
+
+  <div class="sec a">③ value 的三种取值（最常考）</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>value</th><th>含义</th><th>举例</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">> 0</td><td>还有 <b>value 个</b>资源可用</td><td><code>value = 3</code> → 还能放 3 个进程进</td></tr>
+      <tr><td class="lv">= 0</td><td>资源<b>刚好用完</b>，但<b>没有人在等</b></td><td>再来一个就减成 −1</td></tr>
+      <tr><td class="lv">&lt; 0</td><td><b>有进程在队列里等</b>，个数 = value 的绝对值</td><td><code>value = −2</code> → 2 个在等</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">④ P / V 的两种用法</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>用法</th><th>初值</th><th>谁写 P、谁写 V</th><th>意思</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">互斥</td><td><code>mutex = 1</code></td><td><b>同一个进程</b>里 <code>P(mutex) … V(mutex)</code> 夹住临界区</td><td>同一时刻只一个进程在临界区</td></tr>
+      <tr><td class="lv">同步</td><td><code>S = 0</code></td><td><b>前置进程</b>写 <code>V(S)</code>、<b>后继进程</b>写 <code>P(S)</code></td><td>前置没做完，后继就得等</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">三条铁律</span><span>① <b>P / V 必须成对</b> —— 互斥时在<b>同一个进程</b>里成对；同步时<b>一个在前驱、一个在后继</b>。<br>② <b>P 可能阻塞，V 从不阻塞</b> —— 所以 <code>V</code> 永远不会让进程卡住。<br>③ <b>减和判断不能被切开</b> —— 否则两个进程可能同时看到 <code>value = 0</code>，双双减成 −1。<br><em>初值的意义就一条：<b>初值 = 一开始有几个资源</b>。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 信号量</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心底座 · 存储层次与通路</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统 · 总纲</span>
+      <span class="pill ghost">核心底座 · 00 号地图</span>
+    </div>
+    <h1 class="title">存储层次：越靠近 CPU，越快越小越贵</h1>
+    <p class="subtitle">CPU、Cache、主存、辅存各司其职，两两之间靠<strong>总线</strong>连接 —— 先认清谁跟谁说话，后面每一道题都有了坐标。</p>
+  </div>
+
+  <div class="sec">四个角色，以及它们之间的两条总线</div>
+  <div class="figure">
+    <svg viewBox="0 0 1060 530" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="存储层次结构框图">
+      <text class="bt" x="790" y="18" text-anchor="middle" font-size="13">访问速度</text>
+      <text class="bt" x="940" y="18" text-anchor="middle" font-size="13">容量</text>
+      <text class="bd" x="190" y="118" text-anchor="end">片内直连</text>
+      <text class="bd" x="190" y="466" text-anchor="end">换页 / 装程序</text>
+      <rect class="bx bx-cpu" x="200" y="30" width="500" height="62" rx="13"/>
+      <rect class="ic ic-s" x="222" y="46" width="30" height="30" rx="5"/>
+      <rect class="ic-f" x="231" y="55" width="12" height="12" rx="2"/>
+      <text class="bt" x="266" y="67">CPU（内含寄存器）</text>
+      <text class="bd" x="685" y="67" text-anchor="end">执行指令，发起所有访问</text>
+      <text class="mid" x="790" y="66" text-anchor="middle" style="fill:var(--ink-2)">亚纳秒级</text>
+      <text class="mid" x="940" y="66" text-anchor="middle" style="fill:var(--ink-2)">几百字节</text>
+      <rect class="bx bx-cache" x="200" y="120" width="500" height="62" rx="13"/>
+      <rect class="ic ic-s" x="222" y="163" width="30" height="8" rx="3"/>
+      <rect class="ic ic-s" x="224" y="154" width="26" height="8" rx="3"/>
+      <rect class="ic ic-s" x="226" y="145" width="22" height="8" rx="3"/>
+      <text class="bt" x="266" y="157">Cache</text>
+      <text class="bd" x="685" y="157" text-anchor="end">缓冲，命中就不碰主存</text>
+      <text class="mid" x="790" y="156" text-anchor="middle" style="fill:var(--ink-2)">几纳秒</text>
+      <text class="mid" x="940" y="156" text-anchor="middle" style="fill:var(--ink-2)">几十 KB ~ 几 MB</text>
+      <rect class="bx bx-mem" x="200" y="280" width="500" height="62" rx="13"/>
+      <rect class="ic ic-s" x="222" y="300" width="30" height="24" rx="4"/>
+      <path class="ic" d="M 237 300 L 237 324 M 222 312 L 252 312"/>
+      <text class="bt" x="266" y="317">主存（DRAM）</text>
+      <text class="bd" x="685" y="317" text-anchor="end">运行中的程序和数据都在这</text>
+      <text class="mid" x="790" y="316" text-anchor="middle" style="fill:var(--ink-2)">几十纳秒</text>
+      <text class="mid" x="940" y="316" text-anchor="middle" style="fill:var(--ink-2)">几 GB ~ 几十 GB</text>
+      <rect class="bx bx-disk" x="200" y="440" width="500" height="62" rx="13"/>
+      <ellipse class="ic ic-s" cx="237" cy="456" rx="15" ry="6"/>
+      <path class="ic" d="M 222 456 L 222 486 A 15 6 0 0 0 252 486 L 252 456"/>
+      <text class="bt" x="266" y="477">辅存（SSD / 磁盘）</text>
+      <text class="bd" x="685" y="477" text-anchor="end">断电也在，容量最大最慢</text>
+      <text class="mid" x="790" y="476" text-anchor="middle" style="fill:var(--ink-2)">毫秒级</text>
+      <text class="mid" x="940" y="476" text-anchor="middle" style="fill:var(--ink-2)">几百 GB ~ TB</text>
+      <rect class="busband" x="180" y="210" width="540" height="42" rx="11"/>
+      <text class="bt" x="206" y="237" font-size="14">存 储 器 总 线</text>
+      <text class="bd" x="694" y="237" text-anchor="end">Cache 未命中时走这条</text>
+      <rect class="busband" x="180" y="370" width="540" height="42" rx="11"/>
+      <text class="bt" x="206" y="397" font-size="14">I / O 总 线</text>
+      <text class="bd" x="694" y="397" text-anchor="end">常配 DMA，整块搬运</text>
+      <path class="ar-b" d="M 450 92 L 450 120"/>
+      <polygon points="450,92 444,101 456,101" style="fill:var(--line-strong)"/>
+      <polygon points="450,120 444,111 456,111" style="fill:var(--line-strong)"/>
+      <path class="ar-b" d="M 450 182 L 450 210"/>
+      <polygon points="450,182 444,191 456,191" style="fill:var(--line-strong)"/>
+      <polygon points="450,210 444,201 456,201" style="fill:var(--line-strong)"/>
+      <path class="ar-b" d="M 450 252 L 450 280"/>
+      <polygon points="450,252 444,261 456,261" style="fill:var(--line-strong)"/>
+      <polygon points="450,280 444,271 456,271" style="fill:var(--line-strong)"/>
+      <path class="ar-b" d="M 450 342 L 450 370"/>
+      <polygon points="450,342 444,351 456,351" style="fill:var(--line-strong)"/>
+      <polygon points="450,370 444,361 456,361" style="fill:var(--line-strong)"/>
+      <path class="ar-b" d="M 450 412 L 450 440"/>
+      <polygon points="450,412 444,421 456,421" style="fill:var(--line-strong)"/>
+      <polygon points="450,440 444,431 456,431" style="fill:var(--line-strong)"/>
+      </svg>
+    <div class="figcap">越往下的层<b>越慢、越大、越便宜</b>；每一次往下走都是"用容量换速度"。两侧的数值是<strong>典型量级</strong>，不同机器会有出入。</div>
+  </div>
+
+  <div class="sec">谁跟谁说话：四条通路</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>通路</th><th>走哪条线</th><th>什么时候走</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">CPU ↔ Cache</td><td>片内直连（不走总线）</td><td>每次取指令、取数据，<b>第一站都问它</b></td></tr>
+        <tr><td class="lv">Cache ↔ 主存</td><td>存储器总线</td><td>Cache <b>未命中</b>时，搬一整个块回来</td></tr>
+        <tr><td class="lv">CPU ↔ 主存</td><td>存储器总线</td><td>访问不可缓存区域，或在 Cache 被旁路时</td></tr>
+        <tr><td class="lv">主存 ↔ 辅存</td><td>I/O 总线（常配 DMA）</td><td><b>换页</b>、装入程序、读写文件</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip"><span class="b">一句话判据</span><span>判断"这次访问要不要碰总线"，先问<b>数据在哪一层</b> —— 在 Cache 里就片内解决；不在，就得跨存储器总线去主存搬。往下每跨一层，代价涨一个数量级。</span></div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 存储系统 · 存储层次与连接通路</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

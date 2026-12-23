@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 完整访存链路</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统 · 计组</span>
+      <span class="pill teal">内存管理 · 跨课程交叉</span>
+      <span class="pill ghost">核心知识点 · 完整访存链路</span>
+    </div>
+    <h1 class="title">一次访存的完整链路：从虚拟地址到数据</h1>
+    <p class="subtitle">主干一路命中是最快的；右边两条岔路，就是「没中」时多出来的开销。</p>
+  </div>
+
+  <div class="sec">① 六站主干 + 两处岔路</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一次访存的完整链路。左边是六站主干，用虚线串起来：第一站虚拟地址，是页号加页内偏移；第二站 TLB 快表，页号换成块号，命中就跳过第三站；第三站页表，页号换成块号，这一次是要访存的；第四站物理地址，块号加页内偏移，低 12 位没有变；第五站 Cache，物理地址换成数据，命中就跳过第六站；第六站主存，是最后手段。每站右侧标着主要归哪门课讲。右边有两条岔路：第一条从第三站分出去，说这一页不在内存，于是触发缺页中断，操作系统从磁盘把这一页读进内存，内存满了按置换算法换出一页，然后把这条指令从头再执行一遍；第二条从第五站分出去，说 Cache 没中，于是把那个块从主存搬上来，同时按映射方式装进 Cache 的某一行，行满了按替换算法踢掉一行">
+      <path d="M 34 41 V 311" style="stroke:var(--line-strong);stroke-width:2;stroke-dasharray:1 5"/>
+      <circle cx="34" cy="41" r="6" style="fill:var(--surface);stroke:var(--teal);stroke-width:2.2"/>
+      <rect x="56" y="22" width="344" height="38" rx="7" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="70" y="39" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">① 虚拟地址</text>
+      <text x="70" y="53" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">页号 + 页内偏移（程序以为的真地址）</text>
+      <rect x="300" y="34" width="86" height="15" rx="7.5" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface))"/>
+      <text x="343" y="45" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--teal-ink);font-weight:800">计组+OS</text>
+      <circle cx="34" cy="95" r="6" style="fill:var(--surface);stroke:var(--teal);stroke-width:2.2"/>
+      <rect x="56" y="76" width="344" height="38" rx="7" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="70" y="93" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">② TLB 快表</text>
+      <text x="70" y="107" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">页号 → 块号；命中就跳过 ③</text>
+      <rect x="300" y="88" width="86" height="15" rx="7.5" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface))"/>
+      <text x="343" y="99" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--teal-ink);font-weight:800">两者</text>
+      <circle cx="34" cy="149" r="6" style="fill:var(--surface);stroke:var(--amber);stroke-width:2.2"/>
+      <rect x="56" y="130" width="344" height="38" rx="7" style="fill:color-mix(in srgb, var(--amber) 9%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="70" y="147" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--amber-ink);font-weight:800">③ 页表</text>
+      <text x="70" y="161" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">页号 → 块号；这一次是访存</text>
+      <rect x="300" y="142" width="86" height="15" rx="7.5" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface))"/>
+      <text x="343" y="153" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">OS</text>
+      <circle cx="34" cy="203" r="6" style="fill:var(--surface);stroke:var(--muted);stroke-width:2.2"/>
+      <rect x="56" y="184" width="344" height="38" rx="7" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+      <text x="70" y="201" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink-2);font-weight:800">④ 物理地址</text>
+      <text x="70" y="215" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">块号 + 页内偏移，低 12 位没动</text>
+      <rect x="300" y="196" width="86" height="15" rx="7.5" style="fill:color-mix(in srgb, var(--muted) 16%, var(--surface))"/>
+      <text x="343" y="207" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:800">交界</text>
+      <circle cx="34" cy="257" r="6" style="fill:var(--surface);stroke:var(--brand);stroke-width:2.2"/>
+      <rect x="56" y="238" width="344" height="38" rx="7" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="70" y="255" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--brand-ink);font-weight:800">⑤ Cache</text>
+      <text x="70" y="269" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">物理地址 → 数据；命中就跳过 ⑥</text>
+      <rect x="300" y="250" width="86" height="15" rx="7.5" style="fill:color-mix(in srgb, var(--brand) 22%, var(--surface))"/>
+      <text x="343" y="261" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--brand-ink);font-weight:800">计组</text>
+      <circle cx="34" cy="311" r="6" style="fill:var(--surface);stroke:var(--brand);stroke-width:2.2"/>
+      <rect x="56" y="292" width="344" height="38" rx="7" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="70" y="309" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--brand-ink);font-weight:800">⑥ 主存</text>
+      <text x="70" y="323" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">物理地址 → 数据，最后手段</text>
+      <rect x="300" y="304" width="86" height="15" rx="7.5" style="fill:color-mix(in srgb, var(--brand) 22%, var(--surface))"/>
+      <text x="343" y="315" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--brand-ink);font-weight:800">计组</text>
+      <path d="M 402 149 L 428 149" style="fill:none;stroke:var(--amber);stroke-width:1.8"/><polygon points="436,149 427,144 427,154" style="fill:var(--amber)"/>
+      <rect x="436" y="112" width="584" height="98" rx="8" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="452" y="132" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--amber-ink);font-weight:800">③ 说「这一页不在内存」→ 缺页，归 OS</text>
+      <text x="452" y="150" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">· 触发缺页中断（计组讲的中断/异常机制）</text>
+      <text x="452" y="167" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">· OS 从磁盘把这一页读进内存</text>
+      <text x="452" y="184" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">· 内存满了，按置换算法挑一页换出去</text>
+      <text x="452" y="201" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">· 这条指令从头再执行一遍</text>
+      <path d="M 402 257 L 428 257" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="436,257 427,252 427,262" style="fill:var(--brand)"/>
+      <rect x="436" y="232" width="584" height="98" rx="8" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="452" y="252" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--brand-ink);font-weight:800">⑤ 没中 → 才轮到 ⑥ 主存，取回来还要回填</text>
+      <text x="452" y="270" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">· 把那个块从主存搬到 CPU，这条最慢</text>
+      <text x="452" y="287" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">· 同时按映射方式装进 Cache 的某一行</text>
+      <text x="452" y="304" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">· 行满了，按替换算法踢掉一行（LRU / FIFO / 随机）</text>
+      <text x="452" y="321" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">· 因为 Cache 是「物理地址 → 数据」的副本</text>
+    </svg>
+    <div class="figcap"><strong>两条岔路的代价完全不同</strong>：<b>Cache 没中</b>只是多访一次主存（几十到上百拍）；<b>缺页</b>要去磁盘（毫秒级，慢几十万倍）—— 所以 OS 宁可多换几次页，也不愿意缺页。</div>
+  </div>
+
+  <div class="sec a">② 每次「没中」各花多少</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>关卡</th><th>没中之后做什么</th><th>多花的时间</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>TLB 没中</b></td><td>去内存查页表（多 1 次访存）</td><td>1 次访存</td></tr>
+      <tr><td class="lv"><b>页不在内存</b></td><td>缺页中断 → OS 从磁盘调入 → 重执指令</td><td><b>毫秒级（磁盘）</b></td></tr>
+      <tr><td class="lv"><b>Cache 没中</b></td><td>访主存取块 → 回填 Cache（可能替换一行）</td><td>几十 ~ 上百拍</td></tr>
+      <tr><td class="lv"><b>三个都命中</b></td><td>全在 CPU 里完成，一次内存都不用去</td><td><b>0 次访存</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 「没中」分三层，代价差三个数量级</b>：TLB 没中 ≈ 1 次访存；Cache 没中 ≈ 几十拍；缺页 ≈ 毫秒 ✓<br><b>② Cache 是「物理地址 → 数据」的副本</b>，所以必须先有物理地址，它排在 MMU 之后 ✓<br><em><b>③ Cache 没中不等于失败</b>：把块取回来后要<b>回填</b>，下一次才快 —— 所以「替换算法」才重要 ✓<br><b>④ 缺页是唯一要 OS 出场的</b>：前两层没中都是硬件自己扛 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 跨课程</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

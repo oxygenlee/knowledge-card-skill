@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 文件的基本操作</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件基础</span>
+      <span class="pill ghost">核心知识点 · 基本操作</span>
+    </div>
+    <h1 class="title">文件的基本操作：五个动词，两张表</h1>
+    <p class="subtitle">「打开」到底在内存里建了什么？—— 建了两张表，而不是把文件读进内存。</p>
+  </div>
+
+  <div class="sec">① 五个操作各干了什么</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>操作</th><th>做了什么</th><th>碰哪张表</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>创建文件</b></td><td>分配<b>外存空间</b>，在目录里建<b>目录项（FCB）</b></td><td>目录项 + 空闲管理</td></tr>
+      <tr><td class="lv"><b>删除文件</b></td><td>回收<b>外存空间</b>，删除<b>目录项</b></td><td>目录项 + 空闲管理</td></tr>
+      <tr><td class="lv"><b>打开文件</b></td><td>把目录项里的信息<b>复制到内存的打开文件表</b>，返回<b>索引号（文件描述符）</b></td><td><b>目录 + 系统表 + 进程表</b></td></tr>
+      <tr><td class="lv"><b>关闭文件</b></td><td>删掉<b>进程表</b>的对应表项；<b>系统表计数器 −1</b>，归零才删那张表项</td><td><b>进程表 + 系统表</b></td></tr>
+      <tr><td class="lv"><b>读 / 写文件</b></td><td>按<b>读写指针 + 数据量 + 内存位置</b>，在外存与内存之间搬数据</td><td>内存 FCB + 设备驱动</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec a">② 为什么要有「两级」打开文件表</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两级打开文件表的结构。左边上边是进程 A 的打开文件表，有索引号 fd 等于 3、读写指针 0x1A00、访问权限可读可写；左边下边是进程 B 的打开文件表，索引号 fd 等于 1、读写指针 0、访问权限只读。两个进程表各有一支箭头指向中间的系统打开文件表，整个系统只有这一张，里面记着文件 hello.txt 的 FCB 即外存地址文件大小类型权限模板，以及一个打开计数器等于 2 表示 A 和 B 都在用它。计数归零才删这张表项，而文件本身仍在磁盘上。右边说明：进程表存的是这次打开的使用状态，系统表存的是文件本身加有多少人在用">
+      <rect x="20" y="34" width="310" height="80" rx="8" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="36" y="53" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--brand-ink);font-weight:800">进程 A 的打开文件表（每进程一张）</text>
+      <rect x="32" y="61" width="286" height="18" rx="3" style="fill:var(--surface)"/>
+      <text x="44" y="74" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">索引号</text>
+      <text x="306" y="74" text-anchor="end" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--brand-ink);font-weight:800">fd = 3</text>
+      <text x="44" y="92" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">读写指针</text>
+      <text x="306" y="92" text-anchor="end" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--ink-2);font-weight:800">0x1A00</text>
+      <text x="44" y="108" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">访问权限</text>
+      <text x="306" y="108" text-anchor="end" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">读 / 写</text>
+      <rect x="20" y="134" width="310" height="80" rx="8" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="36" y="153" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--brand-ink);font-weight:800">进程 B 的打开文件表（每进程一张）</text>
+      <rect x="32" y="161" width="286" height="18" rx="3" style="fill:var(--surface)"/>
+      <text x="44" y="174" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">索引号</text>
+      <text x="306" y="174" text-anchor="end" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--brand-ink);font-weight:800">fd = 1</text>
+      <text x="44" y="192" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">读写指针</text>
+      <text x="306" y="192" text-anchor="end" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--ink-2);font-weight:800">0x0000</text>
+      <text x="44" y="208" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">访问权限</text>
+      <text x="306" y="208" text-anchor="end" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">只读</text>
+      <rect x="430" y="34" width="330" height="180" rx="8" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="446" y="54" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">系统的打开文件表（整个系统只有一张）</text>
+      <path d="M 446 62 H 744" style="stroke:var(--teal);stroke-width:1;opacity:0.5"/>
+      <text x="446" y="82" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--teal-ink);font-weight:800">FCB：hello.txt</text>
+      <text x="446" y="102" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">外存地址 · 文件大小 · 类型 · 权限模板</text>
+      <text x="446" y="120" text-anchor="start" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:700">← 文件本身的信息，同一个文件只存一份</text>
+      <rect x="446" y="132" width="298" height="30" rx="6" style="fill:color-mix(in srgb, var(--amber) 15%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="462" y="152" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--amber-ink);font-weight:800">打开计数器 = 2</text>
+      <text x="730" y="152" text-anchor="end" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">A 和 B 都在用</text>
+      <text x="446" y="180" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">归零 = 没有任何进程在用它 → 才删这张表项</text>
+      <text x="446" y="198" text-anchor="start" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:700">（文件本身还在磁盘上，不受影响）</text>
+      <path d="M 332 88 L 422 88" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="430,88 421,83 421,93" style="fill:var(--brand)"/>
+      <text x="381" y="80" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--brand);font-weight:800">指向</text>
+      <path d="M 332 188 L 422 188" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="430,188 421,183 421,193" style="fill:var(--brand)"/>
+      <text x="381" y="180" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--brand);font-weight:800">指向</text>
+      <text x="858" y="74" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">进程表存的是</text>
+      <text x="858" y="90" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">「这次打开」</text>
+      <text x="858" y="106" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">的使用状态</text>
+      <text x="858" y="132" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">系统表存的是</text>
+      <text x="858" y="148" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">「文件本身」</text>
+      <text x="858" y="164" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">+ 有多少人在用</text>
+    </svg>
+    <div class="figcap"><strong>分工只有一句话</strong>：<b>文件的信息</b>（在哪、多大）放<b>系统表</b>，同一个文件实体只存一份；<b>这次打开的状态</b>（读到哪了、能不能写）放<b>进程表</b>，一个进程一份。<b>至于 open / close 进出的先后次序，下一张卡专门讲。</b></div>
+  </div>
+
+  <div class="tip rose"><span class="b">五个必须记住的点</span><span><b>① 打开 ≠ 读入</b>：open 只复制目录项、建表项，<b>一个字节的文件数据都没读</b> ✓<br><b>② 打开之后不用再查目录</b>：直接用 fd 在内存表里操作 —— 这就是「打开」的全部意义 ✓<br><em><b>③ 读写指针在进程表，计数器在系统表</b>：前者是「我读到哪了」，后者是「还有几个人在用」✓<br><b>④ 关闭时计数器减 1，归零才删系统表项</b>；删表项不等于删文件 ✓<br><b>⑤ 读写用 fd 就够，不用文件名</b> —— 文件名查目录的开销已经省掉了 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 文件基础</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

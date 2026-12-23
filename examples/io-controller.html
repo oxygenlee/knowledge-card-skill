@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 设备控制器</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">输入输出系统</span>
+      <span class="pill ghost">核心知识点 · 设备控制器</span>
+    </div>
+    <h1 class="title">设备控制器：CPU 和硬件之间的翻译官</h1>
+    <p class="subtitle">CPU 不会直接跟磁盘说话 —— 它只说「读第 5 块」，剩下的由设备控制器去办。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> CPU 只跟<b>控制器里的寄存器</b>打交道，<b>永远不直接碰设备</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> 三个寄存器：<b>DR 传数据 · CR 收命令 · SR 报状态</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> 中间的 <b>I/O 逻辑</b>负责<b>命令译码 + 地址译码 + 时序控制</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> 一个控制器能<b>挂多台设备</b>，但 DR 只有一组 → <b>一次只能服务一台</b></div>
+    </div>
+  </div>
+
+  <div class="sec">① 它在哪：CPU 与设备之间必须有它</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="设备控制器在输入输出系统里的位置。左边是 CPU，它只认寄存器和总线。中间经过系统总线的数据线、地址线、控制线，连到设备控制器。设备控制器负责翻译 CPU 的命令、替 CPU 看着设备，硬盘控制器、显卡、网卡都是它。右边一个控制器可以挂多台同类型设备，比如磁盘和打印机。CPU 只管控制器，不用知道设备细节。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">它在 I/O 系统里的位置：CPU 和设备之间必须有它</text>
+      <rect x="30" y="40" width="104" height="52" rx="7" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="82" y="71" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--brand-ink);font-weight:800">CPU</text>
+      <text x="82" y="88" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">只认寄存器和总线</text>
+      <rect x="164" y="48" width="176" height="36" rx="5" style="fill:color-mix(in srgb, var(--muted) 10%, var(--surface));stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="252" y="64" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">系统总线</text>
+      <text x="252" y="78" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--faint);font-weight:700">数据 · 地址 · 控制</text>
+      <path d="M 134 66 H 154" style="fill:none;stroke:var(--brand);stroke-width:1.7"/><polygon points="162,66 154,61.5 154,70.5" style="fill:var(--brand)"/>
+      <path d="M 342 66 H 372" style="fill:none;stroke:var(--muted);stroke-width:1.7"/><polygon points="380,66 372,61.5 372,70.5" style="fill:var(--muted)"/>
+      <rect x="382" y="30" width="212" height="72" rx="8" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.8"/>
+      <text x="488" y="58" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">设备控制器</text>
+      <text x="488" y="78" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:700">翻译 CPU 的命令，替 CPU 看着设备</text>
+      <text x="488" y="94" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">（硬盘控制器 / 显卡 / 网卡都是它）</text>
+      <path d="M 596 52 H 632" style="fill:none;stroke:var(--rose);stroke-width:1.7"/><polygon points="640,52 632,47.5 632,56.5" style="fill:var(--rose)"/>
+      <path d="M 596 92 H 632" style="fill:none;stroke:var(--rose);stroke-width:1.7"/><polygon points="640,92 632,87.5 632,96.5" style="fill:var(--rose)"/>
+      <rect x="642" y="32" width="120" height="40" rx="6" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="702" y="57" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">磁盘</text>
+      <rect x="642" y="74" width="120" height="40" rx="6" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="702" y="99" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">打印机</text>
+      <text x="778" y="52" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">一个控制器可以挂</text>
+      <text x="778" y="70" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">多台同类型设备</text>
+      <text x="778" y="96" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">CPU 只管控制器，</text>
+      <text x="778" y="114" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">不用知道设备细节</text>
+    </svg>
+    <div class="figcap"><strong>控制器是「设备侧的执行者」</strong>：CPU 只发一条命令，<b>怎么驱动电机、怎么寻道、怎么校验</b>全在控制器里 —— 所以换块硬盘，CPU 的代码一行不用改。</div>
+  </div>
+
+  <div class="sec a">② 它里面长什么样：两头的接口 + 中间的 I/O 逻辑</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="设备控制器内部结构，两头的接口加中间的输入输出逻辑。左边的与 CPU 的接口里有三个寄存器：数据寄存器 DR 暂存要传的数据，控制寄存器 CR 存 CPU 发来的命令，状态寄存器 SR 存设备当前状态，CPU 靠它们操作控制器。中间是输入输出逻辑，也叫控制逻辑，是整个控制器的大脑，负责命令译码、地址译码、时序控制，识别 CPU 的命令和地址并指挥其余部分。右边是与设备的接口，三组信号一路线缆接出去：数据信号是设备和控制器之间的内容，控制信号是控制器发给设备的启动、停止、读写，状态信号是设备返回给控制器的忙、闲、就绪、故障。工作流程是 CPU 写控制寄存器发命令，输入输出逻辑译码，通过设备侧控制信号让设备动起来，数据经数据寄存器搬运，状态写进状态寄存器供 CPU 读。注意数据寄存器只有一组，但控制器可能管着多台设备，所以它一次只能服务一台，这是串行的根源。">
+      <rect x="20" y="16" width="1000" height="232" rx="10" style="fill:color-mix(in srgb, var(--rose) 4%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="40" y="40" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">设备控制器内部：两头的接口 + 中间的 I/O 逻辑</text>
+      <rect x="40" y="56" width="300" height="140" rx="7" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.4"/>
+      <text x="60" y="76" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">与 CPU 的接口</text>
+      <text x="60" y="92" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">三个寄存器，CPU 靠它们操作控制器</text>
+      <rect x="60" y="97" width="260" height="24" rx="4" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1"/>
+      <text x="72" y="112" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">数据寄存器 DR</text>
+      <text x="196" y="112" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">暂存要传的数据</text>
+      <rect x="60" y="127" width="260" height="24" rx="4" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1"/>
+      <text x="72" y="142" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">控制寄存器 CR</text>
+      <text x="196" y="142" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">存 CPU 发来的命令</text>
+      <rect x="60" y="157" width="260" height="24" rx="4" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1"/>
+      <text x="72" y="172" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">状态寄存器 SR</text>
+      <text x="196" y="172" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">存设备当前状态</text>
+      <rect x="384" y="80" width="256" height="92" rx="7" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.4"/>
+      <text x="512" y="102" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">I/O 逻辑（控制逻辑）</text>
+      <text x="512" y="122" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">整个控制器的「大脑」</text>
+      <text x="512" y="142" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">命令译码 · 地址译码 · 时序控制</text>
+      <text x="512" y="160" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">识别 CPU 的命令和地址，指挥其余部分</text>
+      <rect x="684" y="56" width="316" height="140" rx="7" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.4"/>
+      <text x="704" y="76" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">与设备的接口</text>
+      <text x="704" y="92" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">三组信号，一路线缆接出去</text>
+      <rect x="704" y="97" width="276" height="24" rx="4" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1"/>
+      <text x="716" y="112" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">数据信号</text>
+      <text x="790" y="112" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">设备 ↔ 控制器的内容</text>
+      <rect x="704" y="127" width="276" height="24" rx="4" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1"/>
+      <text x="716" y="142" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">控制信号</text>
+      <text x="790" y="142" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">控制器→设备：启动 / 停止 / 读写</text>
+      <rect x="704" y="157" width="276" height="24" rx="4" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1"/>
+      <text x="716" y="172" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">状态信号</text>
+      <text x="790" y="172" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">设备→控制器：忙 / 闲 / 就绪 / 故障</text>
+      <path d="M 342 126 H 372" style="fill:none;stroke:var(--brand);stroke-width:1.7"/><polygon points="380,126 372,121.5 372,130.5" style="fill:var(--brand)"/>
+      <path d="M 642 126 H 672" style="fill:none;stroke:var(--rose);stroke-width:1.7"/><polygon points="680,126 672,121.5 672,130.5" style="fill:var(--rose)"/>
+      <text x="40" y="210" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">CPU 写 CR 发命令 → I/O 逻辑译码 → 通过设备侧控制信号让设备动起来 → 数据经 DR 搬运 → 状态写进 SR 供 CPU 读</text>
+      <text x="40" y="232" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">注意：数据寄存器只有一组，但控制器可能管着多台设备 —— 所以它一次只能服务一台，这是「串行」的根源。</text>
+    </svg>
+    <div class="figcap"><strong>三个寄存器就是 CPU 的「操作面板」</strong>：<b>写 CR</b> 下命令、<b>搬 DR</b> 传数据、<b>读 SR</b> 看状态 —— CPU 对 I/O 的全部操作，本质就是读写这三个寄存器。</div>
+  </div>
+
+  <div class="sec t">③ 六个功能，分别靠哪块实现</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>功能</th><th>靠什么实现</th><th>具体做什么</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>接收和识别命令</b></td><td><b>控制寄存器 + 命令译码器</b></td><td>接收 CPU 发来的读/写/寻道等命令，<b>译码</b>后送到控制器内相应部件</td></tr>
+      <tr><td class="lv"><b>地址识别</b></td><td><b>地址译码器</b></td><td>识别 CPU 给出的地址，判断「这次是不是在叫我」；被选中才响应</td></tr>
+      <tr><td class="lv"><b>数据交换</b></td><td><b>数据寄存器 DR</b></td><td>在 <b>CPU（或内存）与设备</b>之间搬数据；DMA 方式下则直接在内存与设备之间搬</td></tr>
+      <tr><td class="lv"><b>数据缓冲</b></td><td><b>数据寄存器 DR</b></td><td><b>弥合速度差</b>：设备慢、总线快，先攒在 DR 里再一次性交出去</td></tr>
+      <tr><td class="lv"><b>标识和报告状态</b></td><td><b>状态寄存器 SR</b></td><td>记录设备的<b>忙 / 闲 / 就绪 / 故障</b>，供 CPU 读取判断（轮询就是反复读它）</td></tr>
+      <tr><td class="lv"><b>差错控制</b></td><td><b>校验电路 + 状态位</b></td><td>对传输的数据做<b>校验</b>，发现错误就置位状态位、报告 CPU</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 输入输出系统 · 设备控制器</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

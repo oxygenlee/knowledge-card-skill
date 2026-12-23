@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · I/O 控制方式</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">输入输出系统</span>
+      <span class="pill ghost">核心知识点 · I/O 控制方式</span>
+    </div>
+    <h1 class="title">四种 I/O 控制方式：谁在搬数据</h1>
+    <p class="subtitle">四种方式一路演进，变的始终只有一件事 —— 谁在搬数据、CPU 干预到什么程度。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> 前两种<b>数据要经过 CPU</b> → 传输单位是<b>字</b>；后两种<b>设备 ↔ 内存直传</b> → 单位是<b>块</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>CPU 干预频率：极高 → 高 → 中 → 低</b>，这就是四种方式的排序依据</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> <b>分界线在 DMA</b>：从它开始，数据才不走 CPU，走<b>系统总线</b>直接进内存</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> <b>通道 = 弱鸡版 CPU</b>，<b>通道程序 = 任务清单</b>；它自己跑完才打断 CPU</div>
+    </div>
+  </div>
+
+  <div class="sec">① 四种方式：数据怎么走、谁在指挥</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四种输入输出控制方式的数据通路对比。第一种程序直接控制：CPU 在中间，设备的数据先到 CPU 再进内存，传输单位是字，CPU 要不停轮询所以干预频率极高。第二种中断驱动：数据同样经过 CPU，传输单位是字，但不用轮询，完成后设备发中断，干预频率高。第三种 DMA：数据不经过 CPU，由 DMA 控制器指挥，设备和内存直传，传输单位是块，干预频率中等。第四种通道控制：同样直传，由通道指挥，传输单位是一组块，干预频率低。前两种要经过 CPU 所以单位是字，后两种设备和内存直接打交道所以单位是块，这条分界线就是 DMA。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">四种方式，变的是「数据怎么走」和「谁在指挥」</text>
+      <text x="24" y="46" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink);font-weight:800">① 程序直接控制</text>
+      <text x="24" y="62" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--faint);font-weight:700">CPU 忙等</text>
+      <rect x="176" y="30" width="82" height="26" rx="5" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="217" y="47" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">设备</text>
+      <rect x="308" y="30" width="86" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="351" y="47" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">CPU</text>
+      <path d="M 260 43 H 298" style="fill:none;stroke:var(--brand);stroke-width:1.7"/><polygon points="306,43 298,38.5 298,47.5" style="fill:var(--brand)"/>
+      <path d="M 396 43 H 420" style="fill:none;stroke:var(--brand);stroke-width:1.7"/><polygon points="428,43 420,38.5 420,47.5" style="fill:var(--brand)"/>
+      <rect x="430" y="30" width="82" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="471" y="47" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">内存</text>
+      <text x="536" y="47" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">单位：字</text>
+      <rect x="700" y="38" width="165" height="10" rx="5" style="fill:color-mix(in srgb, var(--brand) 95%, var(--surface))"/>
+      <text x="890" y="47" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:800">CPU 干预：极高</text>
+      <text x="24" y="98" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink);font-weight:800">② 中断驱动</text>
+      <text x="24" y="114" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--faint);font-weight:700">CPU 被打断</text>
+      <rect x="176" y="82" width="82" height="26" rx="5" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="217" y="99" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">设备</text>
+      <rect x="308" y="82" width="86" height="26" rx="5" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="351" y="99" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">CPU</text>
+      <path d="M 260 95 H 298" style="fill:none;stroke:var(--brand);stroke-width:1.7"/><polygon points="306,95 298,90.5 298,99.5" style="fill:var(--brand)"/>
+      <path d="M 396 95 H 420" style="fill:none;stroke:var(--brand);stroke-width:1.7"/><polygon points="428,95 420,90.5 420,99.5" style="fill:var(--brand)"/>
+      <rect x="430" y="82" width="82" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="471" y="99" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">内存</text>
+      <text x="536" y="99" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">单位：字</text>
+      <rect x="700" y="90" width="108" height="10" rx="5" style="fill:color-mix(in srgb, var(--brand) 75%, var(--surface))"/>
+      <text x="890" y="99" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:800">CPU 干预：高</text>
+      <text x="24" y="150" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink);font-weight:800">③ DMA</text>
+      <text x="24" y="166" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:700">DMA 控制器接管总线</text>
+      <rect x="176" y="134" width="82" height="26" rx="5" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="217" y="151" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">设备</text>
+      <text x="350" y="132" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">由 DMA 控制器指挥</text>
+      <path d="M 260 147 H 420" style="fill:none;stroke:var(--teal);stroke-width:1.7"/><polygon points="428,147 420,142.5 420,151.5" style="fill:var(--teal)"/>
+      <rect x="430" y="134" width="82" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="471" y="151" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">内存</text>
+      <text x="536" y="151" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">单位：块</text>
+      <rect x="700" y="142" width="58" height="10" rx="5" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <text x="890" y="151" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:800">CPU 干预：中</text>
+      <text x="24" y="202" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink);font-weight:800">④ 通道控制</text>
+      <text x="24" y="218" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:700">通道执行通道程序</text>
+      <rect x="176" y="186" width="82" height="26" rx="5" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="217" y="203" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">设备</text>
+      <text x="350" y="184" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">由通道指挥</text>
+      <path d="M 260 199 H 420" style="fill:none;stroke:var(--teal);stroke-width:1.7"/><polygon points="428,199 420,194.5 420,203.5" style="fill:var(--teal)"/>
+      <rect x="430" y="186" width="82" height="26" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="471" y="203" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">内存</text>
+      <text x="536" y="203" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">单位：一组块</text>
+      <rect x="700" y="194" width="26" height="10" rx="5" style="fill:color-mix(in srgb, var(--brand) 35%, var(--surface))"/>
+      <text x="890" y="203" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:800">CPU 干预：低</text>
+      <text x="20" y="240" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">前两种要经过 CPU（所以单位是「字」），后两种设备直接和内存打交道（所以单位是「块」）—— 这条分界线就是 DMA。</text>
+    </svg>
+    <div class="figcap"><strong>看中间那一列就够</strong>：前两行数据要<b>穿过 CPU</b>（所以一次只能搬一个字），后两行数据<b>绕过 CPU</b>（所以一次能搬一块、一组块）。<b>CPU 的位置从「通道」变成了「旁边看」。</b></div>
+  </div>
+
+  <div class="sec a">② 一次读/写到底怎么完成</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>方式</th><th>CPU 发完命令之后</th><th>单位</th><th>主要代价</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>程序直接控制</b></td><td>CPU <b>不停轮询</b>设备状态，一到位就自己搬</td><td><b>字</b></td><td><b>CPU 长期忙等</b>，利用率极低</td></tr>
+      <tr><td class="lv"><b>中断驱动</b></td><td>CPU <b>去做别的事</b>，这次完成后<b>设备控制器发中断</b>把它叫回来</td><td><b>字</b></td><td><b>搬一个字就中断一次</b>，中断太频繁，切换开销吃不消</td></tr>
+      <tr><td class="lv"><b>DMA</b></td><td>CPU 只发<b>一条命令</b>，之后<b>DMA 控制器接管总线</b>搬完，最后发一次中断</td><td><b>块</b></td><td>一次只能读写<b>一段连续</b>的块，<b>不能跨区</b></td></tr>
+      <tr><td class="lv"><b>通道控制</b></td><td>CPU 发命令并交一批<b>通道程序</b>，通道<b>自己取指执行</b>，跑完才中断</td><td><b>一组块</b></td><td>要<b>专门的通道硬件</b>，实现最复杂</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ DMA 靠什么脱离 CPU，通道又是什么</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 184" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DMA 控制器里的四个寄存器，以及通道是什么。DMA 控制器的四个寄存器是：CR 命令与状态寄存器，存 CPU 发来的输入输出命令和设备当前状态；MAR 内存地址寄存器，输入时表示数据要放到内存的哪个地址，输出时表示从哪个地址取；DC 数据计数寄存器，表示还要搬多少个字节，搬完就发中断；DR 数据缓冲寄存器，暂存搬运途中的数据。右边说明通道是什么：通道等于弱鸡版 CPU，它自己会取指令、执行、存状态，但只会执行输入输出那几条指令；通道程序就是给它的任务清单，CPU 一次交一整批块要搬的清单，通道自己跑完，最后才打断 CPU。">
+      <rect x="20" y="20" width="620" height="150" rx="8" style="fill:color-mix(in srgb, var(--rose) 5%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="38" y="42" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">DMA 控制器里就四个寄存器（DMA 方式能脱离 CPU 全靠它们）</text>
+      <text x="38" y="58" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--rose-ink);font-weight:800">CR</text>
+      <text x="80" y="58" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink);font-weight:800">命令 / 状态</text>
+      <text x="186" y="58" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">CPU 发来的 I/O 命令、设备当前状态</text>
+      <text x="38" y="85" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--rose-ink);font-weight:800">MAR</text>
+      <text x="80" y="85" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink);font-weight:800">内存地址</text>
+      <text x="186" y="85" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">数据要放到内存的哪个地址（输入）/ 从哪取（输出）</text>
+      <text x="38" y="112" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--rose-ink);font-weight:800">DC</text>
+      <text x="80" y="112" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink);font-weight:800">数据计数</text>
+      <text x="186" y="112" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">还要搬多少个字节 —— 搬完就发中断</text>
+      <text x="38" y="139" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--rose-ink);font-weight:800">DR</text>
+      <text x="80" y="139" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink);font-weight:800">数据缓冲</text>
+      <text x="186" y="139" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">搬运途中数据的暂存处</text>
+      <rect x="660" y="20" width="360" height="150" rx="8" style="fill:color-mix(in srgb, var(--brand) 5%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="676" y="42" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--brand-ink);font-weight:800">通道 = 弱鸡版 CPU</text>
+      <text x="676" y="66" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">它自己会取指令、执行、存状态，</text>
+      <text x="676" y="84" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">但只会执行 I/O 那几条指令。</text>
+      <text x="676" y="110" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">通道程序 = 给它的「任务清单」</text>
+      <text x="676" y="128" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">CPU 一次交一整批块要搬的清单，</text>
+      <text x="676" y="146" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">通道自己跑完，最后才打断 CPU。</text>
+    </svg>
+    <div class="figcap"><strong>两个「谁干活」的答案</strong>：<b>DMA 控制器</b>负责<b>搬</b>（自己算地址、自己计数、搬完喊人）；<b>通道</b>负责<b>指挥</b>（它会跑程序，能一次指挥一整批块的搬运）。所以通道比 DMA 又高一级 —— <b>DMA 只会搬，通道会「安排怎么搬」</b>。</div>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 输入输出系统 · I/O 控制方式</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

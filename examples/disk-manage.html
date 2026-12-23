@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 磁盘管理与固态硬盘</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">输入输出 · 磁盘</span>
+      <span class="pill ghost">核心知识点 · 管理与 SSD</span>
+    </div>
+    <h1 class="title">磁盘的管理与固态硬盘：三道工序，一个换代</h1>
+    <p class="subtitle">机械盘的顺序是「写扇区 → 切分区 → 建文件系统」；SSD 则把这三件事全换了一套玩法。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);transform:none;margin:10px 0 11px;border-top:1px solid color-mix(in srgb, var(--rose) 30%, transparent)"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> 三道工序：<b>低级格式化（划扇区）→ 分区 → 逻辑格式化（建文件系统）</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>引导块</b>放完整的自举程序，ROM 里只放一小段「装入程序」</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> SSD <b>按页读写、按块擦除</b>；<b>改一页要搬整块</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> <b>磨损均衡</b>：让擦除次数摊平，否则某块先坏</div>
+    </div>
+  </div>
+
+  <div class="sec">① 磁盘初始化：盘面上一层层在发生什么</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="磁盘初始化四个阶段，全部用侧视图，但顶面画成能看到扇形的椭圆。第一阶段一块新盘，磁面上什么都没划。第二阶段低级格式化，把每个柱面的顶面切成一个个楔形扇区，其中一块被高亮标成一个扇区。第三阶段分区，按柱面把整摞柱面上下分成 C 盘 D 盘 E 盘三段。第四阶段逻辑格式化，分区里建立根目录和空闲块表。关键点是分区按柱面分所以是上下分段，扇区是柱面顶面上切出的楔形，所以画在顶面椭圆上。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">全部侧视 —— 但把「顶面」画成一个能看到扇形的椭圆（斜俯视）</text>
+      <rect x="20" y="34" width="210" height="196" rx="9" style="fill:color-mix(in srgb, var(--line-strong) 5%, var(--surface));stroke:var(--line-strong);stroke-width:1.5"/>
+      <path d="M 69 122 A 56 13 0 0 0 181 122 V 107 A 56 13 0 0 1 69 107 Z" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <path d="M 69 107 A 56 13 0 0 0 181 107" style="fill:none;stroke:var(--line-strong);stroke-width:1.3"/>
+      <path d="M 69 107 A 56 13 0 0 0 181 107 V 92 A 56 13 0 0 1 69 92 Z" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <path d="M 69 92 A 56 13 0 0 0 181 92" style="fill:none;stroke:var(--line-strong);stroke-width:1.3"/>
+      <path d="M 69 92 A 56 13 0 0 0 181 92 V 77 A 56 13 0 0 1 69 77 Z" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <path d="M 69 77 A 56 13 0 0 0 181 77" style="fill:none;stroke:var(--line-strong);stroke-width:1.3"/>
+      <path d="M 69 77 A 56 13 0 0 0 181 77 V 62 A 56 13 0 0 1 69 62 Z" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <path d="M 69 62 A 56 13 0 0 0 181 62" style="fill:none;stroke:var(--line-strong);stroke-width:1.3"/>
+      <ellipse cx="125" cy="62" rx="56" ry="13" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+      <text x="125" y="168" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">一块新盘</text>
+      <text x="125" y="188" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">磁面上什么都没划</text>
+      <text x="125" y="210" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">→ 产出：（啥也没有）</text>
+      <rect x="285" y="34" width="210" height="196" rx="9" style="fill:color-mix(in srgb, var(--amber) 5%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <path d="M 334 122 A 56 13 0 0 0 446 122 V 107 A 56 13 0 0 1 334 107 Z" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 334 107 A 56 13 0 0 0 446 107" style="fill:none;stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 334 107 A 56 13 0 0 0 446 107 V 92 A 56 13 0 0 1 334 92 Z" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 334 92 A 56 13 0 0 0 446 92" style="fill:none;stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 334 92 A 56 13 0 0 0 446 92 V 77 A 56 13 0 0 1 334 77 Z" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 334 77 A 56 13 0 0 0 446 77" style="fill:none;stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 334 77 A 56 13 0 0 0 446 77 V 62 A 56 13 0 0 1 334 62 Z" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 334 62 A 56 13 0 0 0 446 62" style="fill:none;stroke:var(--amber);stroke-width:1.3"/>
+      <ellipse cx="390" cy="62" rx="56" ry="13" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.5"/>
+      <path d="M 390 62 L 446.0 62.0" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 62 L 429.6 71.2" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 62 L 390.0 75.0" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 62 L 350.4 71.2" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 62 L 334.0 62.0" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 62 L 350.4 52.8" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 62 L 390.0 49.0" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 62 L 429.6 52.8" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 62 L 414.5 50.3 A 56 13 0 0 1 440.3 56.3 Z" style="fill:color-mix(in srgb, var(--rose) 45%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="424" y="46" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">一个扇区</text>
+      <path d="M 420 49 L 430 56" style="stroke:var(--rose);stroke-width:1"/>
+      <text x="390" y="168" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">① 低级格式化</text>
+      <text x="390" y="188" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">每个柱面切成很多扇区</text>
+      <text x="390" y="210" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--amber-ink);font-weight:800">→ 产出一堆标准扇区</text>
+      <rect x="550" y="34" width="210" height="196" rx="9" style="fill:color-mix(in srgb, var(--brand) 5%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <path d="M 599 122 A 56 13 0 0 0 711 122 V 107 A 56 13 0 0 1 599 107 Z" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 599 107 A 56 13 0 0 0 711 107" style="fill:none;stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 599 107 A 56 13 0 0 0 711 107 V 92 A 56 13 0 0 1 599 92 Z" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 599 92 A 56 13 0 0 0 711 92" style="fill:none;stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 599 92 A 56 13 0 0 0 711 92 V 77 A 56 13 0 0 1 599 77 Z" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 599 77 A 56 13 0 0 0 711 77" style="fill:none;stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 599 77 A 56 13 0 0 0 711 77 V 62 A 56 13 0 0 1 599 62 Z" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <path d="M 599 62 A 56 13 0 0 0 711 62" style="fill:none;stroke:var(--brand);stroke-width:1.3"/>
+      <ellipse cx="655" cy="62" rx="56" ry="13" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.5"/>
+      <path d="M 599 62 A 56 13 0 0 0 711 62" style="fill:color-mix(in srgb, var(--brand) 22%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <path d="M 599 77 A 56 13 0 0 0 711 77" style="fill:color-mix(in srgb, var(--brand) 22%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <path d="M 599 92 A 56 13 0 0 0 711 92" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 599 107 A 56 13 0 0 0 711 107" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 599 122 A 56 13 0 0 0 711 122" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 719 54 V 85" style="stroke:var(--brand);stroke-width:1.6"/>
+      <text x="725" y="73.5" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--brand-ink);font-weight:800">C 盘</text>
+      <path d="M 719 84 V 115" style="stroke:var(--teal);stroke-width:1.6"/>
+      <text x="725" y="103.5" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">D 盘</text>
+      <path d="M 719 114 V 136" style="stroke:var(--amber);stroke-width:1.6"/>
+      <text x="725" y="129" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--amber-ink);font-weight:800">E 盘</text>
+      <text x="655" y="168" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--brand-ink);font-weight:800">② 分区</text>
+      <text x="655" y="188" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">按柱面分成 C / D / E</text>
+      <text x="655" y="210" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--brand-ink);font-weight:800">→ 产出三个独立分区</text>
+      <rect x="815" y="34" width="210" height="196" rx="9" style="fill:color-mix(in srgb, var(--teal) 5%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <path d="M 864 122 A 56 13 0 0 0 976 122 V 107 A 56 13 0 0 1 864 107 Z" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 864 107 A 56 13 0 0 0 976 107" style="fill:none;stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 864 107 A 56 13 0 0 0 976 107 V 92 A 56 13 0 0 1 864 92 Z" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 864 92 A 56 13 0 0 0 976 92" style="fill:none;stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 864 92 A 56 13 0 0 0 976 92 V 77 A 56 13 0 0 1 864 77 Z" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 864 77 A 56 13 0 0 0 976 77" style="fill:none;stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 864 77 A 56 13 0 0 0 976 77 V 62 A 56 13 0 0 1 864 62 Z" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 864 62 A 56 13 0 0 0 976 62" style="fill:none;stroke:var(--teal);stroke-width:1.3"/>
+      <ellipse cx="920" cy="62" rx="56" ry="13" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.5"/>
+      <rect x="934" y="66" width="74" height="56" rx="3" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.2"/>
+      <text x="946" y="82" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">／</text>
+      <text x="954" y="96" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--ink-2);font-weight:700">bin</text>
+      <text x="954" y="110" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--ink-2);font-weight:700">etc</text>
+      <rect x="934" y="128" width="74" height="20" rx="3" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1"/>
+      <text x="971" y="142" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--teal-ink);font-weight:800">空闲块表</text>
+      <text x="920" y="168" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">③ 逻辑格式化</text>
+      <text x="920" y="188" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">分区里建目录和空闲表</text>
+      <text x="920" y="210" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">→ 产出文件系统</text>
+      <path d="M 234 128 H 272" style="fill:none;stroke:var(--muted);stroke-width:2"/><polygon points="280,128 272,123 272,133" style="fill:var(--muted)"/>
+      <path d="M 499 128 H 537" style="fill:none;stroke:var(--muted);stroke-width:2"/><polygon points="545,128 537,123 537,133" style="fill:var(--muted)"/>
+      <path d="M 764 128 H 802" style="fill:none;stroke:var(--muted);stroke-width:2"/><polygon points="810,128 802,123 802,133" style="fill:var(--muted)"/>
+      <text x="20" y="250" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">关键：分区按「柱面」分 → 上下分段；扇区是柱面顶面上切出的「楔形」→ 所以画在顶面的椭圆上。</text>
+      <text x="20" y="270" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">引导块：ROM 放一小段自举装入程序，完整自举程序在磁盘引导块（0 号块）。坏块：简单磁盘标记，复杂磁盘用「坏块链 + 备用扇区」替换。</text>
+    </svg>
+    <div class="figcap"><strong>最容易混的是「格式化」到底指哪一步</strong>：平时说的「格式化 D 盘」= <b>③ 逻辑格式化</b>（重建文件系统），<b>不动分区表、也不重划扇区</b>。</div>
+  </div>
+
+  <div class="sec a">② 固态硬盘：结构完全不一样</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 164" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="固态硬盘的结构。最左边是闪存翻译层，负责把逻辑块号翻译成对应的物理页，用电路定位不移动任何部件。右边是多个闪存芯片，每个芯片包含多个块，每个块包含多个页。读写以页为单位，相当于机械硬盘的扇区；擦除以块为单位，擦干净后每页可以写一次、读无限次；要改一个已经写过的页，必须把整块搬走。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">SSD 的结构：翻译层 → 芯片 → 块 → 页（和机械硬盘不是一回事）</text>
+      <rect x="20" y="30" width="200" height="120" rx="8" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="120" y="54" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">闪存翻译层</text>
+      <path d="M 32 62 H 208" style="stroke:var(--brand);stroke-width:1;opacity:.35"/>
+      <text x="120" y="84" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:700">把逻辑块号翻译成</text>
+      <text x="120" y="102" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:700">对应的物理页</text>
+      <text x="120" y="132" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">用电路定位，不移动任何东西</text>
+      <path d="M 224 90 H 244" style="fill:none;stroke:var(--muted);stroke-width:1.8"/><polygon points="252,90 244,85.5 244,94.5" style="fill:var(--muted)"/>
+      <rect x="260" y="34" width="184" height="116" rx="7" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="352" y="52" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">闪存芯片 1</text>
+      <rect x="272" y="60" width="160" height="38" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.1"/>
+      <text x="280" y="75" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">块 1</text>
+      <rect x="316" y="68" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="338" y="68" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="360" y="68" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="382" y="68" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="404" y="68" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="280" y="91" text-anchor="start" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">页</text>
+      <rect x="272" y="104" width="160" height="38" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.1"/>
+      <text x="280" y="119" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">块 2</text>
+      <rect x="316" y="112" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="338" y="112" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="360" y="112" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="382" y="112" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="404" y="112" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="280" y="135" text-anchor="start" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">页</text>
+      <rect x="460" y="34" width="184" height="116" rx="7" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="552" y="52" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">闪存芯片 2</text>
+      <rect x="472" y="60" width="160" height="38" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.1"/>
+      <text x="480" y="75" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">块 1</text>
+      <rect x="516" y="68" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="538" y="68" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="560" y="68" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="582" y="68" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="604" y="68" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="480" y="91" text-anchor="start" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">页</text>
+      <rect x="472" y="104" width="160" height="38" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.1"/>
+      <text x="480" y="119" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">块 2</text>
+      <rect x="516" y="112" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="538" y="112" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="560" y="112" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="582" y="112" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="604" y="112" width="18" height="22" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="480" y="135" text-anchor="start" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">页</text>
+      <text x="690" y="60" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink);font-weight:800">读写以「页」为单位</text>
+      <text x="690" y="78" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">→ 相当于机械盘的「扇区」</text>
+      <text x="690" y="104" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">擦除以「块」为单位</text>
+      <text x="690" y="122" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">→ 擦干净后，每页可写 1 次、读无限次</text>
+      <text x="690" y="148" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">→ 改一个已写过的页，必须整块搬走</text>
+    </svg>
+    <div class="figcap"><strong>SSD 没有「磁头」这个部件</strong>：它的「寻址」是<b>电路直接定位</b>，所以没有寻道时间和旋转延迟 —— 这就是它比机械盘快一个数量级的根本原因。</div>
+  </div>
+
+  <div class="sec t">③ 两个必考对比</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>机械硬盘 HDD</th><th>固态硬盘 SSD</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>寻址方式</b></td><td><b>移动磁臂 + 旋转盘片</b>，有寻道和旋转延迟</td><td><b>电路直接定位</b>，<b>没有寻道和旋转延迟</b></td></tr>
+      <tr><td class="lv"><b>读写单位</b></td><td>扇区（512B）</td><td><b>页</b>（读/写）· <b>块</b>（擦除，块由多页组成）</td></tr>
+      <tr><td class="lv"><b>改写一个已写过的地方</b></td><td>直接覆盖即可</td><td><b>不能原地改</b> → 要把整块其他页复制到新块，再写入新页（<b>写放大</b>）</td></tr>
+      <tr><td class="lv"><b>寿命</b></td><td>扇区<b>不怕写次数多</b></td><td>一个块被擦除次数过多会<b>坏掉</b> → 需要<b>磨损均衡</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>磨损均衡</th><th>做法</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>动态磨损均衡</b></td><td>写入时<b>优先选「累计擦除次数少」的新块</b> —— 被动地避开老块</td></tr>
+      <tr><td class="lv"><b>静态磨损均衡</b></td><td>SSD <b>主动监测并迁移数据</b>：让老块只承担「读」为主的任务，新块承担更多的写 —— 主动地把磨损摊平</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 输入输出 · 磁盘管理与固态硬盘</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

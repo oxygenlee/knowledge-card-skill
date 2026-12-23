@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心底座 · 三种映射怎么定位</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统 · Cache</span>
+      <span class="pill ghost">核心底座 · 接「地址切分」</span>
+    </div>
+    <h1 class="title">三种映射的区别：索引指向「行」还是「组」</h1>
+    <p class="subtitle">映射方式只改一件事 —— <strong>索引那几位指向什么</strong>。指向「行」是直接映射，指向「组」是组相联，什么都不指是全相联。</p>
+  </div>
+
+  <div class="premise">
+    <span class="k">下面三行共用同一套前提</span>
+    <span class="dot">·</span><span>主存 <b>256 MB</b>（地址 <b>28 位</b>）</span>
+    <span class="dot">·</span><span>块 <b>64 B</b></span>
+    <span class="dot">·</span><span>Cache 数据区 <b>4 KB</b> = <b>64 行</b> × 64 B</span>
+  </div>
+
+  <div class="maps">
+
+    <div class="maprow">
+      <div class="top"><span class="name">直接映射</span><span class="idx">索引 = <b>Cache 行号</b>　Cache 共 64 行 → log₂64 = <b>6 位</b></span></div>
+      <div class="body">
+        <div class="addr">
+          <span class="tag" style="--w:16">Tag 16</span>
+          <span class="idx" style="--w:6">行号 6</span>
+          <span class="off" style="--w:6">偏移 6</span>
+        </div>
+        <div class="loc">
+          <div class="slot"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><span class="dots">…</span></div>
+          <div class="txt">索引值<b>本身就是行号</b> —— 一行一个索引，没得挑。</div>
+          <div class="cnt">只比 1 次</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="maprow">
+      <div class="top"><span class="name">全相联映射</span><span class="idx">索引 = <b>没有</b>　整块 Cache 只当一个格子 → <b>0 位</b></span></div>
+      <div class="body">
+        <div class="addr">
+          <span class="tag" style="--w:22">Tag 22</span>
+          <span class="off" style="--w:6">偏移 6</span>
+        </div>
+        <div class="loc">
+          <div class="slot"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><span class="dots">…</span></div>
+          <div class="txt">没有索引，<b>64 行全部平级</b> —— 只能逐行比 Tag。</div>
+          <div class="cnt">要比 64 次</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="maprow">
+      <div class="top"><span class="name">组相联（2 路）</span><span class="idx">索引 = <b>Cache 组号</b>　64 行 ÷ 2 路 = 32 组 → log₂32 = <b>5 位</b></span></div>
+      <div class="body">
+        <div class="addr">
+          <span class="tag" style="--w:17">Tag 17</span>
+          <span class="idx" style="--w:5">组号 5</span>
+          <span class="off" style="--w:6">偏移 6</span>
+        </div>
+        <div class="loc">
+          <div class="slot">
+            <span class="grp"><i></i><i></i></span>
+            <span class="grp on"><i class="t"></i><i class="t"></i></span>
+            <span class="grp"><i></i><i></i></span>
+            <span class="dots">…</span>
+          </div>
+          <div class="txt">索引先锁定<b>一组</b>（32 组中的某组，含 2 行），组内并行比。</div>
+          <div class="cnt">组内比 2 次</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="formula">
+    <span class="m">索引位数</span><span class="eq">=</span>
+    <span class="m">log₂（要定位的格子数）</span>
+  </div>
+  <div class="tip"><span class="b">区别只在「格子」怎么数</span><span>直接映射数<b>行</b>（64 个）→ 6 位；组相联数组（32 个）→ 5 位；全相联整块 Cache 就一个格子 → 0 位。</span></div><div class="foot">
+    <span>计算机组成原理 · 存储系统 · Cache 映射方式</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

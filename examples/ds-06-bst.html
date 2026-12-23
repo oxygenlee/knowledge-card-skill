@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 二叉排序树的定义与查找插入</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">数据结构</span>
+    <span class="pill">第7章 查找</span>
+    <span class="pill">7.3.1 二叉排序树</span>
+  </div>
+  <h1 class="title">二叉排序树：插入顺序决定形状</h1>
+  <p class="subtitle">中序一定有序，新结点一律落在叶子位置</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>中序</b>递增序列</span><span class="sep"></span><span class="item"><b>叶子</b>新结点的落点</span><span class="sep"></span><span class="item"><b>(n+1)/2</b>退化后的 ASL</span></div>
+
+<div class="sec">① 同一组关键字，两种插入顺序长出两棵形状不同的树</div>
+<div class="figure"><svg viewBox="0 0 1040 440" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="400" rx="16" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>
+<line x1="281.562689289663" y1="165.3644255919475" x2="198.43731071033702" y2="234.6355744080525" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="318.437310710337" y1="165.3644255919475" x2="401.562689289663" y2="234.6355744080525" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="167.65210186973937" y1="270.57983021710106" x2="132.34789813026063" y2="329.42016978289894" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="192.34789813026063" y1="270.57983021710106" x2="227.65210186973937" y2="329.42016978289894" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="433.7630962647199" y1="269.66156609245695" x2="476.2369037352801" y2="330.33843390754305" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="717.4377277603012" y1="153.41363673869324" x2="734.5622722396988" y2="166.58636326130676" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="769.4377277603012" y1="193.41363673869324" x2="786.5622722396988" y2="206.58636326130676" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="821.4377277603012" y1="233.41363673869324" x2="838.5622722396988" y2="246.58636326130676" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="873.4377277603012" y1="273.41363673869324" x2="890.5622722396988" y2="286.58636326130676" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="925.4377277603012" y1="313.41363673869324" x2="942.5622722396988" y2="326.58636326130676" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<circle cx="300" cy="150" r="24" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+<text x="300" y="156" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">45</text>
+<circle cx="180" cy="250" r="24" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+<text x="180" y="256" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">24</text>
+<circle cx="420" cy="250" r="24" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+<text x="420" y="256" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">68</text>
+<circle cx="120" cy="350" r="24" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+<text x="120" y="356" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">12</text>
+<circle cx="240" cy="350" r="24" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+<text x="240" y="356" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">37</text>
+<circle cx="490" cy="350" r="24" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+<text x="490" y="356" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">90</text>
+<circle cx="700" cy="140" r="22" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.8"/>
+<text x="700" y="146" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--rose-ink)">12</text>
+<circle cx="752" cy="180" r="22" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.8"/>
+<text x="752" y="186" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--rose-ink)">24</text>
+<circle cx="804" cy="220" r="22" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.8"/>
+<text x="804" y="226" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--rose-ink)">37</text>
+<circle cx="856" cy="260" r="22" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.8"/>
+<text x="856" y="266" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--rose-ink)">45</text>
+<circle cx="908" cy="300" r="22" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.8"/>
+<text x="908" y="306" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--rose-ink)">68</text>
+<circle cx="960" cy="340" r="22" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.8"/>
+<text x="960" y="346" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--rose-ink)">90</text>
+<text x="300" y="102" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--brand-ink)">插入序 45→24→68→12→37→90 ｜ 高度 3</text>
+<text x="836" y="102" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--rose-ink)">插入序 12→24→37→45→68→90（升序）｜ 高度 6</text></svg><div class="figcap">两棵树的结点值完全一样，差别只在插入顺序：左树中序仍是 12,24,37,45,68,90；右树被升序输入压成只有右孩子的单支树，高度 6、ASL = (1+2+3+4+5+6)/6 = 3.5。</div></div>
+
+<div class="sec t">② 定义、查找、插入三件事</div>
+<div class="kvs">
+  <div class="k">定义</div><div class="v">左子树上所有结点的关键字小于根、右子树上所有结点的关键字大于根，且左右子树本身也都是二叉排序树</div>
+  <div class="k">中序有序</div><div class="v">对它做中序遍历得到的是<b>递增序列</b> —— 反过来，检查一棵二叉树是否二叉排序树也是查中序</div>
+  <div class="k">查找</div><div class="v">从根开始：key 等于根即成功；key 偏小去左子树、偏大去右子树。比较次数 = 从根到命中结点的路径长度，不超过树高</div>
+  <div class="k">插入</div><div class="v">先按查找的规则走到空指针，再把新结点挂在那里 —— 所以<b>新结点一定是叶子</b>，插完不用移动别的结点</div>
+  <div class="k">重复关键字</div><div class="v">插入时 key 等于某个已有结点就直接返回失败、忽略它：{45,24,53,45,12,24} 建出来只有 <b>45,24,53,12</b> 四个结点</div>
+  <div class="k">树高即代价</div><div class="v">查找效率主要取决于树的高度：左右子树高度差的绝对值不超过 1 时，平均查找长度为 O(log₂n)；这正是平衡二叉树要保证的事</div>
+  <div class="k">存储</div><div class="v">一般用二叉链表：每个结点三个域 <code>lchild</code>、<code>data</code>、<code>rchild</code>；插入就是把某个空指针指向新结点，全程只改指针</div>
+  <div class="k">形态由谁定</div><div class="v">由<b>插入顺序</b>定：同样的关键字集合能生成不同的二叉排序树；而折半查找对应的判定树是唯一的</div>
+</div>
+
+<div class="sec a">③ 形状一歪，效率就掉下去</div>
+<div class="cols3">
+  <div class="px p4"><div class="bhead"><i>输入本来就有序</i><b>退化成单支树</b></div><span>递增序列每次只往右挂，树高被撑成 n，ASL 退化为 (n+1)/2；n 越大退化越狠。</span></div>
+  <div class="px p3"><div class="bhead"><i>表是静态的</i><b>用折半</b></div><span>只查不改时，有序顺序表加折半最快：判定树唯一、比较次数不超过 ⌈log₂(n+1)⌉。</span></div>
+  <div class="px p1"><div class="bhead"><i>表要频繁插删</i><b>用二叉排序树</b></div><span>插删只需改指针，平均 O(log₂n)；有序顺序表插删要挪动大量元素，代价 O(n)。</span></div>
+</div>
+
+<div class="foot">
+  <span>数据结构 · 查找 · 二叉排序树</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 目录操作</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件基础</span>
+      <span class="pill ghost">核心知识点 · 目录操作</span>
+    </div>
+    <h1 class="title">目录能做的六件事</h1>
+    <p class="subtitle">目录不是「文件夹图标」，它本身是一个文件 —— 所以它也有一整套自己的操作。</p>
+  </div>
+
+  <div class="sec">① 六种目录操作</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>操作</th><th>做了什么</th><th>典型系统调用</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>搜索</b></td><td>按名字在目录里找一条目录项，拿到 <b>inode 号</b></td><td>打开文件时自动做</td></tr>
+      <tr><td class="lv"><b>创建文件</b></td><td>在目录里<b>加一条目录项</b>，并分配一个 inode</td><td><code>open</code>（带 O_CREAT）/ <code>creat</code></td></tr>
+      <tr><td class="lv"><b>删除文件</b></td><td>删除那条目录项，<b>inode 链接计数 −1</b></td><td><code>unlink</code></td></tr>
+      <tr><td class="lv"><b>创建 / 删除目录</b></td><td>建一个空目录（自动含 <code>.</code> 和 <code>..</code>）；删除时<b>只能删空目录</b></td><td><code>mkdir</code> / <code>rmdir</code></td></tr>
+      <tr><td class="lv"><b>改名 / 移动</b></td><td>改目录项里的名字，或把它挪到另一个目录下</td><td><code>rename</code></td></tr>
+      <tr><td class="lv"><b>遍历</b></td><td>把目录里的目录项<b>一条条列出来</b></td><td><code>readdir</code></td></tr>
+      <tr><td class="lv"><b>链接</b></td><td>给同一个 inode <b>再挂一个名字</b></td><td><code>link</code> / <code>symlink</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec a">② 「空目录」其实不空</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="mkdir 之后空目录里其实已经有两条目录项。目录 /a 本身是一个文件，里面第一条是点，指向自己也就是 /a；第二条是点点，指向父目录也就是根目录。所以删一个目录之前必须先把它清空，rmdir 只能删空目录。而点和点点是系统自动加的，你删不掉，它们保证目录树能往上走。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">mkdir("/a") 之后，这个「空目录」里面其实已经有两条目录项</text>
+      <rect x="20" y="26" width="300" height="76" rx="7" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="170" y="46" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">目录 /a（它本身是一个文件）</text>
+      <rect x="32" y="56" width="276" height="18" rx="3" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1"/>
+      <text x="44" y="69" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--brand-ink);font-weight:800">「.」</text>
+      <text x="296" y="69" text-anchor="end" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">指向自己：/a</text>
+      <rect x="32" y="78" width="276" height="18" rx="3" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1"/>
+      <text x="44" y="91" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--brand-ink);font-weight:800">「..」</text>
+      <text x="296" y="91" text-anchor="end" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">指向父目录：/</text>
+      <path d="M 322 64 L 348 64" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="356,64 347,59 347,69" style="fill:var(--brand)"/>
+      <text x="370" y="56" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">所以删一个目录之前</text>
+      <text x="370" y="72" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">必须先把它清空</text>
+      <text x="370" y="88" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">（rmdir 只能删空目录）</text>
+      <text x="520" y="56" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">而「.」和「..」是系统自动加的，</text>
+      <text x="520" y="72" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">你删不掉 —— 它们保证目录树能往上走</text>
+    </svg>
+    <div class="figcap"><strong>为什么空目录还占一个块</strong>：因为它真的有内容 —— <code>.</code> 和 <code>..</code> 两条目录项。<b>这也是目录树能「往上走」的唯一依托</b>。</div>
+  </div>
+
+  <div class="sec t">③ link 与 unlink：改名字和删数据是两件事</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="link 和 unlink 的效果。执行 link 给同一个 inode 多挂一个名字后，目录项 /a/x 和 /b/y 都指向同一个 inode，链接计数 count 等于 2，inode 再指向磁盘上的文件数据。执行 unlink 删掉 /a/x 时，只是删掉那条目录项并让 count 从 2 变成 1，文件数据还在，/b/y 照样能打开。要再 unlink 掉 /b/y 让 count 归零，数据才真正被删除。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">link 多挂一个名字，unlink 只摘名字 —— 数据要等 count 归零才消失</text>
+      <rect x="20" y="30" width="180" height="34" rx="5" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="110" y="52" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">/a/x 的目录项</text>
+      <rect x="20" y="74" width="180" height="34" rx="5" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="110" y="96" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">/b/y 的目录项</text>
+      <rect x="300" y="30" width="220" height="78" rx="7" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.7"/>
+      <text x="410" y="54" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">同一个 inode</text>
+      <rect x="330" y="66" width="160" height="22" rx="4" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <text x="410" y="82" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--amber-ink);font-weight:800">链接计数 count = 2</text>
+      <text x="410" y="100" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">数据块地址</text>
+      <rect x="610" y="44" width="150" height="50" rx="6" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="685" y="66" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--amber-ink);font-weight:800">文件数据</text>
+      <text x="685" y="84" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">磁盘块</text>
+      <path d="M 202 47 L 288 47" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="296,47 287,42 287,52" style="fill:var(--brand)"/>
+      <path d="M 202 91 L 288 91" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="296,91 287,86 287,96" style="fill:var(--brand)"/>
+      <path d="M 522 69 L 598 69" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="606,69 597,64 597,74" style="fill:var(--teal)"/>
+      <text x="790" y="44" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">unlink("/a/x")</text>
+      <text x="790" y="62" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">→ 删 /a/x 目录项，count 2 → 1</text>
+      <text x="790" y="78" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">→ 数据还在，/b/y 照样能打开</text>
+      <text x="790" y="98" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">→ 再 unlink("/b/y") 才归零、才真删</text>
+    </svg>
+    <div class="figcap"><strong>这是硬链接的全部秘密</strong>：<b>名字和 inode 是分开的</b>。删名字只要 count 不归零，数据就一动不动。</div>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 目录操作改的是「目录项」</b>，不是改文件内容 —— 建删改名都是在动那张「名字 → inode 号」的表 ✓<br><b>② 空目录也有 2 条目录项</b>（<code>.</code> 和 <code>..</code>），所以它照样占空间 ✓<br><em><b>③ rmdir 只能删空目录</b>：目录里还有东西就必须先清空，否则目录树会断 ✓<br><b>④ unlink 不等于删数据</b>：它只摘名字，count 归零才真删 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 目录操作</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

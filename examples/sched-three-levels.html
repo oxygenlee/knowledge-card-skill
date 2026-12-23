@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 处理机的三级调度</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 处理机调度</span>
+      <span class="pill ghost">核心知识点 · 三级调度</span>
+    </div>
+    <h1 class="title">三级调度：高级调作业，中级调内存，低级调 CPU</h1>
+    <p class="subtitle">三级调度的区别只有一个准绳：它把谁、从哪、搬到哪。</p>
+  </div>
+
+  <div class="sec">① 三条搬运路线，画在同一张图上</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 244" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="处理机三级调度的搬运路线图：最上面一行是高级调度，把外存后备队列里的作业调入内存、建立进程；中间一行是中级调度，把挂起的进程和外存之间来回对换，重新调入内存变成就绪；最下面一行是低级调度，从内存的就绪队列里挑一个进程送上 CPU 运行。三行共用内存那一列，说明三级调度在内存上接力">
+      <text class="bd" x="340" y="16" text-anchor="middle" style="fill:var(--muted);font-weight:700">外存 / 挂起区</text>
+      <text class="bd" x="690" y="16" text-anchor="middle" style="fill:var(--muted);font-weight:700">内　存</text>
+      <text class="bd" x="950" y="16" text-anchor="middle" style="fill:var(--muted);font-weight:700">CPU</text>
+      <rect x="20" y="30" width="150" height="52" rx="9" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="95" y="62" text-anchor="middle" style="font-size:14px">① 高级调度</text>
+      <rect x="190" y="30" width="300" height="52" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="340" y="62" text-anchor="middle" style="font-size:13px">后备队列（作业）</text>
+      <rect x="540" y="30" width="300" height="52" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="690" y="62" text-anchor="middle" style="font-size:13px">就绪队列</text>
+      <rect x="20" y="108" width="150" height="52" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="95" y="140" text-anchor="middle" style="font-size:14px">② 中级调度</text>
+      <rect x="190" y="108" width="300" height="52" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="340" y="140" text-anchor="middle" style="font-size:13px">挂起队列</text>
+      <rect x="540" y="108" width="300" height="52" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="690" y="140" text-anchor="middle" style="font-size:13px">就绪队列（对换）</text>
+      <rect x="20" y="186" width="150" height="52" rx="9" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="95" y="218" text-anchor="middle" style="font-size:14px">③ 低级调度</text>
+      <rect x="540" y="186" width="300" height="52" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="690" y="218" text-anchor="middle" style="font-size:13px">就绪队列</text>
+      <rect x="880" y="186" width="140" height="52" rx="9" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="950" y="218" text-anchor="middle" style="font-size:13px">运行</text>
+      <path d="M 492 56 H 534" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="534,56 524,50 524,62" style="fill:var(--muted)"/>
+      <path d="M 492 134 H 534" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="534,134 524,128 524,140" style="fill:var(--muted)"/>
+      <polygon points="492,134 502,128 502,140" style="fill:var(--muted)"/>
+      <path d="M 842 212 H 874" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="874,212 864,206 864,218" style="fill:var(--muted)"/>
+    </svg>
+    <div class="figcap">三级调度<strong>不是三选一</strong>，而是<strong>同一个进程要走的三段路</strong>：先被①调进内存（成为进程），再被②在内存和外存之间来回换，最后被③送上 CPU。<strong>越往下越频繁</strong>。</div>
+  </div>
+
+  <div class="sec a">② 三级逐项对比</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>对比</th><th>① 高级调度</th><th>② 中级调度</th><th>③ 低级调度</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">别名</td><td>作业调度 · <b>长程</b></td><td>内存调度 · <b>中程</b></td><td>进程调度 · <b>短程</b></td></tr>
+      <tr><td class="lv">搬什么</td><td><b>作业</b>：外存 → 内存</td><td><b>挂起进程</b>：外存 ↔ 内存</td><td><b>就绪进程</b>：就绪队列 → CPU</td></tr>
+      <tr><td class="lv">状态怎么变</td><td><b>创建态 → 就绪态</b></td><td><b>挂起 ↔ 就绪</b></td><td><b>就绪态 → 运行态</b></td></tr>
+      <tr><td class="lv">频率 / 开销</td><td><b>最低</b> / 最大</td><td>中等</td><td><b>最高</b> / 最小</td></tr>
+      <tr><td class="lv">能不能没有</td><td>批处理系统才有</td><td>有<b>挂起</b>才有</td><td><b>必须有</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ 高级 vs 中级：最容易混的一对</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>对比</th><th>① 高级调度</th><th>② 中级调度</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">调的是谁</td><td>外存里的<b>作业</b>（<b>还没有 PCB</b>）</td><td><b>已有 PCB</b> 的进程（只是被挂起）</td></tr>
+      <tr><td class="lv">方向 / 次数</td><td><b>单向</b>：外存 → 内存，只一次</td><td><b>双向</b>：外存 ↔ 内存，可反复</td></tr>
+      <tr><td class="lv">到底做了什么</td><td><b>创建进程</b>：建 PCB、分配资源</td><td><b>只换内存映像</b>，PCB 一直留在内存</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="tip rose"><span class="b">④ 一句话分清</span><span>高级<b>挑谁进内存</b>、中级<b>把谁换回来</b>、低级<b>让谁上 CPU</b>。<br><b>只有低级调度是所有系统都必不可少的</b> —— 没有它，进程永远上不了 CPU。<br><em>分时 / 实时系统通常<b>没有高级调度</b>；引入<b>虚拟存储器</b>之后才需要中级调度。</em><br>换的是<b>身体</b>（内存映像），不换<b>身份证</b>（PCB）。</span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 处理机调度</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

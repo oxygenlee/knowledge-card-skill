@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · TCP 的特点</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.wall{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px;}
+.wall>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:17px 20px 18px;}
+.wall>div:nth-child(5){grid-column:span 2;}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px;}
+.bhead i{font-style:normal;font-size:17px;font-weight:900;color:var(--ink);line-height:1.35;}
+.bhead b{flex:0 0 auto;font-size:13.5px;font-weight:900;padding:4px 13px;border-radius:999px;line-height:1.35;white-space:nowrap;}
+.wall span{font-size:14.5px;color:var(--ink-2);line-height:1.62;}
+.p1 b{background:color-mix(in srgb, var(--teal) 14%, var(--surface));color:var(--teal-ink);border:1px solid var(--teal);}
+.p2 b{background:color-mix(in srgb, var(--amber) 15%, var(--surface));color:var(--amber-ink);border:1px solid var(--amber);}
+.p3 b{background:color-mix(in srgb, var(--brand) 12%, var(--surface));color:var(--brand-ink);border:1px solid var(--brand);}
+.p4 b{background:color-mix(in srgb, var(--rose) 12%, var(--surface));color:var(--rose-ink);border:1px solid var(--rose);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+<div class="head">
+<div class="pill-row">
+<span class="pill">计算机网络</span>
+<span class="pill teal">传输层</span>
+<span class="pill ghost">核心知识点 · TCP 的特点</span>
+</div>
+<h1 class="title">TCP 的五个特点，条条带代价</h1>
+<p class="subtitle">面向连接、一对一、可靠有序、全双工、面向字节流 —— 每一条都换来一笔开销。</p>
+</div>
+
+<div class="essence">
+<span class="tag">一句话</span>
+<p>TCP 是在 <em>不可靠的 IP</em> 上硬做可靠：<em class="g">序号、确认、重传、检验</em> 一起攒出来。</p>
+</div>
+
+<div class="sec">① 五条特点，右边是它要付的账</div>
+<div class="wall">
+<div class="p1">
+<div class="bhead"><i>面向连接</i><b>多一个 RTT</b></div>
+<span>传数据之前先建立连接、传完再释放，因此凭空多出建立和释放这两段开销。</span>
+</div>
+<div class="p2">
+<div class="bhead"><i>只能一对一</i><b>不广播不组播</b></div>
+<span>每条连接只认两个端点；要一对多、多对多，只能改用 UDP。</span>
+</div>
+<div class="p3">
+<div class="bhead"><i>可靠有序</i><b>要确认、要重传</b></div>
+<span>保证不差错、不丢失、不重复、按序到达 —— 靠序号、确认、重传、检验四件事凑出来。</span>
+</div>
+<div class="p4">
+<div class="bhead"><i>全双工</i><b>两端各一套缓存</b></div>
+<span>双方随时都能发，所以连接的两端都必须有发送缓存和接收缓存，用来暂存两个方向的数据。</span>
+</div>
+<div class="p1">
+<div class="bhead"><i>面向字节流</i><b>边界由它决定</b></div>
+<span>应用以大小不等的数据块与 TCP 交互，TCP 却把它们看成一串无结构的字节：块太长就切短、块太短就攒着，什么时候发、发多大，由通告窗口和当前拥塞程度决定，应用层数据块的边界不会被保留。</span>
+</div>
+</div>
+
+<div class="strip">
+<span class="label">三个常考数字</span>
+<span class="sep"></span>
+<span class="item">最小首部 <b>20 B</b></span>
+<span class="sep"></span>
+<span class="item">最长首部 <b>60 B</b></span>
+<span class="sep"></span>
+<span class="item">建立连接 <b>1 个 RTT</b></span>
+</div>
+
+<div class="foot">
+<span>计算机网络 · 传输层 · TCP 的特点</span>
+<span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 指令的三档权限</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">操作系统概述 · 运行环境</span>
+      <span class="pill ghost">核心知识点 · 特权 / 普通 / 陷入</span>
+    </div>
+    <h1 class="title">指令分三档：特权碰硬件、普通动数据、陷入管换态</h1>
+    <p class="subtitle"><strong>特权指令</strong>碰硬件、改全机状态，只能内核态跑；<strong>普通指令</strong>只动自己的数据；<strong>陷入指令</strong>最特殊 —— <strong>在用户态执行，却专为进内核态而生</strong>。</p>
+  </div>
+
+  <div class="sec">① 三档指令到底有哪些</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="指令分三档。左栏竖着排特权指令的四类，只能在内核态执行：有关输入输出设备如启动外设、IN 和 OUT；有关程序状态如置程序状态字、开关中断、设置中断屏蔽字；存取特殊寄存器如页表基址、时钟、TLB 和 Cache；其他如停机、清内存、切回用户态、设置中断向量。右栏上面是普通指令，取数存数、算术、逻辑、转移调用、压栈出栈，两边都能跑；下面是陷入指令 trap，在用户态执行，是唯一把 CPU 送进内核态的入口">
+      <rect class="bx bx-plain" x="40" y="20" width="556" height="196" rx="12" style="fill:color-mix(in srgb, var(--brand) 6%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.6"/>
+      <text class="zone-t" x="62" y="46">特 权 指 令 · 只 能 内 核 态</text>
+      <rect x="62" y="66" width="512" height="34" rx="8" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:color-mix(in srgb, var(--brand) 28%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="78" y="89">① 有关 I/O 设备 —— 启动外设 · IN / OUT</text>
+      <rect x="62" y="102" width="512" height="34" rx="8" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:color-mix(in srgb, var(--brand) 28%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="78" y="125">② 有关程序状态 —— 置 PSW · 开 / 关中断 · 设中断屏蔽字</text>
+      <rect x="62" y="138" width="512" height="34" rx="8" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:color-mix(in srgb, var(--brand) 28%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="78" y="161">③ 存取特殊寄存器 —— 页表基址 · 时钟 · TLB / Cache</text>
+      <rect x="62" y="174" width="512" height="34" rx="8" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:color-mix(in srgb, var(--brand) 28%, transparent);stroke-width:1.2"/>
+      <text class="mid" x="78" y="197">④ 其 他 —— 停机 · 清内存 · 切回用户态 · 设中断向量</text>
+      <rect class="bx bx-plain" x="616" y="20" width="384" height="92" rx="12" style="fill:color-mix(in srgb, var(--teal) 6%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.6"/>
+      <text class="zone-t" x="638" y="46">普 通 指 令 · 两 边 都 能 跑</text>
+      <text class="mid" x="638" y="76">取数 / 存数 · 算术 · 逻辑</text>
+      <text class="mid" x="638" y="100">转移 / 调用 · 压栈出栈</text>
+      <rect class="bx bx-plain" x="616" y="124" width="384" height="92" rx="12" style="fill:color-mix(in srgb, var(--amber) 6%, var(--surface));stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.6"/>
+      <text class="zone-t" x="638" y="150">陷 入 指 令 · 在 用 户 态 执 行</text>
+      <text class="mid" x="638" y="180">trap / 访管 —— 用户态执行</text>
+      <text class="mid" x="638" y="204">却把 CPU 送进内核态的唯一入口</text>
+    </svg>
+    <div class="figcap">左边四格就是教材给特权指令的划分 —— <strong>凡是会碰硬件、会改全机状态的，都不许用户程序碰</strong>。</div>
+  </div>
+
+  <div class="sec a">② 最容易归错档的几条，单独拎出来</div>
+  <div class="mod">
+  <div class="c6">
+    <div class="panel teal"><div class="pt">看着像特权，其实是普通指令</div>
+      <div class="pit">
+        <div class="pit-item"><span class="pit-num">1</span><b>取数 / 存数</b> —— 访问的是<b>自己地址空间</b>里的数据</div>
+        <div class="pit-item"><span class="pit-num">2</span><b>转移 / 子程序调用</b> —— 改的是<b>自己的 PC</b></div>
+        <div class="pit-item"><span class="pit-num">3</span><b>算术 / 逻辑 / 寄存器清零</b> —— 纯计算，谁的盘子都不动</div>
+      </div>
+    </div>
+  </div>
+  <div class="c6">
+    <div class="panel rose"><div class="pt">看着不起眼，其实是特权指令</div>
+      <div class="pit">
+        <div class="pit-item"><span class="pit-num">1</span><b>置 PSW、开 / 关中断</b> —— 一改就是<b>全机状态</b></div>
+        <div class="pit-item"><span class="pit-num">2</span><b>置时钟、停机</b> —— <b>直接碰硬件</b></div>
+        <div class="pit-item"><span class="pit-num">3</span><b>清内存、改页表基址</b> —— 动的是<b>别人的地盘</b></div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="sec r">③ 一条判据：拿到一条指令怎么归类</div>
+  <div class="strip">
+    <span class="label">看它碰什么</span>
+    <span class="sep"></span>
+    <span class="item">碰<b>硬件 / 全机状态</b> → 特权指令</span>
+    <span class="sep"></span>
+    <span class="item">只动<b>自己的数据</b> → 普通指令</span>
+    <span class="sep"></span>
+    <span class="item">在<b>用户态执行</b>、却<b>引发异常</b> → 陷入指令</span>
+  </div>
+
+  <div class="tip rose"><span class="b">分界线就一句话</span><span>问自己：<b>这条指令会不会碰到“别人也看得见的东西”</b> —— 会（硬件、PSW、中断屏蔽字、页表基址）就是<b>特权指令</b>，只能内核态跑；只动自己地址空间里的数据和通用寄存器，就是<b>普通指令</b>。<b>陷入指令</b>是唯一的例外。<br><em>它到底怎么起作用，见下一张《陷入指令 trap》。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 操作系统概述 · 运行环境</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

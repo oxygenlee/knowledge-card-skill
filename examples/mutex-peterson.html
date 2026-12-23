@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · Peterson 算法</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 进程互斥</span>
+      <span class="pill ghost">核心知识点 · Peterson 算法</span>
+    </div>
+    <h1 class="title">Peterson 算法：主动让权，四个里唯一对的</h1>
+    <p class="subtitle">两个标志 + 一个 turn：<b>先表明想进，再主动把 turn 让给对方</b>，最后才检查 —— 恰好一个进、一个等。</p>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">① 代码怎么写</div>
+    <div class="figure">
+      <div style="font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:8px;white-space:nowrap;overflow:hidden"><span style="color:var(--brand);font-weight:800">■</span> 关键字 &nbsp;<span style="color:var(--teal);font-weight:800">■</span> P/V 原语 &nbsp;<span style="color:var(--amber);font-weight:800">■</span> 常量 &nbsp;<span style="color:var(--rose);font-weight:800;font-style:italic">■</span> 伪代码 &nbsp;<span style="color:var(--muted);font-style:italic">■</span> 注释</div>
+      <pre style="margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.75;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;white-space:pre;overflow:hidden"><span style="color:var(--brand);font-weight:800">bool</span> flag[<span style="color:var(--amber);font-weight:800">2</span>] = {false, false};
+<span style="color:var(--brand);font-weight:800">int</span>  turn = <span style="color:var(--amber);font-weight:800">0</span>;
+
+<span style="color:var(--muted);font-style:italic">// ---- Pi（j = 1 - i，即对方）----</span>
+flag[i] = true;               <span style="color:var(--muted);font-style:italic">// ① 表明自己想进</span>
+turn = j;                     <span style="color:var(--muted);font-style:italic">// ② 主动让权给对方  ← 关键</span>
+<span style="color:var(--brand);font-weight:800">while</span> (flag[j] &amp;&amp; turn == j); <span style="color:var(--muted);font-style:italic">// ③ 对方想进且轮到他，才等</span>
+    <span style="color:var(--rose);font-style:italic;font-weight:700">临界区代码段...</span>
+flag[i] = false;              <span style="color:var(--muted);font-style:italic">// ④ 退出区</span></pre>
+      <div class="figcap">关键就是 <b>② turn = j</b>：双方都让权，但<b>总有一个是后写的</b> —— 后写的那个把优先权留给了对方，自己进。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">② 四条准则逐条判</div>
+    <div class="vflow">
+      <div class="vstep t"><span class="n">1</span><div class="bd"><span class="h">空闲让进 ✓</span><span class="d">对方不想进时，本进程立刻能进</span></div></div>
+      <div class="vstep t"><span class="n">2</span><div class="bd"><span class="h">忙则等待 ✓</span><span class="d">turn 只有一个值，恰好拦住一个人</span></div></div>
+      <div class="vstep t"><span class="n">3</span><div class="bd"><span class="h">有限等待 ✓</span><span class="d">不会无限谦让，等一轮就能进</span></div></div>
+      <div class="vstep r"><span class="n">4</span><div class="bd"><span class="h">让权等待 ✗</span><span class="d"><code>while</code> 空转，仍然忙等</span></div></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="sec r">③ 走一遍，看它怎么翻车</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>时刻</th><th>P0</th><th>P1</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">① 表明</td><td><code>flag[0] = true</code></td><td><code>flag[1] = true</code></td><td>两个 flag 都 true</td></tr>
+        <tr><td class="lv">② 让权</td><td><code>turn = 1</code></td><td><code>turn = 0</code></td><td>turn 最终是 <b>0</b>（P1 后写）</td></tr>
+        <tr><td class="lv">③ 检查</td><td><code>flag[1]</code> 真，但 <code>turn==1</code> <b>不成立</b> → <b>进</b></td><td><code>flag[0]</code> 真，且 <code>turn==0</code> <b>成立</b> → <b>等</b></td><td>——</td></tr>
+        <tr><td class="lv">结果</td><td><b>恰好一个进、一个等</b></td><td>—</td><td>✓ 三条准则全满足</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="figcap" style="margin-top:8px">为什么不会双输：<b>turn 是同一个变量，两次赋值必有一前一后</b> —— 后写的那个人把优先权让掉了，所以他等；先写的那个反而进。</div>
+
+  <div class="tip teal"><span class="b">一句话记住它</span><span>它是四个里<b>唯一同时满足「空闲让进 / 忙则等待 / 有限等待」</b>的；但四个软件方法<b>都做不到「让权等待」</b>，全是 <code>while</code> 空转的忙等。</span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 进程互斥</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

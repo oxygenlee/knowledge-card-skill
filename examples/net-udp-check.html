@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · UDP 检验和</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.tbl-wrap table.data{font-size:16px;}
+.tbl-wrap table.data thead th{font-size:14px;padding:12px 18px;}
+.tbl-wrap table.data td{padding:13px 18px;color:var(--ink);}
+.tbl-wrap table.data td.lv{font-size:16px;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+<div class="head">
+<div class="pill-row">
+<span class="pill">计算机网络</span>
+<span class="pill teal">传输层</span>
+<span class="pill ghost">核心知识点 · UDP 检验</span>
+</div>
+<h1 class="title">UDP 检验和：先借 12 字节假头</h1>
+<p class="subtitle">伪首部只参与计算、不参与传输；16 位反码求和全 1，才算没有出错。</p>
+</div>
+
+<div class="essence">
+<span class="tag">一句话</span>
+<p>把 <em>伪首部 + 首部 + 数据</em> 当成一串 16 位字来加；<em class="g">加完全 1 就对，有一个 0 就错</em>。</p>
+</div>
+
+<div class="sec">① 伪首部 12 B，跟首部、数据拼成一串</div>
+<div class="figure">
+<svg viewBox="0 0 1040 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="计算检验和时，在 UDP 数据报前面临时拼上 12 字节伪首部：源 IP 地址 4 字节、目的 IP 地址 4 字节、保留字段 1 字节全填 0、协议号 1 字节填 17、UDP 长度 2 字节；伪首部不发送。">
+<defs>
+<linearGradient id="u7a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.16"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.05"/></linearGradient>
+<linearGradient id="u7b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.05"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="160" rx="16" style="fill:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke:var(--line);stroke-width:1.4"/>
+
+<path d="M 40 58 H 504" style="fill:none;stroke:var(--amber);stroke-width:1.4;stroke-dasharray:5 4"/>
+<text x="40" y="50" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:900">① 伪首部 12 B · 只在计算时拼上</text>
+<path d="M 528 58 H 826" style="fill:none;stroke:var(--brand);stroke-width:1.4;stroke-dasharray:5 4"/>
+<text x="528" y="50" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--brand-ink);font-weight:900">② UDP 首部 8 B · 真发出去</text>
+<path d="M 850 58 H 994" style="fill:none;stroke:color-mix(in srgb, var(--line-strong) 40%, var(--muted));stroke-width:1.4;stroke-dasharray:5 4"/>
+<text x="850" y="50" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--muted);font-weight:900">③ 数据 + 补齐</text>
+<rect x="40" y="72" width="96" height="66" rx="8" style="fill:url(#u7a);stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.4"/>
+<text x="88" y="104" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">源 IP 地址</text>
+<text x="88" y="124" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);font-weight:800">4 B</text>
+<rect x="144" y="72" width="100" height="66" rx="8" style="fill:url(#u7a);stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.4"/>
+<text x="194" y="104" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">目的 IP 地址</text>
+<text x="194" y="124" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);font-weight:800">4 B</text>
+<rect x="252" y="72" width="78" height="66" rx="8" style="fill:url(#u7a);stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.4"/>
+<text x="291" y="104" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">保留</text>
+<text x="291" y="124" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);font-weight:800">1 B·<tspan style="fill:var(--amber);font-weight:900">全 0</tspan></text>
+<rect x="338" y="72" width="84" height="66" rx="8" style="fill:url(#u7a);stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.4"/>
+<text x="380" y="104" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">协议号</text>
+<text x="380" y="124" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);font-weight:800">1 B·<tspan style="fill:var(--amber);font-weight:900">填 17</tspan></text>
+<rect x="430" y="72" width="74" height="66" rx="8" style="fill:url(#u7a);stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.4"/>
+<text x="467" y="104" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">UDP 长度</text>
+<text x="467" y="124" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);font-weight:800">2 B</text>
+<rect x="528" y="72" width="72" height="66" rx="8" style="fill:url(#u7b);stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="564" y="104" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">源端口</text>
+<text x="564" y="124" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);font-weight:800">2 B</text>
+<rect x="608" y="72" width="78" height="66" rx="8" style="fill:url(#u7b);stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="647" y="104" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">目的端口</text>
+<text x="647" y="124" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);font-weight:800">2 B</text>
+<rect x="694" y="72" width="56" height="66" rx="8" style="fill:url(#u7b);stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="722" y="104" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">长度</text>
+<text x="722" y="124" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);font-weight:800">2 B</text>
+<rect x="756" y="72" width="70" height="66" rx="8" style="fill:url(#u7b);stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="791" y="104" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">检验和</text>
+<text x="791" y="124" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);font-weight:800">2 B</text>
+<rect x="850" y="72" width="52" height="66" rx="8" style="fill:color-mix(in srgb, var(--surface-2) 92%, transparent);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="876" y="104" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:900">数据</text>
+<text x="876" y="124" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);font-weight:800">可变</text>
+<rect x="910" y="72" width="84" height="66" rx="8" style="fill:color-mix(in srgb, var(--surface-2) 92%, transparent);stroke:var(--line-strong);stroke-width:1.4;stroke-dasharray:6 4"/>
+<text x="952" y="104" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:900">补齐</text>
+<text x="952" y="124" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);font-weight:800">1 B·全 0</text>
+<text x="44" y="162" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">UDP 长度 = 8 + 数据字节数（首部里那个「长度」写的是同一个数）</text>
+<text x="791" y="162" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--brand-ink);font-weight:800">↑ 结果填这里</text>
+</svg>
+<div class="figcap">伪首部是临时借来的：把 IP 地址也拉进校验，才查得出「投错了主机」；协议号填 17，让接收方确认里面装的是 UDP。三段拼起来 <b>12 + 8 = 20 字节</b>，正好 10 个 16 位字；数据落单就补 1 个全 0 字节 —— 它只能查出「大概错了」，查错就整份丢弃，不做半交付。</div>
+</div>
+
+<div class="sec t">② 发送方四步，接收方一步</div>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th style="width:20%">环节</th><th style="width:80%">做什么</th></tr></thead>
+<tbody>
+<tr><td class="lv">① 置零</td><td>先把检验和字段填 0，再拼上伪首部，凑成一串 16 位字</td></tr>
+<tr><td class="lv">② 补齐</td><td>字节数为奇数时，末尾临时补一个全 0 字节 —— 只参与计算，不真的发出去</td></tr>
+<tr><td class="lv">③ 求和</td><td>按二进制反码求和：0+0=0、0+1=1、1+1=0 且向高位进 1；最高位进位要<b>回卷</b>加到最低位</td></tr>
+<tr><td class="lv">④ 取反</td><td>把求和结果取反码，填进检验和字段发出去</td></tr>
+<tr><td class="lv">收方复核</td><td>把含检验和在内的所有 16 位字再加一遍：<b>全 1</b> 无差错；出现 0 就丢弃这份报文</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="foot">
+<span>计算机网络 · 传输层 · UDP 检验</span>
+<span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

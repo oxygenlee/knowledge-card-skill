@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 双标志先检查法</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 进程互斥</span>
+      <span class="pill ghost">核心知识点 · 双标志先检查法</span>
+    </div>
+    <h1 class="title">双标志先检查法：先看后锁，两个一起进</h1>
+    <p class="subtitle">每个进程一个 flag 表示「想不想进」；<b>先检查对方、再锁自己</b> —— 可这两步不是一气呵成，中间能被打断。</p>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">① 代码怎么写</div>
+    <div class="figure">
+      <div style="font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:8px;white-space:nowrap;overflow:hidden"><span style="color:var(--brand);font-weight:800">■</span> 关键字 &nbsp;<span style="color:var(--teal);font-weight:800">■</span> P/V 原语 &nbsp;<span style="color:var(--amber);font-weight:800">■</span> 常量 &nbsp;<span style="color:var(--rose);font-weight:800;font-style:italic">■</span> 伪代码 &nbsp;<span style="color:var(--muted);font-style:italic">■</span> 注释</div>
+      <pre style="margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.75;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;white-space:pre;overflow:hidden"><span style="color:var(--brand);font-weight:800">bool</span> flag[<span style="color:var(--amber);font-weight:800">2</span>] = {false, false};   <span style="color:var(--muted);font-style:italic">// flag[i]=true 表示 i 想进</span>
+
+<span style="color:var(--muted);font-style:italic">// ---- Pi（i = 0 或 1，j 是对方）----</span>
+<span style="color:var(--brand);font-weight:800">while</span> (flag[j]);        <span style="color:var(--muted);font-style:italic">// ① 先检查：对方想进就等</span>
+flag[i] = true;         <span style="color:var(--muted);font-style:italic">// ② 再上锁：表示自己想进</span>
+    <span style="color:var(--rose);font-style:italic;font-weight:700">临界区代码段...</span>
+flag[i] = false;        <span style="color:var(--muted);font-style:italic">// ③ 退出区：解锁</span></pre>
+      <div class="figcap"><b>① 检查和 ② 上锁之间不是原子的</b> —— 这条缝就是它翻车的地方。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">② 四条准则逐条判</div>
+    <div class="vflow">
+      <div class="vstep t"><span class="n">1</span><div class="bd"><span class="h">空闲让进 ✓</span><span class="d">临界区空着时，谁想进都能进</span></div></div>
+      <div class="vstep r"><span class="n">2</span><div class="bd"><span class="h">忙则等待 ✗</span><span class="d">检查和上锁之间被打断，两个都能进</span></div></div>
+      <div class="vstep r"><span class="n">3</span><div class="bd"><span class="h">有限等待 ✗</span><span class="d">理论上仍可能长期抢不到</span></div></div>
+      <div class="vstep r"><span class="n">4</span><div class="bd"><span class="h">让权等待 ✗</span><span class="d"><code>while</code> 空转，抱着 CPU 忙等</span></div></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="sec a">③ 走一遍，看它怎么翻车</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>时刻</th><th>P0</th><th>P1</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">① 检查</td><td><code>flag[1]==false</code> ✓ 准备上锁</td><td><code>flag[0]==false</code> ✓ 准备上锁</td><td>两个 flag 都还是 false</td></tr>
+        <tr><td class="lv">② 上锁</td><td><code>flag[0] = true</code></td><td><code>flag[1] = true</code></td><td>两个 flag 都成了 true</td></tr>
+        <tr><td class="lv">③ 进入</td><td><b>进临界区</b></td><td><b>也进临界区</b></td><td>——</td></tr>
+        <tr><td class="lv">结果</td><td><b>两个进程同时在里面</b></td><td>—</td><td>✗ 违反「忙则等待」</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="figcap" style="margin-top:8px">翻车点：<b>P0 检查完还没上锁，就被切走了</b>；P1 趁机也检查、也通过 —— 醒来后两个人都认为自己独占。</div>
+
+  <div class="tip rose"><span class="b">一句话记住它</span><span>错在<b>「检查」和「上锁」不是一个原子动作</b>。把这两步换个顺序，就成了下面那个方法。</span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 进程互斥</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

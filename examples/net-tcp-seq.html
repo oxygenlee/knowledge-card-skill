@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · TCP 序号与确认</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.tbl-wrap table.data{font-size:16px;}
+.tbl-wrap table.data thead th{font-size:14px;padding:12px 18px;}
+.tbl-wrap table.data td{padding:13px 18px;color:var(--ink);}
+.tbl-wrap table.data td.lv{font-size:16px;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+<div class="head">
+<div class="pill-row">
+<span class="pill">计算机网络</span>
+<span class="pill teal">传输层</span>
+<span class="pill ghost">核心知识点 · 序号与确认</span>
+</div>
+<h1 class="title">序号按字节编，确认号要下一个</h1>
+<p class="subtitle">301 号带 100 B，末字节就是 400，下一段自然从 401 开始。</p>
+</div>
+
+<div class="essence">
+<span class="tag">一句话</span>
+<p>TCP 把数据看成 <em>一串连续字节</em>，每个字节一个号；确认号说的是 <em class="g">我下一个想要谁</em>。</p>
+</div>
+
+<div class="sec">① 三个画面：怎么编号、怎么确认、怎么占位</div>
+<div class="figure">
+<svg viewBox="0 0 1040 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三个画面：一是字节按 0 到 9 编号、三段报文段的 seq 分别是 0、3、6；二是收到的字节中间缺 3、4、5，确认号就停在 3；三是 SYN 和 FIN 不装数据也各占一个号，seq 从 100 顶到 101。">
+<rect x="20" y="20" width="1000" height="480" rx="16" style="fill:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke:var(--line);stroke-width:1.4"/>
+
+<text x="60" y="54" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--ink)">A 序号：每段报文段的 seq，就是这段第一个字节的编号</text>
+<rect x="60" y="66" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="91" y="96" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--brand-ink)">0</text>
+<rect x="126" y="66" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="157" y="96" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--brand-ink)">1</text>
+<rect x="192" y="66" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="223" y="96" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--brand-ink)">2</text>
+<rect x="258" y="66" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="289" y="96" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--teal-ink)">3</text>
+<rect x="324" y="66" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="355" y="96" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--teal-ink)">4</text>
+<rect x="390" y="66" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="421" y="96" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--teal-ink)">5</text>
+<rect x="456" y="66" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="487" y="96" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--brand-ink)">6</text>
+<rect x="522" y="66" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="553" y="96" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--brand-ink)">7</text>
+<rect x="588" y="66" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="619" y="96" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--brand-ink)">8</text>
+<rect x="654" y="66" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="685" y="96" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--brand-ink)">9</text>
+<path d="M 61 118 V 130 H 255 V 118" style="fill:none;stroke:var(--brand);stroke-width:1.8"/>
+<path d="M 259 118 V 130 H 453 V 118" style="fill:none;stroke:var(--teal);stroke-width:1.8"/>
+<path d="M 457 118 V 130 H 717 V 118" style="fill:none;stroke:var(--brand);stroke-width:1.8"/>
+<text x="158" y="152" text-anchor="middle" style="font-family:var(--mono);font-size:13.5px;font-weight:900;fill:var(--brand-ink)">seq=0</text>
+<text x="356" y="152" text-anchor="middle" style="font-family:var(--mono);font-size:13.5px;font-weight:900;fill:var(--teal-ink)">seq=3</text>
+<text x="587" y="152" text-anchor="middle" style="font-family:var(--mono);font-size:13.5px;font-weight:900;fill:var(--brand-ink)">seq=6</text>
+
+<text x="60" y="196" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--ink)">B 确认号：要的是「下一个字节」—— 中间缺了洞，就指着洞里第一个</text>
+<rect x="60" y="208" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="91" y="238" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--teal-ink)">0</text>
+<rect x="126" y="208" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="157" y="238" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--teal-ink)">1</text>
+<rect x="192" y="208" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="223" y="238" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--teal-ink)">2</text>
+<rect x="258" y="208" width="62" height="46" rx="9" style="fill:var(--surface);stroke:var(--faint);stroke-width:1.4;stroke-dasharray:5 4"/>
+<text x="289" y="238" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--faint)">3</text>
+<rect x="324" y="208" width="62" height="46" rx="9" style="fill:var(--surface);stroke:var(--faint);stroke-width:1.4;stroke-dasharray:5 4"/>
+<text x="355" y="238" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--faint)">4</text>
+<rect x="390" y="208" width="62" height="46" rx="9" style="fill:var(--surface);stroke:var(--faint);stroke-width:1.4;stroke-dasharray:5 4"/>
+<text x="421" y="238" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--faint)">5</text>
+<rect x="456" y="208" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="487" y="238" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--teal-ink)">6</text>
+<rect x="522" y="208" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="553" y="238" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--teal-ink)">7</text>
+<rect x="588" y="208" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="619" y="238" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--teal-ink)">8</text>
+<rect x="654" y="208" width="62" height="46" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="685" y="238" text-anchor="middle" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--teal-ink)">9</text>
+<path d="M 289 296 V 262" style="fill:none;stroke:var(--rose);stroke-width:2"/>
+<polygon points="289,258 283,270 295,270" style="fill:var(--rose)"/>
+<text x="289" y="318" text-anchor="middle" style="font-family:var(--mono);font-size:14px;font-weight:900;fill:var(--rose-ink)">ack=3</text>
+<text x="360" y="292" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--ink-2)">6～9 都收到了也没用：洞没补上，ack 就停在 3，不是 10</text>
+<text x="360" y="316" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--muted)">回这个 ack 的报文段如果自己也带数据，就叫「捎带确认」</text>
+
+<text x="60" y="382" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--ink)">C SYN 和 FIN 不装数据，也各占一个号 —— 编号被顶过去一格</text>
+<rect x="60" y="396" width="150" height="58" rx="10" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.5"/>
+<text x="135" y="422" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--amber-ink)">SYN</text>
+<text x="135" y="442" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--amber-ink)">100 → 101</text>
+<text x="222" y="432" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--faint)">→</text>
+<rect x="245" y="396" width="320" height="58" rx="10" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.5"/>
+<text x="405" y="422" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--brand-ink)">100 字节数据（占 100 个号）</text>
+<text x="405" y="442" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--brand-ink)">101 → 201</text>
+<text x="578" y="432" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--faint)">→</text>
+<rect x="600" y="396" width="150" height="58" rx="10" style="fill:color-mix(in srgb, var(--rose) 11%, var(--surface));stroke:color-mix(in srgb, var(--rose) 42%, transparent);stroke-width:1.5"/>
+<text x="675" y="422" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--rose-ink)">FIN</text>
+<text x="675" y="442" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--rose-ink)">201 → 202</text>
+<text x="785" y="418" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--muted)">第一个数 = 本段 seq</text>
+<text x="785" y="438" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--muted)">第二个数 = 下一个 seq</text>
+<text x="785" y="462" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--teal-ink)">对方回的 ack 也是这个数</text>
+</svg>
+</div>
+
+<div class="sec a">② 谁消耗几个号，一张表查完</div>
+
+<div class="formula"><span>对方的 ack</span><span class="eq">=</span><span class="m">本段 seq</span><span class="eq">＋</span><span class="m">消耗量</span><span class="eq">=</span><span>我方下一个 seq</span></div>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th style="width:24%">报文段</th><th style="width:26%">消耗几个序号</th><th style="width:24%">对方回的 ack</th><th style="width:26%">下一个 seq</th></tr></thead>
+<tbody>
+<tr><td class="lv">SYN（握手 1、2）</td><td><b>1 个</b>，没带数据也占</td><td><b>x+1</b></td><td>x+1</td></tr>
+<tr><td class="lv">FIN（挥手 1、3）</td><td><b>1 个</b>，没带数据也占</td><td><b>u+1</b></td><td>u+1</td></tr>
+<tr><td class="lv">纯数据，长 N</td><td><b>N 个</b></td><td><b>x+N</b></td><td>x+N</td></tr>
+<tr><td class="lv">纯 ACK，不带数据</td><td><b>0 个</b></td><td>不推进</td><td>不变</td></tr>
+<tr><td class="lv">带数据的 ACK，长 N</td><td><b>N 个</b>，不是 1 个</td><td><b>x+N</b></td><td>x+N</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="foot">
+<span>计算机网络 · 传输层 · TCP 可靠传输（序号与确认）</span>
+<span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 页块Cache的地址切分</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 跨课程</span>
+      <span class="pill ghost">核心知识点 · 页 / 块 / Cache</span>
+    </div>
+    <h1 class="title">一次访存，地址被切了几刀</h1>
+    <p class="subtitle">页内偏移原样带进物理地址，再往下切一刀，才是 Cache 的块内地址。</p>
+  </div>
+
+  <div class="sec">① 同一段低 12 位，被切了两次</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="地址的两级切分。上一行是 32 位虚拟地址，切成页号 20 位和页内偏移 12 位，值分别是 0x00001 和 0x228。下一行是 32 位物理地址，切成物理块号 20 位和页内偏移 12 位，低 12 位和虚拟地址里一模一样，都是 0x228，因为页大小固定，块内位置不会变。左下角给出换算关系：4KB 的页除以 64B 的 Cache 块等于 64 块，所以那 12 位偏移还要再切一次，高 6 位是页内第几块、值 0x08，低 6 位是块内地址、值 0x28。两张地址图的低 12 位落在同一个 x 区间，被虚线连到底下那两格">
+      <text x="20" y="22" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">虚拟地址（32 位）· 程序看到的那串</text>
+      <path d="M 580 30 V 34" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 580 70 V 74" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 500 30 V 34" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 500 70 V 74" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 420 30 V 34" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 420 70 V 74" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 340 30 V 34" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 340 70 V 74" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 260 30 V 34" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 260 70 V 74" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 180 30 V 34" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 180 70 V 74" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 100 30 V 34" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 100 70 V 74" style="stroke:var(--brand);stroke-width:1"/>
+      <rect x="20" y="30" width="400" height="44" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="220" y="49" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">页号 P（20 位）</text>
+      <text x="220" y="65" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--muted);font-weight:700">0x00001</text>
+      <rect x="420" y="30" width="240" height="44" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="540" y="49" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">页内偏移 W（12 位）</text>
+      <text x="540" y="65" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--muted);font-weight:700">0x228</text>
+      <text x="20" y="102" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">物理地址（32 位）· 内存条上的真实位置</text>
+      <path d="M 580 110 V 114" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 580 150 V 154" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 500 110 V 114" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 500 150 V 154" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 420 110 V 114" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 420 150 V 154" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 340 110 V 114" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 340 150 V 154" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 260 110 V 114" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 260 150 V 154" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 180 110 V 114" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 180 150 V 154" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 100 110 V 114" style="stroke:var(--brand);stroke-width:1"/>
+      <path d="M 100 150 V 154" style="stroke:var(--brand);stroke-width:1"/>
+      <rect x="20" y="110" width="400" height="44" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="220" y="129" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">物理块号（20 位）</text>
+      <text x="220" y="145" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--muted);font-weight:700">0x001F0</text>
+      <rect x="420" y="110" width="240" height="44" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="540" y="129" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">页内偏移 W（12 位）</text>
+      <text x="540" y="145" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--muted);font-weight:700">0x228</text>
+      <path d="M 660 154 V 186" style="stroke:var(--teal);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <path d="M 420 154 V 186" style="stroke:var(--teal);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="540" y="172" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">这 12 位再切一刀</text>
+      <rect x="420" y="190" width="120" height="44" style="fill:color-mix(in srgb, var(--amber) 15%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="480" y="209" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">页内第几块（6）</text>
+      <text x="480" y="225" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--muted);font-weight:700">0x08</text>
+      <rect x="540" y="190" width="120" height="44" style="fill:color-mix(in srgb, var(--rose) 13%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="600" y="209" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">块内地址（6）</text>
+      <text x="600" y="225" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--muted);font-weight:700">0x28</text>
+      <rect x="20" y="182" width="376" height="60" rx="7" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:var(--line)"/>
+      <text x="36" y="202" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink-2);font-weight:800">4 KB 的页 ÷ 64 B 的 Cache 块 = 64 块</text>
+      <text x="36" y="222" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">→ 12 位偏移 = 6 位选页内第几块 + 6 位选块内第几字节</text>
+      <text x="36" y="236" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">★ 页内地址 和 块内地址 是包含关系，不是并列</text>
+    </svg>
+    <div class="figcap"><strong>物理地址的低 12 位根本没变</strong>：页内偏移是<b>从虚拟地址原样复制</b>过来的，所以它既叫「页内偏移」（页面视角）也叫「块内偏移」（主存块视角）—— 是同一个东西的两种叫法。</div>
+  </div>
+
+  <div class="sec a">② 一次访存要过四关</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一次访存经过的四关。第一关 TLB 快表，在 MMU 里，用页号查物理块号，命中就省掉查页表；第二关是躺在内存里的页表，TLB 没命中才来这里；第三关是 Cache，在 CPU 旁边，用物理地址查数据，命中就省掉访内存；第四关才是内存，最后手段。下面一行说明访存次数等于 TLB 未命中算一次、Cache 未命中算一次，两者之和，都命中就一次内存都不用去">
+      <rect x="20" y="24" width="230" height="112" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <rect x="20" y="24" width="230" height="26" rx="8" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface))"/>
+      <text x="34" y="42" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">①  TLB 快表（在 MMU 里）</text>
+      <text x="34" y="72" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:700">页号 → 物理块号</text>
+      <text x="34" y="100" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">★ 命中就省掉查页表</text>
+      <path d="M 254 80 L 264 80" style="fill:none;stroke:var(--ink-2);stroke-width:1.8"/><polygon points="270,80 261,76 261,84" style="fill:var(--ink-2)"/>
+      <rect x="270" y="24" width="230" height="112" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <rect x="270" y="24" width="230" height="26" rx="8" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface))"/>
+      <text x="284" y="42" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">②  页表（躺在内存里）</text>
+      <text x="284" y="72" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:700">页号 → 物理块号</text>
+      <text x="284" y="100" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">TLB 没中才来这儿</text>
+      <path d="M 504 80 L 514 80" style="fill:none;stroke:var(--ink-2);stroke-width:1.8"/><polygon points="520,80 511,76 511,84" style="fill:var(--ink-2)"/>
+      <rect x="520" y="24" width="230" height="112" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <rect x="520" y="24" width="230" height="26" rx="8" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface))"/>
+      <text x="534" y="42" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">③  Cache（在 CPU 旁）</text>
+      <text x="534" y="72" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:700">物理地址 → 数据</text>
+      <text x="534" y="100" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">★ 命中就省掉访内存</text>
+      <path d="M 754 80 L 764 80" style="fill:none;stroke:var(--ink-2);stroke-width:1.8"/><polygon points="770,80 761,76 761,84" style="fill:var(--ink-2)"/>
+      <rect x="770" y="24" width="230" height="112" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <rect x="770" y="24" width="230" height="26" rx="8" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface))"/>
+      <text x="784" y="42" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">④  内存</text>
+      <text x="784" y="72" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:700">物理地址 → 数据</text>
+      <text x="784" y="100" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">最后手段</text>
+      <text x="20" y="158" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">访存次数 = 「TLB 未命中 ? 1 : 0」+「Cache 未命中 ? 1 : 0」 —— 两个都命中，一次内存都不用去</text>
+    </svg>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 页内地址 ⊇ 块内地址</b>：12 位页内偏移 = 6 位「页内第几块」+ 6 位「块内第几字节」，是<b>包含</b>不是并列 ✓<br><b>② 页大小固定 → 低 12 位不改</b>：这就是为什么翻译地址只需要动高位、低位可以原样搬 ✓<br><em><b>③ TLB 用「虚拟页号」做 tag，Cache 用「物理地址」做 tag</b> —— 一个查的是「在哪」，一个查的是「是什么」✓<br><b>④ TLB 和 Cache 是两个独立的东西</b>：TLB 加速「地址翻译」，Cache 加速「取数据」，两者命中与否互不影响 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 跨课程</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

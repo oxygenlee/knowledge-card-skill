@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · PV 模型 vs 管程模型</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 同步机制</span>
+      <span class="pill ghost">核心知识点 · PV vs 管程</span>
+    </div>
+    <h1 class="title">PV 模型 vs 管程：一个靠自觉，一个靠编译器</h1>
+    <p class="subtitle">下面两段代码解的是同一道题 —— 只看它们怎么处理互斥和等待。</p>
+  </div>
+
+  <div class="sec">① 共同的那道题：大小为 n 的缓冲区</div>
+  <div style="font-size:var(--fs-body);line-height:1.75;color:var(--ink-2);margin:0 0 12px">同一个问题：<b>大小为 n 的缓冲区</b>，生产者放、消费者取；<b>满了生产者等、空了消费者等</b>，缓冲区本身还得互斥。左边 PV、右边管程 —— <b>同一道题两种解法</b>。</div>
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">② PV 版：4 个 P/V 全靠自己套</div>
+    <div class="figure">
+<div style="font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:8px;white-space:nowrap;overflow:hidden"><span style="color:var(--brand);font-weight:800">■</span> 关键字 &nbsp;<span style="color:var(--teal);font-weight:800">■</span> P/V 原语 &nbsp;<span style="color:var(--amber);font-weight:800">■</span> 常量 &nbsp;<span style="color:var(--rose);font-weight:800;font-style:italic">■</span> 伪代码 &nbsp;<span style="color:var(--muted);font-style:italic">■</span> 注释</div>
+<pre style="margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;white-space:pre;overflow:hidden"><span style="color:var(--brand);font-weight:800">semaphore</span> mutex = <span style="color:var(--amber);font-weight:800">1</span>;   <span style="color:var(--muted);font-style:italic">// 互斥：护住缓冲区</span>
+<span style="color:var(--brand);font-weight:800">semaphore</span> empty = n;   <span style="color:var(--muted);font-style:italic">// 空位数：初值 = 缓冲区大小</span>
+<span style="color:var(--brand);font-weight:800">semaphore</span> full  = <span style="color:var(--amber);font-weight:800">0</span>;   <span style="color:var(--muted);font-style:italic">// 产品数：初值 0</span>
+
+<span style="color:var(--rose);font-style:italic;font-weight:700">生产</span>() {
+    <span style="color:var(--teal);font-weight:800">P</span>(empty);   <span style="color:var(--muted);font-style:italic">// ① 先等空位（满了就在这儿睡）</span>
+    <span style="color:var(--teal);font-weight:800">P</span>(mutex);   <span style="color:var(--muted);font-style:italic">// ② 再进缓冲区（互斥，要自己加）</span>
+    <span style="color:var(--rose);font-style:italic;font-weight:700">放入</span>;
+    <span style="color:var(--teal);font-weight:800">V</span>(mutex);   <span style="color:var(--muted);font-style:italic">// ③ 出缓冲区</span>
+    <span style="color:var(--teal);font-weight:800">V</span>(full);    <span style="color:var(--muted);font-style:italic">// ④ 产品 +1，叫醒消费者</span>
+}
+<span style="color:var(--rose);font-style:italic;font-weight:700">消费</span>() {
+    <span style="color:var(--teal);font-weight:800">P</span>(full);    <span style="color:var(--muted);font-style:italic">// ① 先等产品（空了就在这儿睡）</span>
+    <span style="color:var(--teal);font-weight:800">P</span>(mutex);   <span style="color:var(--muted);font-style:italic">// ② 再进缓冲区</span>
+    <span style="color:var(--rose);font-style:italic;font-weight:700">取出</span>;
+    <span style="color:var(--teal);font-weight:800">V</span>(mutex);   <span style="color:var(--muted);font-style:italic">// ③ 出缓冲区</span>
+    <span style="color:var(--teal);font-weight:800">V</span>(empty);   <span style="color:var(--muted);font-style:italic">// ④ 空位 +1，叫醒生产者</span>
+}</pre>
+      <div class="figcap"><strong>4 个 P/V 一个都不能少</strong>：少 <code>P(mutex)</code> 互斥失效，少 <code>P(empty)</code> 死锁，顺序反也死锁。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">③ 管程版：一个 P/V 都不用写</div>
+    <div class="figure">
+<pre style="margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;white-space:pre;overflow:hidden"><span style="color:var(--brand);font-weight:800">monitor</span> PC {
+    <span style="color:var(--brand);font-weight:800">int</span> count = <span style="color:var(--amber);font-weight:800">0</span>;   <span style="color:var(--muted);font-style:italic">// 缓冲区里现有几个产品（共享数据）</span>
+    <span style="color:var(--brand);font-weight:800">condition</span> notFull, notEmpty;   <span style="color:var(--muted);font-style:italic">// 两个条件变量</span>
+
+    insert() {   <span style="color:var(--muted);font-style:italic">// 生产者调它 —— 进来自动互斥</span>
+        <span style="color:var(--brand);font-weight:800">while</span> (count == n) notFull.<span style="color:var(--teal);font-weight:800">wait</span>();  <span style="color:var(--muted);font-style:italic">// 满了就睡</span>
+        <span style="color:var(--rose);font-style:italic;font-weight:700">放入</span>;  count++;
+        notEmpty.<span style="color:var(--teal);font-weight:800">signal</span>();                  <span style="color:var(--muted);font-style:italic">// 叫醒消费者</span>
+    }
+    remove() {   <span style="color:var(--muted);font-style:italic">// 消费者调它</span>
+        <span style="color:var(--brand);font-weight:800">while</span> (count == <span style="color:var(--amber);font-weight:800">0</span>) notEmpty.<span style="color:var(--teal);font-weight:800">wait</span>(); <span style="color:var(--muted);font-style:italic">// 空了就睡</span>
+        <span style="color:var(--rose);font-style:italic;font-weight:700">取出</span>;  count--;
+        notFull.<span style="color:var(--teal);font-weight:800">signal</span>();                   <span style="color:var(--muted);font-style:italic">// 叫醒生产者</span>
+    }
+}</pre>
+      <div class="figcap">同理，<strong>互斥被语言收走了</strong>，只留 <code>wait</code> / <code>signal</code> 表达同步；连「空位」都不用另设信号量 —— <code>count</code> 本身就是数据。</div>
+    </div>
+  </div>
+  </div>
+
+  <div class="sec a">④ 同一道题，两段的每一行怎么对上</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>要做的事</th><th>PV 版怎么写</th><th>管程版怎么写</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">互斥进缓冲区</td><td>自己写 <code>P(mutex)</code> … <code>V(mutex)</code></td><td><b>进过程就自动互斥</b>，一行都不用写</td></tr>
+      <tr><td class="lv">等空位 / 等产品</td><td><code>P(empty)</code> / <code>P(full)</code>（初值 n / 0）</td><td><code>notFull.wait()</code> / <code>notEmpty.wait()</code></td></tr>
+      <tr><td class="lv">放完 / 取完通知对方</td><td><code>V(full)</code> / <code>V(empty)</code></td><td><code>notEmpty.signal()</code> / <code>notFull.signal()</code></td></tr>
+      <tr><td class="lv">谁能改数据 · 能否计数</td><td>谁都能改 · <b>能</b>计数（<code>empty = n</code>）</td><td>只有过程能改 · <b>不能</b>计数</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">一句话记牢</span><span><b>PV 给你积木，管程给你成品。</b>PV 的 <code>P(mutex)</code> 是<b>你亲手画的那条线</b>；管程的互斥是<b>语言送的</b> —— 一个显式、一个隐式。<br><em>最容易混：<code>P(mutex)</code> 阻塞时<b>不释放</b> mutex（睡的是另一把锁）；<code>wait()</code> 阻塞时<b>必须释放管程</b>，不放就死锁。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 同步机制</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

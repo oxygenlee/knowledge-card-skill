@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 802.11 帧格式</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层 · 无线局域网</span>
+      <span class="pill ghost">核心知识点 · 802.11 帧格式</span>
+    </div>
+    <h1 class="title">802.11 帧：跟以太网差在哪</h1>
+    <p class="subtitle">只差两处：<b>地址从一个变三个</b>，栅头多出 <b>16 位帧控制</b>；其余（数据 + 校验）都是老面孔。</p>
+  </div>
+
+  <div class="sec">① 一条帧：九段，一气排下来</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 194" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="802.11 的 MAC 帧从帧控制开始，依次是持续 2 字节、地址 1、地址 2、地址 3 各 6 字节、序号 2 字节、地址 4 6 字节（只在无线桥接时出现，虚线画出）、帧体 0 到 2312 字节、最后 4 字节 FCS 校验。地址 1 是这一跳的接收端，地址 2 是这一跳的发送端，地址 3 是另一个地址。">
+      <defs>
+        <linearGradient id="gg-brand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.05"/></linearGradient>
+        <linearGradient id="gg-teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.05"/></linearGradient>
+        <linearGradient id="gg-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.05"/></linearGradient>
+        <linearGradient id="gg-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rose)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--rose)" stop-opacity="0.05"/></linearGradient>
+      </defs>
+      <path d="M 40 64 H 766" style="fill:none;stroke:var(--brand);stroke-width:1.6;stroke-dasharray:6 4"/>
+      <text x="403" y="50" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">首部 24 B：四个地址只填三个；带地址 4 就是 30 B</text>
+      <text x="87" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">2 B</text>
+      <text x="176" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">2 B</text>
+      <text x="276" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">6 B</text>
+      <text x="392" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">6 B</text>
+      <text x="508" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">6 B</text>
+      <text x="608" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">2 B</text>
+      <text x="708" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">6 B</text>
+      <text x="845" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">0~2312 B</text>
+      <text x="962" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">4 B</text>
+      <rect x="40" y="100" width="94" height="64" rx="10" style="fill:url(#gg-brand);stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+      <text x="87" y="128" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--brand-ink);font-weight:900">帧控制</text>
+      <text x="87" y="150" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">定帧型</text>
+      <rect x="134" y="100" width="84" height="64" rx="10" style="fill:url(#gg-brand);stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+      <text x="176" y="128" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--brand-ink);font-weight:900">持续</text>
+      <text x="176" y="150" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">NAV</text>
+      <rect x="218" y="100" width="116" height="64" rx="10" style="fill:url(#gg-teal);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.4"/>
+      <text x="276" y="128" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--teal-ink);font-weight:900">地址 1</text>
+      <text x="276" y="150" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">这一跳收</text>
+      <rect x="334" y="100" width="116" height="64" rx="10" style="fill:url(#gg-teal);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.4"/>
+      <text x="392" y="128" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--teal-ink);font-weight:900">地址 2</text>
+      <text x="392" y="150" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">这一跳发</text>
+      <rect x="450" y="100" width="116" height="64" rx="10" style="fill:url(#gg-teal);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.4"/>
+      <text x="508" y="128" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--teal-ink);font-weight:900">地址 3</text>
+      <text x="508" y="150" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">另一个</text>
+      <rect x="566" y="100" width="84" height="64" rx="10" style="fill:url(#gg-brand);stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+      <text x="608" y="128" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--brand-ink);font-weight:900">序号</text>
+      <text x="608" y="150" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">分片号</text>
+      <rect x="650" y="100" width="116" height="64" rx="10" style="fill:url(#gg-rose);stroke:color-mix(in srgb, var(--rose) 45%, transparent);stroke-width:1.4;stroke-dasharray:6 4"/>
+      <text x="708" y="128" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--rose-ink);font-weight:900">地址 4</text>
+      <text x="708" y="150" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">仅桥接</text>
+      <rect x="766" y="100" width="158" height="64" rx="10" style="fill:url(#gg-amber);stroke:color-mix(in srgb, var(--amber) 46%, transparent);stroke-width:1.4"/>
+      <text x="845" y="128" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--amber-ink);font-weight:900">帧体</text>
+      <text x="845" y="150" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">上层数据</text>
+      <rect x="924" y="100" width="76" height="64" rx="10" style="fill:var(--surface-2);stroke:var(--line-strong);stroke-width:1.4"/>
+      <text x="962" y="128" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--ink-2);font-weight:900">FCS</text>
+      <text x="962" y="150" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">校验</text>
+    </svg>
+    <div class="figcap">地址 4 那格是虚线：<b>只有无线桥接才出现</b>，所以首部长 24 或 30 B。</div>
+  </div>
+
+  <div class="sec t">② 帧控制：16 位里塞了 11 个字段</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="帧控制字段 16 位：协议版本 2 位恒为 0；类型 2 位，00 管理、01 控制、10 数据；子类型 4 位共 16 种；ToDS、FromDS 各 1 位，决定地址怎么填；最后 6 位是六个各占 1 位的开关：分片、重传、省电、更多数据、加密、有序。">
+      <defs>
+        <linearGradient id="gg-brand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.05"/></linearGradient>
+        <linearGradient id="gg-teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.05"/></linearGradient>
+        <linearGradient id="gg-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.05"/></linearGradient>
+      </defs>
+      <rect x="40" y="88" width="108" height="76" rx="10" style="fill:url(#gg-brand);stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+      <text x="94" y="122" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--brand-ink);font-weight:900">版本</text>
+      <text x="94" y="144" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">2 位 · 恒为 0</text>
+      <rect x="148" y="88" width="210" height="76" rx="10" style="fill:url(#gg-brand);stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+      <text x="253" y="122" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--brand-ink);font-weight:900">类型</text>
+      <text x="253" y="144" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">00 管理 / 01 控制 / 10 数据</text>
+      <rect x="358" y="88" width="138" height="76" rx="10" style="fill:url(#gg-brand);stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+      <text x="427" y="122" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--brand-ink);font-weight:900">子类型</text>
+      <text x="427" y="144" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">4 位 · 共 16 种</text>
+      <rect x="496" y="88" width="62" height="76" rx="10" style="fill:url(#gg-teal);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.4"/>
+      <text x="527" y="122" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:900">ToDS</text>
+      <text x="527" y="144" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">1 位</text>
+      <rect x="558" y="88" width="62" height="76" rx="10" style="fill:url(#gg-teal);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.4"/>
+      <text x="589" y="122" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:900">FromDS</text>
+      <text x="589" y="144" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">1 位</text>
+      <rect x="620" y="88" width="63.333333333333336" height="76" rx="10" style="fill:url(#gg-amber);stroke:color-mix(in srgb, var(--amber) 46%, transparent);stroke-width:1.4"/>
+      <text x="651.6666666666666" y="122" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">分片</text>
+      <rect x="683.3333333333334" y="88" width="63.333333333333336" height="76" rx="10" style="fill:url(#gg-amber);stroke:color-mix(in srgb, var(--amber) 46%, transparent);stroke-width:1.4"/>
+      <text x="715" y="122" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">重传</text>
+      <rect x="746.6666666666666" y="88" width="63.333333333333336" height="76" rx="10" style="fill:url(#gg-amber);stroke:color-mix(in srgb, var(--amber) 46%, transparent);stroke-width:1.4"/>
+      <text x="778.3333333333333" y="122" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">省电</text>
+      <rect x="810" y="88" width="63.333333333333336" height="76" rx="10" style="fill:url(#gg-amber);stroke:color-mix(in srgb, var(--amber) 46%, transparent);stroke-width:1.4"/>
+      <text x="841.6666666666666" y="122" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:900">更多数据</text>
+      <rect x="873.3333333333334" y="88" width="63.333333333333336" height="76" rx="10" style="fill:url(#gg-amber);stroke:color-mix(in srgb, var(--amber) 46%, transparent);stroke-width:1.4"/>
+      <text x="905" y="122" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">加密</text>
+      <rect x="936.6666666666667" y="88" width="63.333333333333336" height="76" rx="10" style="fill:url(#gg-amber);stroke:color-mix(in srgb, var(--amber) 46%, transparent);stroke-width:1.4"/>
+      <text x="968.3333333333334" y="122" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">有序</text>
+      <text x="810" y="196" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">六个开关 · 各占 1 位</text>
+    </svg>
+    <div class="figcap">前 8 位定「这是什么帧」，后 8 位定「怎么发」。</div>
+  </div>
+
+  <div class="strip">
+    <span class="label">控制帧只有这么长</span>
+    <span class="sep"></span><span class="item"><b>20 B</b> RTS</span>
+    <span class="sep"></span><span class="item"><b>14 B</b> CTS</span>
+    <span class="sep"></span><span class="item"><b>14 B</b> ACK</span>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · 802.11 帧格式</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>详解 · Cache 映射与第 14 题</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统 · Cache</span>
+      <span class="pill ghost">详解 · 接上「地址切分」</span>
+    </div>
+    <h1 class="title">Cache 标记阵列：索引位数与 Tag 的算法</h1>
+    <p class="subtitle">映射方式只改一件事：<strong>索引那几位给谁</strong>。索引一变，Tag 就跟着变 —— 连标记阵列的大小也跟着变。</p>
+  </div>
+
+  <div class="block">
+    <h2 class="block-title"><span class="bar"></span>一、索引给谁 · 三种映射的分水岭<span class="en">Mapping</span></h2>
+    <div class="tbl-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>映射方式</th><th>索引给谁</th><th>索引位数</th><th>Tag 位数（28 位地址 / 块 64B）</th><th>怎么查找</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lv">直接映射</td><td>Cache <b>行号</b></td><td>log₂(行数)<br>64 行 → <b class="big">6 位</b></td>
+            <td class="hi">28 − 6 − 6 = <b>16 位</b></td><td>直奔那一行，<b>只比 1 次</b></td>
+          </tr>
+          <tr>
+            <td class="lv">全相联映射</td><td>没有索引（只此一组）</td><td><b class="big">0 位</b></td>
+            <td class="hi">28 − 0 − 6 = <b>22 位</b></td><td>跟<b>所有行</b>都要比</td>
+          </tr>
+          <tr>
+            <td class="lv">组相联（2 路）</td><td>Cache <b>组号</b></td><td>log₂(组数)<br>32 组 → <b class="big">5 位</b></td>
+            <td class="hi">28 − 5 − 6 = <b>17 位</b></td><td>先定位组，再跟组内 <b>2 路</b>一起比</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pit">
+      <div class="pit-item"><span class="pit-num">!</span><div><b>索引位数一变，Tag 位数立刻跟着变。</b>所以别死记"Tag 是多少位"—— 它从来不是给定的，是每次现减的。</div></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2 class="block-title teal"><span class="bar"></span>二、Cache 的一行里，究竟存了什么<span class="en">Cache Line</span></h2>
+    <div class="four">
+      <div class="who tag">
+        <h4>Tag</h4><div class="src">必须有</div>
+        <p>存主存地址切下来的高位，用来比对"这是不是我要的那个块"。</p>
+      </div>
+      <div class="who idx">
+        <h4>有效位</h4><div class="src">必须有 · 1 位</div>
+        <p>刚上电时行里是随机垃圾。用它标记"这行到底装没装真数据"。</p>
+      </div>
+      <div class="who off">
+        <h4>脏位</h4><div class="src">只有写回法才要</div>
+        <p>全写法每次写都同步写主存，<b>不需要</b>；写回法才需标记"改过还没写回"。</p>
+      </div>
+      <div class="who off">
+        <h4>替换位</h4><div class="src">只有需要挑才要</div>
+        <p>直接映射每块固定一行，<b>没得挑</b>；全相联 / 组相联才需要（如 LRU 计数位）。</p>
+      </div>
+    </div>
+    <div class="pit">
+      <div class="pit-item"><span class="pit-num">!</span><div><b>后两项是"按需出现"的。</b>题目一说"全写法 / 随机替换"，就是在暗示你：这两位的位数是 <b>0</b>。</div></div>
+    </div>
+  </div>
+
+  <div class="mod">
+  <div class="c7">
+  <div class="panel exam">
+    <div class="pt">三、回到这道题<span class="en">统考真题 · 标记阵列大小</span></div>
+    <p class="stem">主存容量是 Cache 的 4096 倍，Cache 分 64 块，<b>直接映射 + 随机替换 + 全写法</b>，求标记阵列大小。</p>
+    <ol class="steps">
+      <li><span class="n">1</span><div>主存容量 ÷ Cache 容量 = 4096 = <b>2¹²</b> → 主存地址比 Cache 地址多 <b>12 位</b>，这 12 位就是 <b>Tag</b>。</div></li>
+      <li><span class="n">2</span><div>直接映射、Cache 共 <b>64 块</b> → 每块配一个标记项 → 共 <b>64 个标记项</b>。</div></li>
+      <li><span class="n">3</span><div><b>随机替换</b> → 不需要替换算法控制位（位数 0）。</div></li>
+      <li><span class="n">4</span><div><b>全写法</b> → 不需要脏位（位数 0）。</div></li>
+      <li><span class="n">5</span><div>每项 = 12 位 Tag <b>+ 1 位有效位</b> = <b>13 位</b>。</div></li>
+    </ol>
+    <div class="verdict" style="margin-top:14px;">
+      <span class="ans">答案 D</span>
+      <span>标记阵列总大小 = <b>64 项 × 13 位 = 64 × 13 bit</b>。最容易漏的就是那 <b>1 位有效位</b>。</span>
+    </div>
+  </div>
+  </div>
+  <div class="c5">
+  <div class="panel amber">
+    <div class="pt">易错点<span class="en">Pitfalls</span></div>
+    <div class="pit">
+      <div class="pit-item"><span class="pit-num">1</span><div>把 <code>Tag = log₂(主存容量 ÷ Cache 容量)</code> 当成万能公式。它<b>只在直接映射成立</b> —— 组相联时分母要换成"一组的大小"，全相联时分母是"块大小"。</div></div>
+      <div class="pit-item"><span class="pit-num">2</span><div>漏掉<b>有效位</b>。它是每个标记项的固定 1 位，永远要算进去。</div></div>
+      <div class="pit-item"><span class="pit-num">3</span><div>把 <b>项数</b>算错。标记项的数目只由 <b>Cache 的块数</b>（这里 64）决定；选项里出现 <code>4096 / 4097</code> 的，都是把<b>主存规模</b>错当成了项数。</div></div>
+    </div>
+  </div>
+  </div>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 存储系统 · Cache 标记阵列</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · TCP 与 UDP</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.tbl-wrap table.data thead th{padding:9px 14px}
+.tbl-wrap table.data td{padding:10px 14px}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+<div class="head">
+<div class="pill-row">
+<span class="pill">计算机网络</span>
+<span class="pill teal">传输层</span>
+<span class="pill ghost">核心知识点 · 面向连接与无连接</span>
+</div>
+<h1 class="title">TCP 与 UDP：一个补窟窿，一个只送信</h1>
+<p class="subtitle">同样在进程之间开一条逻辑信道，一个负责补错，一个把错原样交给你。</p>
+</div>
+
+<div class="essence">
+<span class="tag">一句话</span>
+<p><em>连接</em>只是过程；<em class="g">可靠</em>是确认、重传、序号、窗口一起攒出来的。</p>
+</div>
+
+<div class="sec">① 逐项对照</div>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th style="width:16%">维度</th><th style="width:42%">TCP（传输控制协议）</th><th style="width:42%">UDP（用户数据报协议）</th></tr></thead>
+<tbody>
+<tr><td class="lv">连接</td><td>面向连接：先三次握手建立，传完四次挥手释放</td><td>无连接：直接发，收方也不回确认</td></tr>
+<tr><td class="lv">可靠性</td><td><b>可靠有序</b>：出错重传、乱序重排，不丢不乱</td><td>不可靠：只做差错检测，错了整份丢弃</td></tr>
+<tr><td class="lv">开销</td><td>首部 <b>20 B</b> 起，确认、计时器都要占资源</td><td>首部 <b>8 B</b>，结构简单，实时性好</td></tr>
+<tr><td class="lv">一对多</td><td>不支持广播和多播，只能一对一</td><td>支持一对多，组播、广播都能用</td></tr>
+<tr><td class="lv">典型应用</td><td>HTTP、FTP、SMTP、TELNET</td><td>DNS、TFTP、DHCP、RIP、音视频</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="sec t">② 可靠靠四件，便宜靠只做两件</div>
+<div class="figure">
+<svg viewBox="0 0 1040 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TCP 用四件东西保证可靠：连接管理、确认、超时重传、流量控制。UDP 只做两件事：复用与分用、差错检测。">
+<defs>
+<linearGradient id="tp-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.14"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.04"/></linearGradient>
+<linearGradient id="tp-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.14"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.04"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="190" rx="16" style="fill:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke:var(--line);stroke-width:1.4"/>
+<text x="44" y="52" text-anchor="start" style="font-family:var(--font);font-size:13.5px;fill:var(--teal-ink);font-weight:900">TCP：这四件一起，才叫可靠</text>
+<text x="700" y="52" text-anchor="start" style="font-family:var(--font);font-size:13.5px;fill:var(--amber-ink);font-weight:900">UDP：只做两件</text>
+<path d="M 683 66 V 186" style="fill:none;stroke:var(--line-strong);stroke-width:1.2;stroke-dasharray:5 5"/>
+<rect x="40" y="66" width="146" height="108" rx="12" style="fill:url(#tp-t);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.4"/>
+<text x="113" y="100" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:,;font-weight:900">连接管理</text>
+<text x="113" y="130" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">握手建立</text>
+<text x="113" y="152" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">挥手释放</text>
+<rect x="202" y="66" width="146" height="108" rx="12" style="fill:url(#tp-t);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.4"/>
+<text x="275" y="100" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:,;font-weight:900">确认</text>
+<text x="275" y="130" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">收到就回</text>
+<text x="275" y="152" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">一个 ACK</text>
+<rect x="364" y="66" width="146" height="108" rx="12" style="fill:url(#tp-t);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.4"/>
+<text x="437" y="100" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:,;font-weight:900">超时重传</text>
+<text x="437" y="130" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">计时器到点</text>
+<text x="437" y="152" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">重发一份</text>
+<rect x="526" y="66" width="146" height="108" rx="12" style="fill:url(#tp-t);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.4"/>
+<text x="599" y="100" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:,;font-weight:900">流量控制</text>
+<text x="599" y="130" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">滑动窗口</text>
+<text x="599" y="152" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">压住发太快</text>
+<rect x="700" y="66" width="146" height="108" rx="12" style="fill:url(#tp-a);stroke:color-mix(in srgb, var(--amber) 40%, transparent);stroke-width:1.4"/>
+<text x="773" y="100" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:,;font-weight:900">复用与分用</text>
+<text x="773" y="130" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">按端口</text>
+<text x="773" y="152" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">交给进程</text>
+<rect x="862" y="66" width="146" height="108" rx="12" style="fill:url(#tp-a);stroke:color-mix(in srgb, var(--amber) 40%, transparent);stroke-width:1.4"/>
+<text x="935" y="100" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:,;font-weight:900">差错检测</text>
+<text x="935" y="130" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">错了整份</text>
+<text x="935" y="152" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">直接丢掉</text>
+</svg>
+<div class="figcap">TCP 的「可靠」不是握手给的 —— 握手只管<b>两边都在</b>；真正让数据不丢的是<b>确认 + 超时重传</b>，不乱的靠<b>序号和窗口</b>。UDP 少了这四件，换来的就是快。</div>
+</div>
+
+<div class="tip teal">
+<span class="b">UDP 不是「差的 TCP」</span>
+语音、视频、DNS 查询这类<b>怕慢不怕丢</b>的场面，重传反而是负担 —— 迟到的包已经没有意义了。
+</div>
+
+<div class="foot">
+<span>计算机网络 · 传输层 · 无连接服务与面向连接服务</span>
+<span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

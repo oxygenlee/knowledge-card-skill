@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 文件共享与保护</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件基础</span>
+      <span class="pill ghost">核心知识点 · 共享与保护</span>
+    </div>
+    <h1 class="title">文件共享与保护：指过去，还是记路径</h1>
+    <p class="subtitle">共享只有两条路 —— 硬链接直接指索引结点，软链接存一串路径；保护只有三种锁。</p>
+  </div>
+
+  <div class="sec">① 硬链接 vs 软链接</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 206" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="硬链接和软链接的结构对比。上面是硬链接：用户 A 和用户 B 的目录项各有一支箭头直接指向同一个索引结点，索引结点里记着文件大小、权限、块号，还有一个链接计数 count 等于 2，索引结点再指向磁盘上的文件数据。删掉一个用户的目录项时只是 count 减一，只有 count 归零才真正删除数据和索引结点，否则会指针悬空。下面是软链接：用户 B 的目录项指向一个 Link 文件，这个 Link 文件本身是一个文件，内容只是一串路径，然后系统按这串路径逐级查目录，经过多次磁盘 IO 才找到目标的索引结点。目标是删掉的话 Link 文件还在，但打开时找不到。">
+      <text x="20" y="20" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink-2);font-weight:800">硬链接：多个目录项直接指向同一个索引结点</text>
+      <rect x="20" y="30" width="170" height="34" rx="6" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="105" y="52" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">用户 A 的目录项</text>
+      <rect x="20" y="76" width="170" height="34" rx="6" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="105" y="98" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">用户 B 的目录项</text>
+      <rect x="300" y="30" width="220" height="80" rx="7" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="410" y="52" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">索引结点（inode）</text>
+      <text x="410" y="72" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">文件大小 · 权限 · 块号…</text>
+      <rect x="330" y="84" width="160" height="20" rx="5" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <text x="410" y="99" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--amber-ink);font-weight:800">链接计数 count = 2</text>
+      <rect x="610" y="46" width="150" height="48" rx="6" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="685" y="66" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--amber-ink);font-weight:800">文件数据</text>
+      <text x="685" y="84" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">磁盘块</text>
+      <path d="M 192 47 L 286.0 47.0" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="296,47 286.0,52.0 286.0,42.0" style="fill:var(--brand)"/>
+      <path d="M 192 93 L 286.0 93.0" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="296,93 286.0,98.0 286.0,88.0" style="fill:var(--brand)"/>
+      <path d="M 522 70 L 596.0 70.0" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="606,70 596.0,75.0 596.0,65.0" style="fill:var(--teal)"/>
+      <text x="790" y="56" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">删一个 → 只删那个目录项、count−−</text>
+      <text x="790" y="74" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">count == 0 才真删数据 + inode</text>
+      <text x="790" y="92" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">否则就是「指针悬空」</text>
+      <text x="20" y="140" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink-2);font-weight:800">软链接（符号链接）：目录项指向一个只存路径的小文件，再顺路径去查</text>
+      <rect x="20" y="150" width="150" height="34" rx="6" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="95" y="172" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">用户 B 的目录项</text>
+      <rect x="204" y="146" width="226" height="42" rx="6" style="fill:color-mix(in srgb, var(--rose) 11%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text x="317" y="163" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">Link 文件（本身是个文件）</text>
+      <text x="317" y="179" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--rose-ink);font-weight:700">内容 = 路径 "/home/a/x.txt"</text>
+      <path d="M 172 167 L 190.0 167.0" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="200,167 190.0,172.0 190.0,162.0" style="fill:var(--brand)"/>
+      <rect x="462" y="146" width="182" height="42" rx="6" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3;stroke-dasharray:5 4"/>
+      <text x="553" y="163" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:800">按路径逐级查目录</text>
+      <text x="553" y="179" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:700">多级目录 → 多次磁盘 I/O</text>
+      <path d="M 432 167 L 448.0 167.0" style="fill:none;stroke:var(--rose);stroke-width:1.8"/><polygon points="458,167 448.0,172.0 448.0,162.0" style="fill:var(--rose)"/>
+      <rect x="676" y="150" width="164" height="34" rx="6" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="758" y="172" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">目标的索引结点</text>
+      <path d="M 646 167 L 662.0 167.0" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="672,167 662.0,172.0 662.0,162.0" style="fill:var(--teal)"/>
+      <text x="872" y="158" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">目标删了：Link 文件还在，</text>
+      <text x="872" y="174" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">但打开时找不到了</text>
+      <text x="872" y="192" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">→ 软链接更慢，但更灵活</text>
+    </svg>
+    <div class="figcap"><strong>一句话分清</strong>：<b>硬链接 = 多一个门牌指向同一个房间</b>；<b>软链接 = 一张写着「去某某路几号」的纸条</b>。房间拆了，门牌要拆；纸条还在，但按它走会扑空。</div>
+  </div>
+
+  <div class="sec a">② 两者的差别</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>硬链接</th><th>软链接（符号链接）</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">存什么</td><td>直接指向同一个<b>索引结点</b></td><td>存<b>目标文件的路径字符串</b></td></tr>
+      <tr><td class="lv">有没有自己的 inode</td><td><b>没有</b>（和目标共用）</td><td><b>有</b>（Link 文件本身是个文件）</td></tr>
+      <tr><td class="lv">目标被删之后</td><td>count−−，<b>count=0 才真删</b></td><td><b>Link 文件还在</b>，但打开失败</td></tr>
+      <tr><td class="lv">访问速度</td><td><b>快</b>（一步到位）</td><td><b>慢</b>（逐级查目录、多次 I/O）</td></tr>
+      <tr><td class="lv">能否跨文件系统</td><td><b>不能</b></td><td><b>能</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ 三种保护各是什么思路</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>方式</th><th>怎么做</th><th>安全性</th><th>开销</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>口令保护</b></td><td>访问时提供口令，系统核对</td><td><b>低</b>：口令就存在 FCB / inode 里，系统内部可见</td><td><b>小</b></td></tr>
+      <tr><td class="lv"><b>加密保护</b></td><td>文件本身加密，凭密码解密</td><td><b>高</b>：看不到密文就没法读</td><td><b>大</b>：每次读写都要加解密</td></tr>
+      <tr><td class="lv"><b>访问控制（ACL）</b></td><td>记录<b>每个用户/组</b>对文件的权限（读/写/执行/删除）</td><td><b>高且粒度细</b></td><td>中：要维护表</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 硬链接靠「共享 inode + count」，软链接靠「存路径」</b> —— 这是两者一切差别的根源 ✓<br><b>② count 归零才真删</b>：只要还有一个目录项指着，数据就不能动，否则指针悬空 ✓<br><em><b>③ 软链接慢在「要按路径逐级查目录」</b>，多一级目录就多一次磁盘 I/O ✓<br><b>④ 口令保护看着安全，其实口令就存在系统里</b> —— 能读到 FCB 就等于拿到口令 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 文件基础</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 内存芯片与固态硬盘的区别</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统</span>
+      <span class="pill ghost">核心知识点 · 内存 vs 闪存</span>
+    </div>
+    <h1 class="title">内存芯片和 SSD，到底差在哪</h1>
+    <p class="subtitle">差别不在「断电丢不丢」，而在<b>改一个格子时，数据要不要搬家</b>。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">四条最关键的差别</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> 改一格：内存<b>原地变</b>；SSD <b>整块搬家再擦</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> 找位置：内存<b>地址直达</b>；SSD 要 <b>FTL 查表</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> 单位：内存<b>按字节</b>；SSD <b>按页写、按块擦</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> 寿命：内存<b>无限</b>；SSD 的块<b>擦多了会坏</b></div>
+    </div>
+  </div>
+
+  <div class="sec">① 改一个格子：原地变 vs 搬家再擦</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同样是改第三格，内存和闪存的物理动作完全不同。内存芯片是原地改：改前五个格子写着 A B C D E，改后第三格变成 X，其余四格原封不动没有搬运。SSD 闪存要三步：第一步搬家，旧块里的 A B C D E 中除第三格外其他四页全部复制到已擦除的新块；第二步把新的第三页写进新块；第三步旧块整块作废擦掉，才能给下次写腾地方，而这个块有擦写次数上限所以要磨损均衡。所以同一个动作内存一步，SSD 三步，这就是写放大的全部来源。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink);font-weight:800">同样是「改第 3 格」，一个格子原地变，一个整块搬家 —— 这才是两者的本质差别</text>
+      <text x="20" y="66" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">内存芯片</text>
+      <text x="20" y="84" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">原地改</text>
+      <rect x="130" y="50" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="161" y="71" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">A</text>
+      <rect x="198" y="50" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="229" y="71" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">B</text>
+      <rect x="266" y="50" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="297" y="71" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">C</text>
+      <rect x="334" y="50" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="365" y="71" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">D</text>
+      <rect x="402" y="50" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="433" y="71" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">E</text>
+      <path d="M 470 66 H 498" style="fill:none;stroke:var(--teal);stroke-width:2"/><polygon points="508,66 498,60 498,72" style="fill:var(--teal)"/>
+
+      <rect x="516" y="50" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="547" y="71" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">A</text>
+      <rect x="584" y="50" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="615" y="71" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">B</text>
+      <rect x="652" y="50" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="683" y="71" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">✕</text>
+      <rect x="720" y="50" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="751" y="71" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">D</text>
+      <rect x="788" y="50" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="819" y="71" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">E</text>
+      <text x="872" y="60" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">← 只有它变了</text>
+      <text x="872" y="78" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">其余 4 格没动位置</text>
+      <text x="20" y="152" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--rose-ink);font-weight:800">SSD 闪存</text>
+      <text x="20" y="170" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">先搬家</text>
+      <text x="130" y="128" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">旧块</text>
+      <rect x="130" y="136" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="161" y="157" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">A</text>
+      <rect x="198" y="136" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="229" y="157" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">B</text>
+      <rect x="266" y="136" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="297" y="157" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">C</text>
+      <rect x="334" y="136" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="365" y="157" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">D</text>
+      <rect x="402" y="136" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="433" y="157" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">E</text>
+      <path d="M 470 152 H 498" style="fill:none;stroke:var(--rose);stroke-width:2"/><polygon points="508,152 498,146 498,158" style="fill:var(--rose)"/>
+      <text x="489" y="142" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">搬走 4 个</text>
+      <text x="516" y="128" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">新块（已擦除）</text>
+      <rect x="516" y="136" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="547" y="157" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">A</text>
+      <rect x="584" y="136" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="615" y="157" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">B</text>
+      <rect x="652" y="136" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="683" y="157" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">D</text>
+      <rect x="720" y="136" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="751" y="157" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">E</text>
+      <text x="872" y="146" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">← 其余 4 页被复制</text>
+      <text x="872" y="164" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">再把新页写进来</text>
+      <text x="20" y="240" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">然后擦</text>
+      <text x="130" y="216" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">旧块整块作废</text>
+      <rect x="130" y="224" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="161" y="245" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">✕</text>
+      <rect x="198" y="224" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="229" y="245" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">✕</text>
+      <rect x="266" y="224" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="297" y="245" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">✕</text>
+      <rect x="334" y="224" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="365" y="245" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">✕</text>
+      <rect x="402" y="224" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="433" y="245" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">✕</text>
+      <text x="872" y="234" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">← 整块擦掉腾地方</text>
+      <text x="872" y="252" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">块有擦写上限 → 磨损均衡</text>
+      <text x="20" y="288" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">所以同一个动作：内存 1 步、SSD 3 步（搬 4 页 + 写 1 页 + 擦 1 块）—— 这就是「写放大」的全部来源。</text>
+    </svg>
+    <div class="figcap"><strong>看图就看一件事</strong>：<b>内存里数据没动位置</b>，只是那一格的值换了；<b>SSD 里 4 页数据必须搬到新块</b>，旧块整块作废 —— 所以「写 1 页 = 搬 1 块」。</div>
+  </div>
+
+  <div class="sec a">② 地址怎么找到那格：直达 vs 查表</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="地址是怎么找到那格数据的，一个是直达一个要翻译。内存芯片：CPU 给出地址 0x1000，走总线直接到达内存芯片的存储单元阵列，0x1000 就是那一格，不需要翻译，因为地址等于物理位置，所以 CPU 能直接按字节读写。SSD 闪存：CPU 给出逻辑块号 5，必须经过闪存翻译层 FTL 查映射表把逻辑地址翻译成物理页，比如块三页七，再送到闪存芯片，因为位置会漂移地址不等于位置，每次都要查表。所以支持随机访问这句话两者都有，但含义不同：内存是地址直达，SSD 是靠电路查表定位。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink);font-weight:800">地址是怎么找到那格数据的：一个直达，一个要翻译</text>
+      <text x="20" y="56" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">内存芯片</text>
+      <rect x="20" y="66" width="1000" height="88" rx="9" style="fill:color-mix(in srgb, var(--teal) 5%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <rect x="40" y="86" width="150" height="50" rx="7" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="115" y="108" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">CPU 给地址</text>
+      <text x="115" y="123" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">0x1000</text>
+      <path d="M 196 111 H 244" style="fill:none;stroke:var(--teal);stroke-width:2"/><polygon points="254,111 244,105 244,117" style="fill:var(--teal)"/>
+      <text x="225" y="101" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">走总线</text>
+      <rect x="260" y="86" width="170" height="50" rx="7" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="345" y="108" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">内存芯片</text>
+      <text x="345" y="123" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">存储单元阵列</text>
+      <path d="M 436 111 H 484" style="fill:none;stroke:var(--teal);stroke-width:2"/><polygon points="494,111 484,105 484,117" style="fill:var(--teal)"/>
+      <text x="465" y="101" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">直达</text>
+      <rect x="500" y="86" width="200" height="50" rx="7" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="600" y="108" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">0x1000 就那一格</text>
+      <text x="600" y="123" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">不需要翻译</text>
+      <text x="724" y="106" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">地址 = 物理位置</text>
+      <text x="724" y="124" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">所以 CPU 能直接按字节读写</text>
+      <text x="20" y="190" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">SSD 闪存</text>
+      <rect x="20" y="200" width="1000" height="88" rx="9" style="fill:color-mix(in srgb, var(--rose) 5%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <rect x="40" y="220" width="150" height="50" rx="7" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="115" y="242" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">CPU 给逻辑块</text>
+      <text x="115" y="257" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">逻辑块号 5</text>
+      <path d="M 196 245 H 226" style="fill:none;stroke:var(--rose);stroke-width:2"/><polygon points="236,245 226,239 226,251" style="fill:var(--rose)"/>
+      <text x="216" y="235" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">要翻译</text>
+      <rect x="242" y="220" width="150" height="50" rx="7" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="317" y="242" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">FTL 查映射表</text>
+      <text x="317" y="257" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">逻辑→物理</text>
+      <path d="M 398 245 H 446" style="fill:none;stroke:var(--rose);stroke-width:2"/><polygon points="456,245 446,239 446,251" style="fill:var(--rose)"/>
+
+      <rect x="462" y="220" width="172" height="50" rx="7" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="548" y="242" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">物理页（块3,页7）</text>
+      <text x="548" y="257" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">位置会漂移</text>
+      <path d="M 640 245 H 688" style="fill:none;stroke:var(--rose);stroke-width:2"/><polygon points="698,245 688,239 688,251" style="fill:var(--rose)"/>
+
+      <rect x="704" y="220" width="190" height="50" rx="7" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="799" y="242" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">闪存芯片</text>
+      <text x="799" y="257" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">按页读/写、按块擦</text>
+      <text x="918" y="236" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">地址 ≠ 位置</text>
+      <text x="918" y="250" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">每次都要查表</text>
+      <text x="20" y="316" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">所以「支持随机访问」这句话两者都有，但含义不同：内存是「地址直达」，SSD 是「靠电路查表定位」—— 这也是它不需要寻道/旋转的原因。</text>
+    </svg>
+    <div class="figcap"><strong>「地址 = 物理位置」是内存才有的特权</strong>：SSD 的物理位置会漂移（因为要搬家），所以必须多一层 FTL 翻译 —— 这不是设计者多此一举，是被「不能原地改」逼出来的。</div>
+  </div>
+
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>一句话总结</th><th>内存芯片</th><th>SSD 闪存</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>写</b></td><td>覆盖，原地变</td><td><b>搬家</b>：其余页复制到新块，再擦旧块</td></tr>
+      <tr><td class="lv"><b>找</b></td><td>地址直达</td><td><b>查表</b>：逻辑块号 → FTL → 物理页</td></tr>
+      <tr><td class="lv"><b>单位</b></td><td>字节</td><td><b>页</b>（读写）· <b>块</b>（擦除）</td></tr>
+      <tr><td class="lv"><b>寿命</b></td><td>无限</td><td><b>块有擦除上限</b> → 磨损均衡</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 存储系统 · 内存 vs 闪存</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · DHCP</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
+.facts>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:15px 17px 16px;}
+.facts i{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.06em;margin-bottom:7px;}
+.facts b{display:block;font-size:19px;font-weight:900;line-height:1.2;margin-bottom:9px;}
+.facts span{font-size:13px;color:var(--ink-2);line-height:1.55;}
+.c1 b{color:var(--teal-ink);}
+.c2 b{color:var(--amber-ink);}
+.c3 b{color:var(--brand-ink);}
+.tbl-wrap table.data{font-size:15px;}
+.tbl-wrap table.data thead th{font-size:13px;padding:12px 18px;}
+.tbl-wrap table.data td{padding:13px 18px;color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · DHCP</span>
+    </div>
+    <h1 class="title">DHCP 动态主机配置</h1>
+    <p class="subtitle">主机刚插上网线时什么都没有 —— 靠它一来一回，把 IP、掩码、网关一起要来。</p>
+  </div>
+
+  <div class="sec t">① 先记住这三件事</div>
+  <div class="facts">
+    <div class="c1"><i>跑在哪一层</i><b>UDP 67 / 68</b><span>DHCP 本身是应用层协议：服务器 67 号端口，客户 68 号。</span></div>
+    <div class="c2"><i>一次给什么</i><b>IP · 掩码 · 网关</b><span>还搭一个租用期，到期得续租，不是永久给你的。</span></div>
+    <div class="c3"><i>谁来发</i><b>服务器</b><span>家庭网络里由路由器兼职；大型网络里可以有好几台。</span></div>
+  </div>
+
+  <div class="sec">② 四个报文，一来一回</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DHCP 的四个报文一来一回：客户先广播发现报文，服务器回提供报文，客户再广播请求报文，服务器回确认报文。">
+<defs><linearGradient id="dh-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.045"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.015"/></linearGradient></defs>
+<rect x="20" y="20" width="1000" height="280" rx="16" style="fill:url(#dh-panel);stroke:var(--line);stroke-width:1.4"/>
+<text x="200" y="62" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--ink);font-weight:900">客户</text>
+<text x="780" y="62" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--ink);font-weight:900">服务器</text>
+<line x1="200" y1="74" x2="200" y2="282" style="stroke:var(--line-strong);stroke-width:1.8;stroke-dasharray:6 5"/>
+<line x1="780" y1="74" x2="780" y2="282" style="stroke:var(--line-strong);stroke-width:1.8;stroke-dasharray:6 5"/>
+<path d="M 212 110 H 768" style="fill:none;stroke:var(--teal);stroke-width:2.6"/><polygon points="780,110 768,104 768,116" style="fill:var(--teal)"/>
+<text x="490" y="100" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--teal-ink);font-weight:900">① 发现 DISCOVER</text>
+<path d="M 768 160 H 212" style="fill:none;stroke:var(--brand);stroke-width:2.6"/><polygon points="200,160 212,154 212,166" style="fill:var(--brand)"/>
+<text x="490" y="150" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--brand-ink);font-weight:900">② 提供 OFFER</text>
+<path d="M 212 210 H 768" style="fill:none;stroke:var(--teal);stroke-width:2.6"/><polygon points="780,210 768,204 768,216" style="fill:var(--teal)"/>
+<text x="490" y="200" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--teal-ink);font-weight:900">③ 请求 REQUEST</text>
+<path d="M 768 260 H 212" style="fill:none;stroke:var(--brand);stroke-width:2.6"/><polygon points="200,260 212,254 212,266" style="fill:var(--brand)"/>
+<text x="490" y="250" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--brand-ink);font-weight:900">④ 确认 ACK</text>
+</svg>
+    <div class="figcap">客户发的时候<b>源 IP 只能写 0.0.0.0</b>（它还没有地址），目的 IP 一律 255.255.255.255 广播。</div>
+  </div>
+
+  <div class="sec a">③ 四步各自的地址：考点全在这张表</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>报文</th><th>网络层</th><th>链路层</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">① 发现</td><td>源 0.0.0.0 → 255.255.255.255</td><td>广播帧（目的 MAC 全 1）</td></tr>
+        <tr><td class="lv">② 提供</td><td>源 服务器 IP → 255.255.255.255</td><td><b>单播帧</b>（目的 MAC = 客户）</td></tr>
+        <tr><td class="lv">③ 请求</td><td>源 0.0.0.0 → 255.255.255.255</td><td>广播帧（目的 MAC 全 1）</td></tr>
+        <tr><td class="lv">④ 确认</td><td>源 服务器 IP → 255.255.255.255</td><td><b>单播帧</b>（目的 MAC = 客户）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="figcap" style="margin:0 0 16px;"><b>网络层四个全是广播，链路层却只有 ①③ 是广播</b> —— ②④ 能单播，是因为服务器已经知道客户的 MAC。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · DHCP</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>三个疑问，一句话定论</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/app-layer.css">
+<style>
+.line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 18px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);}
+.line .st{display:inline-flex;align-items:baseline;gap:7px;font-size:14.5px;color:var(--ink-2);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 14px;}
+.line .st b{font-family:var(--mono);font-size:15px;font-weight:900;color:var(--brand-ink);}
+.line i{font-style:normal;color:var(--faint);font-weight:900;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill">应用层</span>
+      <span class="pill">6.6 小结与疑难点</span>
+    </div>
+    <h1 class="title">三个疑问，一句话定论</h1>
+    <p class="subtitle">客户用临时端口、服务器用熟知端口；互联网是路、万维网是车；1.1 也躲不开拥塞窗口</p>
+  </div>
+
+  <div class="strip"><span class="label">一句话</span><span class="item"><b>0–1023</b>服务器熟知端口</span><span class="sep"></span><span class="item"><b>>1023</b>客户临时端口</span><span class="sep"></span><span class="item"><b>5 步</b>开机上网顺序</span></div>
+
+
+  <div class="sec">① 三个最容易记混的地方</div>
+  <div class="cols3">
+    <div class="px p3"><div class="bhead"><i>服务器端口 vs 客户端口</i><b>固定 / 临时</b></div><span>服务器用熟知端口（21、25、80…）让客户找得到；客户端口由操作系统临时分配，只在本次通信有效，客户会在连接时把它告诉服务器。</span></div>
+    <div class="px p1"><div class="bhead"><i>互联网 vs 万维网</i><b>路 / 车</b></div><span>互联网是 TCP/IP 连起来的全球网络，提供主机间连通性；万维网是跑在它上面的一套应用（URL + HTTP + HTML）。</span></div>
+    <div class="px p2"><div class="bhead"><i>1.1 也躲不过多 RTT</i><b>拥塞窗口</b></div><span>持续连接只是省了重复握手；TCP 初始拥塞窗口常只有 1 MSS，数据量大时仍要多个 RTT 才能发完。</span></div>
+  </div>
+
+  <div class="sec t">② 一台新机器上网，按这个顺序跑</div>
+  <div class="line">
+    <span class="st"><b>DHCP</b>要一个 IP</span><i>→</i>
+    <span class="st"><b>DNS</b>把域名换成 IP</span><i>→</i>
+    <span class="st"><b>ARP</b>换网关的 MAC</span><i>→</i>
+    <span class="st"><b>TCP</b>握手到 80</span><i>→</i>
+    <span class="st"><b>HTTP</b>取网页</span>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 应用层 · 本章疑难点</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

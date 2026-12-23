@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · inode 与索引块</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件系统</span>
+      <span class="pill ghost">核心知识点 · inode vs 索引块</span>
+    </div>
+    <h1 class="title">inode 与索引块：一个身份证，一个小本本</h1>
+    <p class="subtitle">名字里都带「索引」，但一个是结构体、一个是数据块 —— 而且它们是父子关系。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:13px 20px 12px;margin:2px 0 16px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">记这四句口诀就够了</div>
+    <div style="display:flex;gap:12px;margin-top:11px">
+      <div style="border:1.5px solid var(--teal);border-radius:8px;padding:6px 14px;background:var(--surface)"><div style="font-size:9.5px;color:var(--muted)">inode</div><div style="font-size:12.5px;font-weight:800;color:var(--teal-ink)">身份证</div></div>
+      <div style="font-size:11px;font-weight:800;color:var(--rose-ink);align-self:center">属性记在自己身上</div>
+      <div style="border:1.5px solid var(--amber);border-radius:8px;padding:6px 14px;background:var(--surface);margin-left:10px"><div style="font-size:9.5px;color:var(--muted)">索引块</div><div style="font-size:12.5px;font-weight:800;color:var(--amber-ink)">小本本</div></div>
+      <div style="font-size:11px;font-weight:800;color:var(--rose-ink);align-self:center">装不下时找它</div>
+    </div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:12px 0 11px"></div>
+    <div style="font-size:12px;line-height:1.9;color:var(--ink-2)">inode 是身份证，属性直接记本身；数据多了装不下，去找索引小本本；<br>索引块里没数据，全是地址帮找人；<b style="color:var(--rose-ink)">文件数量看节点，文件大小看索引</b>。</div>
+  </div>
+
+  <div class="sec">① 两者在磁盘上各在哪、谁指谁</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="inode 与索引块的关系。左边是固定大小 128 或 256 字节的 inode，里面存文件属性，包括大小、权限、时间、链接数和块数，下面有三类地址项。直接地址项 0 到 9 共 10 个块号，直接指向右边文件小的时候用的 10 个数据块。一级间接地址项指向一块索引块，索引块本身也是一块数据块，里面不存文件内容、全是块号，再由这些块号指向大约 1024 个数据块。再往下还有二级和三级间接地址项。大文件就是这样一层层套下去，inode 装不下几百万个块号就交给索引块去记。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">inode：固定大小，装属性 + 少量块号</text>
+      <rect x="20" y="28" width="290" height="176" rx="8" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="165" y="50" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">inode 16</text>
+      <text x="165" y="68" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">固定 128B / 256B —— 大小不能变</text>
+      <path d="M 34 78 H 296" style="stroke:var(--teal);stroke-width:1;opacity:.4"/>
+      <text x="34" y="96" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:700">属性：大小 · 权限 · 时间 · 链接数 · 块数</text>
+      <path d="M 34 106 H 296" style="stroke:var(--teal);stroke-width:1;opacity:.4"/>
+      <rect x="34" y="112" width="262" height="26" rx="5" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.2"/>
+      <text x="165" y="129" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">直接地址项 0 … 9（10 个块号）</text>
+      <rect x="34" y="144" width="262" height="26" rx="5" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.2"/>
+      <text x="165" y="161" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">一级间接地址项（指向一块索引块）</text>
+      <rect x="34" y="176" width="262" height="22" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1;stroke-dasharray:4 3"/>
+      <text x="165" y="192" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">二级 / 三级间接地址项 …</text>
+      <text x="330" y="106" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">直接指向 10 个数据块（文件小的时候全靠它们）</text>
+      <path d="M 314 125 H 357" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="366,125 357,120 357,130" style="fill:var(--teal)"/>
+      <rect x="370" y="112" width="56" height="26" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <rect x="434" y="112" width="56" height="26" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <rect x="498" y="112" width="56" height="26" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <rect x="562" y="112" width="56" height="26" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <rect x="626" y="112" width="56" height="26" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <rect x="690" y="112" width="56" height="26" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <rect x="754" y="112" width="56" height="26" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <rect x="818" y="112" width="56" height="26" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <rect x="882" y="112" width="56" height="26" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <rect x="946" y="112" width="56" height="26" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <text x="330" y="172" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">间接：先把「地址本」交出去</text>
+      <path d="M 314 206 H 357" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="366,206 357,201 357,211" style="fill:var(--teal)"/>
+      <rect x="370" y="184" width="200" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+      <text x="470" y="202" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">索引块</text>
+      <text x="470" y="218" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">一块数据块，里面全是块号</text>
+      <path d="M 574 206 H 617" style="fill:none;stroke:var(--amber);stroke-width:1.8"/><polygon points="626,206 617,201 617,211" style="fill:var(--amber)"/>
+      <rect x="630" y="192" width="46" height="28" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+      <rect x="684" y="192" width="46" height="28" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+      <rect x="738" y="192" width="46" height="28" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+      <rect x="792" y="192" width="46" height="28" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+      <rect x="846" y="192" width="46" height="28" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+      <text x="924" y="210" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">… 共 1024 个数据块</text>
+      <text x="20" y="250" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">大文件就是这样套下去的：inode 装不下几百万个块号，就交给索引块去记 —— 这就是「父子关系」。</text>
+    </svg>
+    <div class="figcap"><strong>看清颜色</strong>：<b>青色的 inode 是「结构体」</b>（大小固定，住在 inode 区）；<b>琥珀色的数据块和索引块都是「数据块」</b>（住在数据区）—— 索引块只是里面装的内容不同，形状和身份没变。</div>
+  </div>
+
+  <div class="sec a">② 一张表切开它们</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>inode（索引节点）</th><th>索引块（间接索引）</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">本质</td><td>一个<b>固定大小的数据结构</b>（128B / 256B）</td><td>一块<b>真正的数据块</b>，只是没装文件内容</td></tr>
+      <tr><td class="lv">里面装什么</td><td>文件属性 + <b>少量块号</b>（直接地址那 10 个）</td><td><b>全是块号</b>（约 1024 个），<b>一个字节的文件内容都没有</b></td></tr>
+      <tr><td class="lv">谁指向它</td><td><b>目录项</b>（用 inode 号）</td><td>inode 里的<b>间接地址项</b></td></tr>
+      <tr><td class="lv">数量由谁定</td><td><b>建文件系统时定死</b> → 决定最多能放多少个文件</td><td><b>按文件大小临时分配</b>，一个大文件可以有很多个</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ 三个必考的坑</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>容易错成</th><th>正解</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">文件名存在 inode 里</td><td>Linux 系（inode 系统）里文件名在<b>目录项</b>；Windows 的 FAT 系统<b>没有 inode</b>，属性全塞在 <b>FCB</b> 里</td></tr>
+      <tr><td class="lv">inode 总数决定文件大小</td><td>决定的是<b>最多能建多少个文件</b>（一个文件占一个 inode）；<b>文件大小看地址项够不构用</b></td></tr>
+      <tr><td class="lv">「索引分配」和「inode」是一回事</td><td>「索引分配」是一种<b>文件物理结构</b>（地址集中放在索引块里）；<b>inode 是 Linux 的具体实现</b>，把直接 + 间接 + 多级索引揉在了一起</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 文件系统</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

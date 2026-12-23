@@ -318,7 +318,7 @@ table.data td.hi{color:var(--brand-ink);font-weight:700;}
 /* 表格里的「分组色条」—— **只在连续 2 行以上同组时使用**：
    连续同组的行会把 4px 色条拼成一条通到底的色带，用来**区分不同组**。
    用法：<td class="cat teal">…</td>（写在**判词/分组**那一列，不写在第一列）
-   ⚠️ 不要只给「第一行」加 —— 那会留下一个 4px 的孤桩，而且会让表头左边缘和表体错位（用户 2026 指出）。
+   ⚠️ 不要只给「第一行」加 —— 那会留下一个 4px 的孤桩，而且会让表头左边缘和表体错位（实践反馈）。
    ⚠️ 第一列不要用 cat：第一列用 .lv（加粗）就足够。 */
 table.data td.cat{border-left:4px solid var(--brand);padding-left:10px;color:var(--brand-ink);}
 table.data td.cat.teal{border-left-color:var(--teal);color:var(--teal-ink);}
@@ -853,7 +853,7 @@ table.data td.big{white-space:nowrap;}
 .mod > * > :last-child{margin-bottom:0;}
 
 /* ---------- 卡底要点条 .take —— 【已废弃 2026-11】卡底不放任何提示条，见 skill 规则 ----------
-   2026-11 用户原话：「每一个下面都要来两段密密麻麻的字真的阅读困难」。
+   实践反馈：「每一个下面都要来两段密密麻麻的字真的阅读困难」。
    规矩：卡底只允许这种一行式要点，最多 3 条，每条 = 2~3 字标签 + 一句 ≤24 字的话；
         不许再出现两段（≥2 行）的叙述性 .tip。 */
 .take{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;margin-bottom:16px;}

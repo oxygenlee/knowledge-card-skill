@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 定位的时机</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 装入</span>
+      <span class="pill ghost">核心知识点 · 定位的时机</span>
+    </div>
+    <h1 class="title">定位的时机：编译 · 装入 · 运行</h1>
+    <p class="subtitle">先看「东西是怎么打包进去的」，再看「地址是在哪一刻被定死的」。</p>
+  </div>
+
+  <div class="sec">① 三个阶段各自处理多少东西</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 192" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三个阶段各自处理多少东西，四栏各 190 宽、栏与栏之间留 80 的间隙，让箭头和阶段标签有位置。左边三个源文件 main.c、util.c、lib.c；第二栏三个目标模块 main.o、util.o、lib.o，数量不变，多个对多个，由编译完成；第三栏一个可执行文件 hello.exe，已合并、已重定位，多个对一，由链接完成；第四栏内存里的进程，一个搬进去，由装入完成">
+      <text x="20" y="22" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">多个源文件</text>
+      <text x="290" y="22" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">多个目标模块</text>
+      <text x="560" y="22" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">一个可执行文件</text>
+      <text x="830" y="22" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">内存</text>
+      <rect x="20" y="32" width="190" height="30" rx="6" style="fill:color-mix(in srgb, var(--muted) 14%, var(--surface));stroke:var(--muted);stroke-width:1.4"/>
+      <text x="115" y="52" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted-ink);font-weight:700">main.c</text>
+      <rect x="20" y="70" width="190" height="30" rx="6" style="fill:color-mix(in srgb, var(--muted) 14%, var(--surface));stroke:var(--muted);stroke-width:1.4"/>
+      <text x="115" y="90" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted-ink);font-weight:700">util.c</text>
+      <rect x="20" y="108" width="190" height="30" rx="6" style="fill:color-mix(in srgb, var(--muted) 14%, var(--surface));stroke:var(--muted);stroke-width:1.4"/>
+      <text x="115" y="128" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted-ink);font-weight:700">lib.c</text>
+      <rect x="290" y="32" width="190" height="30" rx="6" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="385" y="52" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:700">main.o</text>
+      <rect x="290" y="70" width="190" height="30" rx="6" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="385" y="90" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:700">util.o</text>
+      <rect x="290" y="108" width="190" height="30" rx="6" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="385" y="128" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:700">lib.o</text>
+      <rect x="560" y="32" width="190" height="106" rx="8" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:2"/>
+      <text x="655" y="74" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--amber-ink);font-weight:800">hello.exe</text>
+      <text x="655" y="98" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">已合并 · 已重定位</text>
+      <rect x="830" y="32" width="190" height="106" rx="8" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="925" y="74" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--teal-ink);font-weight:800">进程</text>
+      <text x="925" y="98" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">可以跑了</text>
+      <path d="M 212 85 L 274 85" style="fill:none;stroke:var(--muted);stroke-width:2.4"/><polygon points="286,85 274,79 274,91" style="fill:var(--muted)"/>
+      <text x="249" y="158" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--muted-ink);font-weight:800">① 编译</text>
+      <text x="249" y="178" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">多 → 多</text>
+      <path d="M 482 85 L 544 85" style="fill:none;stroke:var(--brand);stroke-width:2.4"/><polygon points="556,85 544,79 544,91" style="fill:var(--brand)"/>
+      <text x="519" y="158" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--brand-ink);font-weight:800">② 链接</text>
+      <text x="519" y="178" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">多 → 一</text>
+      <path d="M 752 85 L 814 85" style="fill:none;stroke:var(--amber);stroke-width:2.4"/><polygon points="826,85 814,79 814,91" style="fill:var(--amber)"/>
+      <text x="789" y="158" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">③ 装入</text>
+      <text x="789" y="178" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">一 → 搬进去</text>
+    </svg>
+    <div class="figcap"><strong>「多 → 多 → 一 → 搬进去」</strong> —— 编译不合并（几个 .c 出几个 .o），<b>链接才合并</b>（几个 .o 成一个 exe），装入只是把它搬进内存。</div>
+  </div>
+
+  <div class="sec a">② 地址是在哪一刻被定死的</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一条时间轴，四个刻度依次是编译时、链接时、装入时、运行时。下面标出地址在什么时候被定死：编译时对应绝对装入，地址直接写死；装入时对应静态重定位，一次性改完；运行时对应动态重定位，每条指令都重新计算。链接那一格注明不涉及地址定位">
+      <path d="M 40 100 H 984" style="fill:none;stroke:var(--ink-2);stroke-width:2"/><polygon points="996,100 984,94 984,106" style="fill:var(--ink-2)"/>
+      <path d="M 180 92 V 108" style="stroke:var(--ink-2);stroke-width:2"/>
+      <text x="180" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">编译</text>
+      <text x="180" y="76" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:800">编译时</text>
+      <path d="M 440 92 V 108" style="stroke:var(--ink-2);stroke-width:2"/>
+      <text x="440" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">链接</text>
+      <text x="440" y="76" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:800">链接时</text>
+      <path d="M 700 92 V 108" style="stroke:var(--ink-2);stroke-width:2"/>
+      <text x="700" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">装入</text>
+      <text x="700" y="76" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:800">装入时</text>
+      <path d="M 940 92 V 108" style="stroke:var(--ink-2);stroke-width:2"/>
+      <text x="940" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">执行</text>
+      <text x="940" y="76" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:800">运行时</text>
+      <rect x="88" y="118" width="184" height="28" rx="14" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="180" y="137" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">绝对装入</text>
+      <text x="180" y="168" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">地址写死在这</text>
+      <rect x="608" y="118" width="184" height="28" rx="14" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="700" y="137" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">静态重定位</text>
+      <text x="700" y="168" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">装入时一次改完</text>
+      <rect x="848" y="118" width="184" height="28" rx="14" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="940" y="137" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">动态重定位</text>
+      <text x="940" y="168" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">每条指令都算</text>
+      <text x="440" y="168" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">不涉及地址定位</text>
+    </svg>
+    <div class="figcap"><strong>越靠右，越灵活</strong>：编译时定死的挪不动，运行时才算的随便挪 —— 所以<b>紧凑只能配动态重定位</b>，<b>也才需要 MMU</b>。</div>
+  </div>
+
+  <div class="sec t">③ 链接：什么时候把模块拼起来</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>方式</th><th>什么时候链</th><th>特点</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>静态链接</b></td><td><b>装入前</b>一次链好</td><td>运行快；但库一改就得<b>重新链接</b> ✗</td></tr>
+      <tr><td class="lv"><b>装入时动态链接</b></td><td><b>装入时</b>边装边链</td><td>便于<b>模块更新</b>，改库不用重编 ✓</td></tr>
+      <tr><td class="lv"><b>运行时动态链接</b></td><td><b>用到才链</b></td><td>没用到的不链 —— <b>省空间、省时间</b> ✓</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 链接才是「多个 → 一个」的那一步</b> —— 编译前后数量不变，装入前后数量也不变 ✓<br><b>② 三种装入方式，就是时间轴上的三个刻度</b>：编译时（绝对装入）· 装入时（静态重定位）· 运行时（动态重定位）✗<br><em><b>③ 要硬件的只有最右边那个</b>：前两个靠编译器 / 装入程序（软件），运行时才需要 MMU ✓<br><b>④ 静态链接 ≠ 静态重定位</b>：前者在<b>链接</b>阶段，后者在<b>装入</b>阶段，名字像、阶段不同 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 装入</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

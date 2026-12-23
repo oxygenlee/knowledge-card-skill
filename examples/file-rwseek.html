@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 读写与定位</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件基础</span>
+      <span class="pill ghost">核心知识点 · 读写与定位</span>
+    </div>
+    <h1 class="title">读、写、定位：指针到底怎么走</h1>
+    <p class="subtitle">open 只是把通道建好，真正的数据搬运靠这三个，而它们共用一个「读写指针」。</p>
+  </div>
+
+  <div class="sec">① 三个操作的参数，一个比一个反直觉</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>操作</th><th>要给的参数</th><th>做了什么</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>read</b></td><td>文件描述符 · <b>读入的字节数 n</b> · <b>内存缓冲区在哪</b></td><td>从<b>读写指针</b>处读 n 字节塞进缓冲区，然后<b>指针 += n</b></td></tr>
+      <tr><td class="lv"><b>write</b></td><td>文件描述符 · <b>写出的字节数 n</b> · <b>数据从内存哪里来</b></td><td>把缓冲区的 n 字节写到<b>读写指针</b>处，然后<b>指针 += n</b>；越过原末尾就<b>文件变长</b></td></tr>
+      <tr><td class="lv"><b>seek（定位）</b></td><td>文件描述符 · <b>偏移量</b> · <b>基准</b>（开头 / 当前位置 / 末尾）</td><td><b>只改指针，一个字节都不搬</b> —— 这是它和读写最本质的区别</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec a">② 指针随操作一步步往前走</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="读写指针随操作变化的时间轴。打开文件后指针等于 0。第一次 read 读 3 个字节，读走 h e l，指针变成 3。接着 seek 偏移 2，一个字节都没搬，指针变成 5。再 read 2 个字节，从指针 5 的位置读走 o 和 W，指针变成 7。下方是文件内容示意，八个格子依次是 h e l l o W o r，编号 0 到 7。">
+      <path d="M 60 52 L 980 52" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+      <text x="110" y="30" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">open</text>
+      <circle cx="110" cy="52" r="5.5" style="fill:var(--brand)"/>
+      <text x="110" y="78" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--brand-ink);font-weight:800">指针 = 0</text>
+      <text x="340" y="30" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">read(3)</text>
+      <circle cx="340" cy="52" r="5.5" style="fill:var(--teal)"/>
+      <text x="340" y="78" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--teal-ink);font-weight:800">指针 = 3</text>
+      <text x="590" y="30" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">seek(2)</text>
+      <circle cx="590" cy="52" r="5.5" style="fill:var(--amber)"/>
+      <text x="590" y="78" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--amber-ink);font-weight:800">指针 = 5</text>
+      <text x="840" y="30" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">read(2)</text>
+      <circle cx="840" cy="52" r="5.5" style="fill:var(--teal)"/>
+      <text x="840" y="78" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--teal-ink);font-weight:800">指针 = 7</text>
+      <text x="225" y="102" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">① 读走 h、e、l 三个字节</text>
+      <text x="465" y="102" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">② 只改指针，一个字节都没搬</text>
+      <text x="715" y="102" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">③ 从指针 5 接着读 o、W</text>
+      <text x="20" y="136" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:800">文件内容</text>
+      <rect x="40" y="144" width="42" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.1"/>
+      <text x="61" y="164" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--amber-ink);font-weight:800">h</text>
+      <text x="61" y="186" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:7.5px;fill:var(--faint);font-weight:700">0</text>
+      <rect x="86" y="144" width="42" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.1"/>
+      <text x="107" y="164" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--amber-ink);font-weight:800">e</text>
+      <text x="107" y="186" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:7.5px;fill:var(--faint);font-weight:700">1</text>
+      <rect x="132" y="144" width="42" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.1"/>
+      <text x="153" y="164" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--amber-ink);font-weight:800">l</text>
+      <text x="153" y="186" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:7.5px;fill:var(--faint);font-weight:700">2</text>
+      <rect x="178" y="144" width="42" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.1"/>
+      <text x="199" y="164" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--amber-ink);font-weight:800">l</text>
+      <text x="199" y="186" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:7.5px;fill:var(--faint);font-weight:700">3</text>
+      <rect x="224" y="144" width="42" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.1"/>
+      <text x="245" y="164" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--amber-ink);font-weight:800">o</text>
+      <text x="245" y="186" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:7.5px;fill:var(--faint);font-weight:700">4</text>
+      <rect x="270" y="144" width="42" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.1"/>
+      <text x="291" y="164" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--amber-ink);font-weight:800">W</text>
+      <text x="291" y="186" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:7.5px;fill:var(--faint);font-weight:700">5</text>
+      <rect x="316" y="144" width="42" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.1"/>
+      <text x="337" y="164" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--amber-ink);font-weight:800">o</text>
+      <text x="337" y="186" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:7.5px;fill:var(--faint);font-weight:700">6</text>
+      <rect x="362" y="144" width="42" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.1"/>
+      <text x="383" y="164" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--amber-ink);font-weight:800">r</text>
+      <text x="383" y="186" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:7.5px;fill:var(--faint);font-weight:700">7</text>
+      <text x="470" y="160" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">读 = 指针处的 n 个字节 → 缓冲区；写 = 缓冲区的 n 个字节 → 指针处。两者都会让指针 += n</text>
+    </svg>
+    <div class="figcap"><strong>一句话分清</strong>：<b>read / write 会动指针</b>（因为搬了数据），<b>seek 只动指针</b>（不搬数据）。所以「接着往下读」不用 seek，「跳回去重读」才要 seek。</div>
+  </div>
+
+  <div class="sec t">③ 指针什么时候各走各的，什么时候被共享</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>场景</th><th>进程表项</th><th>读写指针</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">两个进程<b>各自 open</b> 同一个文件</td><td><b>2 个</b>（各一张进程表）</td><td><b>各自独立</b>：A 读到第 5 字节，B 还能从第 0 字节读</td></tr>
+      <tr><td class="lv">同一个进程 <b>open 两次</b></td><td><b>2 个</b>（两个 fd）</td><td><b>各自独立</b>：每次 open 都新建一个指针</td></tr>
+      <tr><td class="lv"><b>fork 之后</b>父子用同一个 fd</td><td><b>共享同一个</b>表项</td><td><b>共享</b>：父读掉 3 字节，子从第 4 字节接着读</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① read / write 之后指针 += 字节数</b>，所以连续 read 会自动往下走，不用每次 seek ✓<br><b>② seek 不搬数据</b>，它只改指针 —— 常考「seek 一次要不要读磁盘」✓<br><em><b>③ 「各自 open」和「fork 继承」是两回事</b>：前者两个独立指针，后者共享一个 ✓<br><b>④ write 越过文件末尾会让文件变长</b>，中间的空洞按 0 处理 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 读写与定位</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

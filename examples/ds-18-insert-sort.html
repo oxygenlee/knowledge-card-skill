@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 直接插入排序</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">数据结构</span>
+    <span class="pill">第8章 排序</span>
+    <span class="pill">8.2.1 直接插入排序</span>
+  </div>
+  <h1 class="title">直接插入排序：前面有序，插一个扩一格</h1>
+  <p class="subtitle">每趟只插一个，左边有序区就长一格；最后一趟插完全表有序</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>n−1</b>趟插入</span><span class="sep"></span><span class="item"><b>n(n−1)/2</b>最坏比较</span><span class="sep"></span><span class="item"><b>O(1)</b>辅助空间</span></div>
+
+<div class="sec">① 有序区从左往右长，每趟只插一个</div>
+<div class="figure"><svg viewBox="0 0 1040 440" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="400" rx="16" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>
+<text x="48" y="50" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--muted)">初始序列 49 38 65 97 76：左边已经排好的一段叫有序区</text>
+<rect x="205" y="64" width="55" height="64" rx="10" style="fill:color-mix(in srgb, var(--amber) 9%, var(--surface))"/>
+<rect x="205" y="130" width="165" height="64" rx="10" style="fill:color-mix(in srgb, var(--amber) 9%, var(--surface))"/>
+<rect x="205" y="196" width="275" height="64" rx="10" style="fill:color-mix(in srgb, var(--amber) 9%, var(--surface))"/>
+<rect x="205" y="262" width="385" height="64" rx="10" style="fill:color-mix(in srgb, var(--amber) 9%, var(--surface))"/>
+<rect x="205" y="328" width="495" height="64" rx="10" style="fill:color-mix(in srgb, var(--amber) 9%, var(--surface))"/>
+<circle cx="240" cy="96" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="350" cy="96" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<circle cx="460" cy="96" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<circle cx="570" cy="96" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<circle cx="680" cy="96" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<circle cx="240" cy="162" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="350" cy="162" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="460" cy="162" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<circle cx="570" cy="162" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<circle cx="680" cy="162" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<circle cx="240" cy="228" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="350" cy="228" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="460" cy="228" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="570" cy="228" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<circle cx="680" cy="228" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<circle cx="240" cy="294" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="350" cy="294" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="460" cy="294" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="570" cy="294" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="680" cy="294" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<circle cx="240" cy="360" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="350" cy="360" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="460" cy="360" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="570" cy="360" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="680" cy="360" r="20" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="240" cy="162" r="25" style="fill:none;stroke:var(--brand);stroke-width:2.6"/>
+<circle cx="460" cy="228" r="25" style="fill:none;stroke:var(--brand);stroke-width:2.6"/>
+<circle cx="570" cy="294" r="25" style="fill:none;stroke:var(--brand);stroke-width:2.6"/>
+<circle cx="570" cy="360" r="25" style="fill:none;stroke:var(--brand);stroke-width:2.6"/>
+<text x="240" y="102" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">49</text>
+<text x="350" y="102" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">38</text>
+<text x="460" y="102" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">65</text>
+<text x="570" y="102" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">97</text>
+<text x="680" y="102" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">76</text>
+<text x="56" y="102" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink)">初始</text>
+<text x="56" y="168" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink-2)">i = 2</text>
+<text x="56" y="234" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink-2)">i = 3</text>
+<text x="56" y="300" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink-2)">i = 4</text>
+<text x="56" y="366" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink-2)">i = 5</text>
+<circle cx="780" cy="120" r="13" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<circle cx="780" cy="168" r="13" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+<circle cx="780" cy="216" r="18" style="fill:none;stroke:var(--brand);stroke-width:2.6"/>
+<text x="802" y="125" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">已有序区</text>
+<text x="802" y="173" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">待排序区</text>
+<text x="802" y="221" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--brand-ink)">本趟插入的元素</text></svg><div class="figcap">每一行是一趟插入后的状态，左边的琥珀底色块就是有序区，一行比一行宽一格。亮圈是这一趟刚插进去的那个元素 —— 它不一定落在有序区最右边，具体位置由比较结果决定。</div></div>
+
+<div class="sec t">② 三个数怎么来的</div>
+<div class="kvs">
+  <div class="k">一趟三步</div><div class="v">①在 L[1..i−1] 里找 <b>L(i)</b> 的插入位置 k；②把 <b>L[k..i−1]</b> 整体后移一位；③把 L(i) 放进 k。比较从<b>后往前</b>做，遇到不大于它的元素就停</div>
+  <div class="k">趟数</div><div class="v">从 L(2) 开始插，共 <b>n−1</b> 趟；初始时把 L[1] 单独看成一个长度为 1 的有序子序列</div>
+  <div class="k">空间</div><div class="v">只用常数个辅助单元（A[0] 暂存待插元素兼当哨兵），空间复杂度 <b>O(1)</b>，属于原地排序</div>
+  <div class="k">最好情况</div><div class="v">表已正序：每趟只比 <b>1</b> 次、一个元素都不用挪，共 <b>n−1</b> 次比较，时间 <b>O(n)</b></div>
+  <div class="k">最坏情况</div><div class="v">表完全逆序：第 i 趟比较 <b>i−1</b> 次并移动 <b>i−1</b> 个元素，合计 <b>n(n−1)/2</b> 次，时间 <b>O(n²)</b>（不计与哨兵那次比较）</div>
+  <div class="k">平均情况</div><div class="v">元素随机排列时，比较次数与移动次数都约为 <b>n²/4</b>，量级仍是 <b>O(n²)</b></div>
+  <div class="k">哨兵省的是判断</div><div class="v">A[0] 暂存待插元素，从后往前比较时它自己会把循环挡停，于是每轮不必再判 <b>j</b> 会不会越界 —— 比较次数并没减少</div>
+  <div class="k">换到链表上</div><div class="v">链式存储时先断开、再顺着链找到位置插进去，<b>移动次数变成 0</b>，比较次数不变；只是定位时只能顺着链一个一个往后找</div>
+  <div class="k">稳定性与适用性</div><div class="v">从后往前比、找到位置才移动，相等元素不会越过彼此 → <b>稳定</b>；顺序存储和链式存储都能用，链表上不需要移动元素</div>
+</div>
+
+<div class="sec a">③ 它什么时候最好使</div>
+<div class="cols3">
+  <div class="px p1"><div class="bhead"><i>序列基本正序</i><b>趋近 O(n)</b></div><span>每趟要挪的元素很少、比较也少；希尔排序正是冲着这个特性去改造它的。</span></div>
+  <div class="px p2"><div class="bhead"><i>元素个数很少</i><b>常数最小</b></div><span>只有比较和移动两种动作，没有递归、没有额外数组，小规模时反而最省。</span></div>
+  <div class="px p3"><div class="bhead"><i>表是链式存储</i><b>只改指针</b></div><span>链式存储没法按下标随机访问，但插入时也不用后移元素，比顺序表省事。</span></div>
+</div>
+
+<div class="foot">
+  <span>数据结构 · 排序 · 直接插入排序</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

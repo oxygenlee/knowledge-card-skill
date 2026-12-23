@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 重定位：静态与动态</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 贯穿全章</span>
+      <span class="pill ghost">核心知识点 · 重定位</span>
+    </div>
+    <h1 class="title">重定位：静态与动态，贯穿整章</h1>
+    <p class="subtitle">地址什么时候写死，决定了它能不能被搬动、要不要硬件。</p>
+  </div>
+
+  <div class="sec">① 三种装入方式，一张表分清</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>绝对装入</th><th>静态重定位</th><th>动态重定位</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">地址何时定死</td><td><b>编译时</b></td><td><b>装入时一次</b></td><td><b>运行时每条指令</b></td></tr>
+      <tr><td class="lv">谁干这件事</td><td>编译器</td><td><b>装入程序（软件）</b></td><td><b>硬件（MMU）</b></td></tr>
+      <tr><td class="lv">要重定位寄存器吗</td><td>不要</td><td><b>不要</b></td><td><b>要</b></td></tr>
+      <tr><td class="lv">进程能挪位置吗</td><td>不能</td><td><b>不能</b>（地址已写进指令）</td><td><b>能</b>（改寄存器就行）</td></tr>
+      <tr><td class="lv">用在哪</td><td>单道批处理</td><td>单一连续 · 固定分区</td><td><b>动态分区 · 页式 · 段式 · 段页 · 虚拟</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec a">② 为什么「能不能挪」是分水岭：看紧凑</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 202" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="紧凑前后的对比。上面一行是紧凑之前：P1、空 2K、P2、空 3K、P3 依次排开，两个空块都太小；下面一行是紧凑之后：把 P2 和 P3 往左挪，两个空块合成一块 5K 的大空闲，就能装下新进程了。中间两条虚线箭头标出 P2 和 P3 被移动了">
+      <text x="20" y="22" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">紧凑之前：中间夹着两个小洞，谁也塞不下</text>
+      <rect x="20" y="32" width="150" height="46" rx="4" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:2"/>
+      <text x="95" y="60" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">P1</text>
+      <rect x="170" y="32" width="90" height="46" rx="4" style="fill:color-mix(in srgb, var(--rose) 18%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="215" y="60" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">空 2K</text>
+      <rect x="260" y="32" width="190" height="46" rx="4" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:2"/>
+      <text x="355" y="60" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">P2</text>
+      <rect x="450" y="32" width="120" height="46" rx="4" style="fill:color-mix(in srgb, var(--rose) 18%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="510" y="60" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">空 3K</text>
+      <rect x="570" y="32" width="210" height="46" rx="4" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:2"/>
+      <text x="675" y="60" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">P3</text>
+      <text x="20" y="108" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">紧凑之后：把进程往一头挪，碎洞拼成一大块</text>
+      <rect x="20" y="118" width="150" height="46" rx="4" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:2"/>
+      <text x="95" y="146" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">P1</text>
+      <rect x="170" y="118" width="190" height="46" rx="4" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:2"/>
+      <text x="265" y="146" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">P2</text>
+      <rect x="360" y="118" width="210" height="46" rx="4" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:2"/>
+      <text x="465" y="146" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">P3</text>
+      <rect x="570" y="118" width="210" height="46" rx="4" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="675" y="146" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">空 5K（能用了）</text>
+      <path d="M 355 84 V 112" style="fill:none;stroke:var(--amber);stroke-width:1.8;stroke-dasharray:4 3"/><polygon points="355,118 350,112 360,112" style="fill:var(--amber)"/>
+      <path d="M 675 84 V 112" style="fill:none;stroke:var(--amber);stroke-width:1.8;stroke-dasharray:4 3"/><polygon points="675,118 670,112 680,112" style="fill:var(--amber)"/>
+      <text x="20" y="190" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">★ P2、P3 被挪了位置 —— 只有「动态重定位」的进程经得起这一挪</text>
+    </svg>
+    <div class="figcap"><strong>紧凑要挪进程</strong>，而「挪进程」意味着指令里存的地址会被搬错 —— 只有<b>运行时才计算物理地址</b>的动态重定位，才经得起这一挪。</div>
+  </div>
+
+  <div class="sec t">③ 谁需要「硬件地址变换机构」</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>存储管理方式</th><th>用哪种重定位</th><th>要硬件吗</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">单一连续分配</td><td>静态（或绝对装入）</td><td><b>不要</b></td></tr>
+      <tr><td class="lv">固定分区分配</td><td>静态重定位</td><td><b>不要</b></td></tr>
+      <tr><td class="lv">动态分区分配</td><td>动态重定位</td><td><b>要</b></td></tr>
+      <tr><td class="lv">页式 / 段式 / 段页式 / 虚拟存储</td><td>动态重定位</td><td><b>要</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="figcap" style="margin:-6px 0 16px"><b>判据只有一句话</b>：地址是<b>「一次性算完」</b>还是<b>「每次访存都算」</b> —— 一次性的靠<b>软件</b>，每次算的必须靠<b>硬件</b>。</div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 静态重定位不是「编译时定死」</b> —— 它是<b>装入时</b>一次改完；编译时定死的是绝对装入 ✗<br><b>② 动态重定位的三件套</b>：<b>可重定位装入程序</b>（负责装）+ <b>重定位寄存器</b>（存基址）+ <b>地址变换机构</b>（做加法）；<b>不包括目标程序</b>本身 ✓<br><em><b>③ 「固定分区」的固定 = 系统启动时就定好、之后不变</b>（分区之间可以大小不等，但不能随作业长度变）；<b>能不能挪 = 能不能紧凑 = 要不要硬件</b>，三件事是一件事 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 重定位</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

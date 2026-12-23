@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 磁盘分区结构</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件系统</span>
+      <span class="pill ghost">核心知识点 · 磁盘分区</span>
+    </div>
+    <h1 class="title">磁盘到文件系统：中间隔了三道工序</h1>
+    <p class="subtitle">一块新买的盘不能直接用 —— 要先低级格式化、再分区、最后在每个分区上建文件系统。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> <b>分区 = 一段连续的柱面</b>，每个分区<b>各装一套文件系统</b>，互不相干</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>0 号扇区 = MBR</b>：引导代码 446B + 分区表 64B + 55AA 2B</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> 分区表 <b>64B = 4 项 × 16B</b> → <b>最多 4 个主分区</b>（项数是死的）</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> 要更多 → 拿第 4 项当<b>扩展分区</b>，里面用<b>链表</b>串逻辑分区</div>
+    </div>
+  </div>
+
+  <div class="sec">① 分区是什么：一块盘切成几段，每段一套文件系统</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 198" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一整块磁盘被切成若干分区，每个分区各装一套文件系统。分区 1 和分区 2 是 NTFS，分区 3 是 ext4，分区 4 是未分配。把分区 1 拆开看，里面再按引导块、超级块、索引结点区、数据块区切一遍，四段从左到右排。分区 4 没被格式化，它只是一块未分配空间，里面什么都还没有。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">一整块磁盘被切成若干分区，每个分区各装一套文件系统</text>
+      <rect x="20" y="26" width="280" height="58" rx="6" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="160" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">分区 1（C:）</text>
+      <text x="160" y="70" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:700">NTFS</text>
+      <rect x="300" y="26" width="260" height="58" rx="6" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="430" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">分区 2（D:）</text>
+      <text x="430" y="70" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:700">NTFS</text>
+      <rect x="560" y="26" width="240" height="58" rx="6" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text x="680" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">分区 3</text>
+      <text x="680" y="70" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:700">ext4</text>
+      <rect x="800" y="26" width="220" height="58" rx="6" style="fill:color-mix(in srgb, var(--muted) 12%, var(--surface));stroke:var(--muted);stroke-width:1.6"/>
+      <text x="910" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted-ink);font-weight:800">分区 4</text>
+      <text x="910" y="70" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:700">未分配</text>
+      <text x="20" y="106" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">把分区 1 拆开看：里面再按「引导块 → 超级块 → inode 区 → 数据块区」切一遍</text>
+      <path d="M 150 86 V 116" style="fill:none;stroke:var(--brand);stroke-width:1.6;stroke-dasharray:5 3"/><polygon points="150,126 145,116 155,116" style="fill:var(--brand)"/>
+      <rect x="20" y="128" width="56" height="40" rx="5" style="fill:color-mix(in srgb, var(--muted) 14%, var(--surface));stroke:var(--muted);stroke-width:1.3"/>
+      <text x="48" y="152" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted-ink);font-weight:800">引导块</text>
+      <rect x="76" y="128" width="96" height="40" rx="5" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="124" y="152" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">超级块</text>
+      <rect x="172" y="128" width="104" height="40" rx="5" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="224" y="152" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">inode 区</text>
+      <rect x="276" y="128" width="164" height="40" rx="5" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="358" y="152" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">数据块区</text>
+      <text x="20" y="188" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">分区 4 没被格式化 → 它只是一块「未分配空间」，里面什么都还没有</text>
+    </svg>
+    <div class="figcap"><strong>分区之间是硬边界</strong>：一个分区满了，别的分区空闲空间<b>一点也帮不上</b> —— 这是分区的代价，也是后来才有 LVM / 动态磁盘的原因。</div>
+  </div>
+
+  <div class="sec a">② 0 号扇区：MBR 与「最多 4 个」的由来</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="磁盘的 0 号扇区是主引导记录 MBR，共 512 字节，示意图不按比例。它由三部分组成：前面 446 字节是引导代码，开机先跑这段机器码；中间 64 字节是分区表，等于 4 项乘 16 字节；最后 2 字节是结束标志 55 AA。分区表拆开只有 4 个格子，每项 16 字节，记录起始柱面、大小、类型、是否活动，所以 MBR 分区表最多记 4 个分区，这就是最多 4 个主分区的由来。想超过 4 个，就拿满第 4 项当作扩展分区，里面再串逻辑分区；逻辑分区不靠分区表记，而是用链表一项一项串出来，数量不受 4 的限制。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">磁盘的 0 号扇区 = 主引导记录 MBR（512 字节，示意不按比例）</text>
+      <rect x="20" y="26" width="580" height="44" rx="6" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="310" y="45" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--brand-ink);font-weight:800">引导代码　446 字节</text>
+      <text x="310" y="62" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">开机先跑这段机器码</text>
+      <rect x="600" y="26" width="300" height="44" rx="6" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text x="750" y="45" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">分区表　64 字节</text>
+      <text x="750" y="62" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">= 4 项 × 16 字节</text>
+      <rect x="900" y="26" width="120" height="44" rx="6" style="fill:color-mix(in srgb, var(--rose) 14%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text x="960" y="45" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10.5px;fill:var(--rose-ink);font-weight:800">55 AA</text>
+      <text x="960" y="62" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">结束标志 2B</text>
+      <text x="20" y="92" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">分区表拆开：只有 4 个格子</text>
+      <rect x="20" y="100" width="228" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="134" y="114" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">第 1 项（16 字节）</text>
+      <text x="134" y="127" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">起始柱面 · 大小 · 类型 · 是否活动</text>
+      <rect x="260" y="100" width="228" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="374" y="114" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">第 2 项（16 字节）</text>
+      <text x="374" y="127" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">起始柱面 · 大小 · 类型 · 是否活动</text>
+      <rect x="500" y="100" width="228" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="614" y="114" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">第 3 项（16 字节）</text>
+      <text x="614" y="127" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">起始柱面 · 大小 · 类型 · 是否活动</text>
+      <rect x="740" y="100" width="228" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="854" y="114" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">第 4 项（16 字节）</text>
+      <text x="854" y="127" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">起始柱面 · 大小 · 类型 · 是否活动</text>
+      <text x="20" y="152" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">→ 所以 MBR 分区表最多记 4 个分区，这就是「最多 4 个主分区」的由来</text>
+      <text x="20" y="176" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink);font-weight:800">想超过 4 个：拿满第 4 项当「扩展分区」，里面再串逻辑分区</text>
+      <rect x="20" y="186" width="180" height="28" rx="5" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="110" y="205" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">主分区 1</text>
+      <rect x="204" y="186" width="180" height="28" rx="5" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="294" y="205" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">主分区 2</text>
+      <rect x="388" y="186" width="180" height="28" rx="5" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="478" y="205" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">主分区 3</text>
+      <rect x="572" y="182" width="448" height="36" rx="5" style="fill:color-mix(in srgb, var(--amber) 8%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="580" y="196" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">扩展分区（占掉第 4 项）</text>
+      <rect x="584" y="200" width="138" height="15" rx="3" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+      <text x="653" y="211" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">逻辑 1</text>
+      <rect x="730" y="200" width="138" height="15" rx="3" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+      <text x="799" y="211" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">逻辑 2</text>
+      <rect x="876" y="200" width="138" height="15" rx="3" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+      <text x="945" y="211" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">逻辑 3</text>
+      <text x="580" y="232" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">逻辑分区不靠分区表记，而是用链表一项一项串出来 → 数量不受 4 限制</text>
+    </svg>
+    <div class="figcap"><strong>4 个是「格子数」限制，不是「空间」限制</strong>：分区表就 64 字节、每项 16 字节，<b>4 个格子用完就没了</b>。扩展分区正是为了不占格子，才把后面的分区改用链表记。</div>
+  </div>
+
+  <div class="sec t">③ 磁盘初始化：三步，顺序不能换</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>步骤</th><th>干什么</th><th>做完得到什么</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>① 低级格式化</b><br><span style="color:var(--faint);font-weight:600;font-size:.85em">物理格式化</span></td><td>把盘面划分成<b>磁道</b>和<b>扇区</b>，给每个扇区写<b>头、尾、校验码（ECC）</b></td><td>磁盘<b>能按扇区读写</b>了，但还不能存文件</td></tr>
+      <tr><td class="lv"><b>② 分区</b></td><td>把磁盘切成<b>若干连续的柱面</b>，在 0 号扇区写<b>分区表</b></td><td>每段成为<b>独立的分区</b>，可各装不同系统</td></tr>
+      <tr><td class="lv"><b>③ 逻辑格式化</b><br><span style="color:var(--faint);font-weight:600;font-size:.85em">建文件系统</span></td><td>在分区上建<b>引导块 · 超级块 · inode 区 · 数据块区</b>，并建<b>根目录</b></td><td>分区终于<b>能存文件</b>了 —— 这一步才叫「格式化」</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 磁盘分区</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

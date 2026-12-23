@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 数据封装</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.strip .item{font-size:15px;}
+.strip .item b{font-size:16px;}
+.strip .item.hot b{color:var(--rose-ink);}
+
+/* ② 卡片墙：每层一张，图标 + 一行字 */
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
+.lc{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--muted);
+  border-radius:14px;box-shadow:var(--shadow);padding:14px 16px 15px;}
+.lc.tr{border-left-color:var(--teal);}
+.lc.nw{border-left-color:var(--brand);}
+.lc.lk{border-left-color:var(--amber);}
+.lc .hd{display:flex;align-items:center;gap:11px;margin-bottom:9px;}
+.lc .ic{flex:0 0 34px;width:34px;height:34px;color:var(--muted);}
+.lc.tr .ic{color:var(--teal);}
+.lc.nw .ic{color:var(--brand);}
+.lc.lk .ic{color:var(--amber);}
+.lc .tt{flex:1;min-width:0;font-size:15px;font-weight:900;color:var(--ink);line-height:1.3;}
+.lc .tt small{display:block;font-family:var(--mono);font-size:12px;font-weight:800;color:var(--ink-2);margin-top:2px;}
+.lc .bd{font-size:14.5px;line-height:1.55;color:var(--ink-2);}
+.lc .bd b{font-family:var(--mono);color:var(--ink);font-weight:800;}
+
+/* ③ 三个定数 */
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;}
+.nc{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 17px 15px;}
+.nc .big{font-family:var(--mono);font-size:26px;font-weight:900;color:var(--brand);line-height:1.1;letter-spacing:-.02em;}
+.nc .big span{font-size:14px;font-weight:800;color:var(--muted);margin-left:3px;}
+.nc.t .big{color:var(--teal-ink);}
+.nc.a .big{color:var(--amber-ink);}
+.nc i{display:block;font-style:normal;font-size:14px;font-weight:900;color:var(--ink);margin:7px 0 5px;}
+.nc p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-2);}
+.formula{font-size:15px;}
+.formula .m{font-size:15px;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">体系结构</span>
+      <span class="pill ghost">核心知识点 · 数据封装</span>
+    </div>
+    <h1 class="title">数据封装：一层套一层，头加在哪</h1>
+    <p class="subtitle">同样的 200 B 数据，只有传输层那一步要分岔：UDP 加 8 B，TCP 加 20 B，其余三层完全一样。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">同样 200 B 数据，封装后：</span>
+    <span class="item"><b>246</b>UDP 一帧</span>
+    <span class="sep"></span>
+    <span class="item"><b>258</b>TCP 一帧</span>
+    <span class="sep"></span>
+    <span class="item hot"><b>12</b>只差传输层</span>
+    <span class="sep"></span>
+    <span class="item"><b>18</b>帧头＋帧尾</span>
+  </div>
+
+  <div class="sec">① UDP 与 TCP 走的是同一条封装链，只岔在第二步</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="左右两列阶梯图。左列是 UDP 路径：从上到下先是 200 字节应用数据；再在数据左边加 8 字节 UDP 首部，成为 208 字节用户数据报；再加 20 字节 IP 首部，成为 228 字节数据报；最后加 14 字节以太网帧头和 4 字节 FCS，成为 246 字节的帧。右列是 TCP 路径：同样的 200 字节数据，传输层加的是 20 字节 TCP 首部，成为 220 字节报文段，再依次变成 240 字节数据报和 258 字节帧。两列只有传输层那一格不同，其余颜色和位置一一对应。">
+<defs>
+<linearGradient id="en-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.05"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.012"/></linearGradient>
+<linearGradient id="en-data" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ink)" stop-opacity="0.075"/><stop offset="1" stop-color="var(--ink)" stop-opacity="0.025"/></linearGradient>
+<linearGradient id="en-udp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.26"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.08"/></linearGradient>
+<linearGradient id="en-ip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.20"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.06"/></linearGradient>
+<linearGradient id="en-eth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.24"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.07"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="268" rx="16" style="fill:url(#en-panel);stroke:var(--line);stroke-width:1.4"/>
+<path d="M 516 36 V 268" style="fill:none;stroke:var(--line-strong);stroke-width:1.2;stroke-dasharray:5 5"/>
+
+<text x="273" y="48" text-anchor="middle" style="font-size:12.5px;font-weight:900;fill:var(--teal-ink);letter-spacing:.06em">UDP 路径</text>
+<text x="727" y="48" text-anchor="middle" style="font-size:12.5px;font-weight:900;fill:var(--brand-ink);letter-spacing:.06em">TCP 路径</text>
+
+<!-- 左列 UDP -->
+<rect x="280" y="60" width="130" height="36" rx="9" style="fill:url(#en-data);stroke:var(--line-strong);stroke-width:1.2"/>
+<text x="345" y="83" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:var(--ink)">应用数据 200 B</text>
+<text x="420" y="83" style="font-family:var(--mono);font-size:11px;font-weight:800;fill:var(--ink-2)">200 B</text>
+
+<rect x="224" y="109" width="56" height="36" rx="9" style="fill:url(#en-udp);stroke:color-mix(in srgb, var(--teal) 50%, transparent);stroke-width:1.4"/>
+<text x="252" y="132" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:var(--teal-ink)">UDP 8</text>
+<rect x="280" y="109" width="130" height="36" rx="9" style="fill:color-mix(in srgb, var(--surface) 90%, var(--ink));stroke:var(--line-strong);stroke-width:1.2;stroke-dasharray:5 4"/>
+<text x="345" y="132" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--ink-2)">用户数据报</text>
+<text x="420" y="132" style="font-family:var(--mono);font-size:11px;font-weight:800;fill:var(--ink-2)">208 B</text>
+
+<rect x="148" y="158" width="76" height="36" rx="9" style="fill:url(#en-ip);stroke:color-mix(in srgb, var(--brand) 50%, transparent);stroke-width:1.4"/>
+<text x="186" y="181" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:var(--brand-ink)">IP 首部 20</text>
+<rect x="224" y="158" width="186" height="36" rx="9" style="fill:color-mix(in srgb, var(--surface) 92%, var(--ink));stroke:var(--line-strong);stroke-width:1.2"/>
+<text x="317" y="181" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--ink-2)">IP 数据报</text>
+<text x="420" y="181" style="font-family:var(--mono);font-size:11px;font-weight:800;fill:var(--ink-2)">228 B</text>
+
+<rect x="86" y="207" width="62" height="36" rx="9" style="fill:url(#en-eth);stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.4"/>
+<text x="117" y="230" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:var(--amber-ink)">帧头 14</text>
+<rect x="148" y="207" width="262" height="36" rx="9" style="fill:color-mix(in srgb, var(--surface) 88%, var(--ink));stroke:var(--line-strong);stroke-width:1.2"/>
+<text x="279" y="230" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--ink-2)">帧 · 数据字段</text>
+<rect x="410" y="207" width="50" height="36" rx="9" style="fill:url(#en-eth);stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.4"/>
+<text x="435" y="230" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:var(--amber-ink)">FCS 4</text>
+<text x="470" y="230" style="font-family:var(--mono);font-size:11.5px;font-weight:900;fill:var(--brand-ink)">246 B</text>
+
+<!-- 右列 TCP -->
+<rect x="744" y="60" width="130" height="36" rx="9" style="fill:url(#en-data);stroke:var(--line-strong);stroke-width:1.2"/>
+<text x="809" y="83" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:var(--ink)">应用数据 200 B</text>
+<text x="884" y="83" style="font-family:var(--mono);font-size:11px;font-weight:800;fill:var(--ink-2)">200 B</text>
+
+<rect x="668" y="109" width="76" height="36" rx="9" style="fill:url(#en-udp);stroke:color-mix(in srgb, var(--teal) 65%, transparent);stroke-width:2"/>
+<text x="706" y="132" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:var(--teal-ink)">TCP 20</text>
+<rect x="744" y="109" width="130" height="36" rx="9" style="fill:color-mix(in srgb, var(--surface) 90%, var(--ink));stroke:var(--line-strong);stroke-width:1.2;stroke-dasharray:5 4"/>
+<text x="809" y="132" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--ink-2)">报文段</text>
+<text x="884" y="132" style="font-family:var(--mono);font-size:11px;font-weight:800;fill:var(--ink-2)">220 B</text>
+
+<rect x="592" y="158" width="76" height="36" rx="9" style="fill:url(#en-ip);stroke:color-mix(in srgb, var(--brand) 50%, transparent);stroke-width:1.4"/>
+<text x="630" y="181" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:var(--brand-ink)">IP 首部 20</text>
+<rect x="668" y="158" width="206" height="36" rx="9" style="fill:color-mix(in srgb, var(--surface) 92%, var(--ink));stroke:var(--line-strong);stroke-width:1.2"/>
+<text x="771" y="181" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--ink-2)">IP 数据报</text>
+<text x="884" y="181" style="font-family:var(--mono);font-size:11px;font-weight:800;fill:var(--ink-2)">240 B</text>
+
+<rect x="530" y="207" width="62" height="36" rx="9" style="fill:url(#en-eth);stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.4"/>
+<text x="561" y="230" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:var(--amber-ink)">帧头 14</text>
+<rect x="592" y="207" width="282" height="36" rx="9" style="fill:color-mix(in srgb, var(--surface) 88%, var(--ink));stroke:var(--line-strong);stroke-width:1.2"/>
+<text x="733" y="230" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--ink-2)">帧 · 数据字段</text>
+<rect x="874" y="207" width="50" height="36" rx="9" style="fill:url(#en-eth);stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.4"/>
+<text x="899" y="230" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:var(--amber-ink)">FCS 4</text>
+<text x="934" y="230" style="font-family:var(--mono);font-size:11.5px;font-weight:900;fill:var(--brand-ink)">258 B</text>
+
+<text x="520" y="272" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--ink-2)">除传输层那一格外，两列的颜色与位置一一对应 —— 这就是"只差 12 B"</text>
+</svg>
+    <div class="figcap">格子的宽窄只为读得清，数字是字节数。每次加头都加在<b>上一层整块的前面</b>，所以内层的右边不动、左边逐层往外长；只有最外层还在末尾补 4 B 校验。</div>
+  </div>
+
+  <div class="sec t">② 每层的头里装的是什么</div>
+  <div class="layers">
+    <div class="lc">
+      <div class="hd">
+        <svg class="ic" width="36" height="36" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M10 5h10l6 6v20a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M20 5v6h6"/><path d="M13 20h8M13 26h6"/></svg>
+        <div class="tt">应用层<small>没有固定首部</small></div>
+      </div>
+      <div class="bd">HTTP 请求行、DNS 查询头都写在这里，长度不定 —— 算效率时整块当<b>数据</b>。</div>
+    </div>
+    <div class="lc tr">
+      <div class="hd">
+        <svg class="ic" width="36" height="36" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="7" cy="18" r="3.4"/><circle cx="29" cy="18" r="3.4"/><path d="M12 18h4M20 18h4"/><path d="M15 14l-3 4 3 4M21 14l3 4-3 4"/></svg>
+        <div class="tt">UDP 首部<small>8 B · 四个 2 B 字段</small></div>
+      </div>
+      <div class="bd">源端口、目的端口、长度、校验和。只负责<b>找到进程</b>和<b>自报长度</b>。</div>
+    </div>
+    <div class="lc tr">
+      <div class="hd">
+        <svg class="ic" width="36" height="36" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="7" cy="18" r="3.4"/><circle cx="29" cy="18" r="3.4"/><path d="M12 18h12"/><path d="M15 14v8M18 14v8M21 14v8"/></svg>
+        <div class="tt">TCP 首部<small>20 B 起 · 最多 60 B</small></div>
+      </div>
+      <div class="bd">端口之外还有<b>序号</b>、<b>确认号</b>、<b>窗口</b> —— 所以比 UDP 厚，也所以靠得住。</div>
+    </div>
+    <div class="lc nw">
+      <div class="hd">
+        <svg class="ic" width="36" height="36" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11h6M4 18h6M4 25h6M26 11h6M26 18h6M26 25h6"/><rect x="14" y="13" width="8" height="10" rx="2.4"/><path d="M10 18h4M22 18h4"/></svg>
+        <div class="tt">IP 首部<small>20 B 起 · 最多 60 B</small></div>
+      </div>
+      <div class="bd">源 IP、目的 IP、TTL、协议、总长度、校验和 —— 跨网靠它<b>找门牌</b>。</div>
+    </div>
+    <div class="lc lk">
+      <div class="hd">
+        <svg class="ic" width="36" height="36" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><rect x="4" y="13" width="10" height="10" rx="2.4"/><rect x="22" y="13" width="10" height="10" rx="2.4"/><path d="M14 18h4M18 18h4"/><path d="M18 15v6"/></svg>
+        <div class="tt">帧头<small>14 B ＝ 6 ＋ 6 ＋ 2</small></div>
+      </div>
+      <div class="bd">目的 MAC、源 MAC、类型。只管<b>这一跳</b>：谁收、谁发、里面是什么。</div>
+    </div>
+    <div class="lc lk">
+      <div class="hd">
+        <svg class="ic" width="36" height="36" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 4l11 4v9c0 8-6 12-11 15-5-3-11-7-11-15V8z"/><path d="M13 18l4 4 7-8"/></svg>
+        <div class="tt">帧尾<small>4 B · FCS</small></div>
+      </div>
+      <div class="bd">CRC-32 校验值。接收端<b>算不对就整帧丢</b>，只查错、不纠错。</div>
+    </div>
+  </div>
+
+  <div class="sec a">③ 三个数记住就不丢分</div>
+  <div class="nums">
+    <div class="nc">
+      <div class="big">18<span>B</span></div>
+      <i>以太网的头＋尾</i>
+      <p>14 ＋ 4，永远这么厚。前导码 8 B 不在帧里，题目不算它。</p>
+    </div>
+    <div class="nc t">
+      <div class="big">64<span>~</span>1518<span>B</span></div>
+      <i>帧长的下限与上限</i>
+      <p>数据不足 46 B 要补零，所以最短 64；超过 1500 就得让网络层分片。</p>
+    </div>
+    <div class="nc a">
+      <div class="big">1472<span>/</span>1460</div>
+      <i>应用数据的上限</i>
+      <p>1500 − 20 − 8（UDP）；1500 − 20 − 20（TCP）。</p>
+    </div>
+  </div>
+
+  <div class="formula">
+    <span>传输效率</span><span class="eq">＝</span><span class="m">应用数据 ÷ 帧的总长</span>
+    <span class="eq">·</span><span>分母只算帧里真实存在的字节</span>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 体系结构 · 数据封装</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

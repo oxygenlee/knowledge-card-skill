@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · DMA 控制器</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">输入输出</span>
+      <span class="pill ghost">核心知识点 · DMA 控制器</span>
+    </div>
+    <h1 class="title">DMA 控制器：让数据绕开 CPU 的那套硬件</h1>
+    <p class="subtitle">它自己会算地址、自己会数还剩多少 —— 所以整段搬数据的活儿，CPU 可以完全不管。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> 本质：<b>数据在 设备 ↔ 主存 之间直传</b>，<b>不经过 CPU</b>（所以单位是块）</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> 四个寄存器：<b>MAR 地址 · DC 计数 · DR 缓冲 · CR 命令</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> 三段式：<b>预处理（CPU）→ 传送（DMA）→ 后处理（CPU）</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> 抢总线时 <b>DMA 优先级高于 CPU</b>；怎么抢有三种方式</div>
+    </div>
+  </div>
+
+  <div class="sec">① 它在系统里的位置</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DMA 控制器在整个系统里的位置。中间是一条系统总线，包含数据线、地址线和控制线。总线上面左边是 CPU，只负责发命令和善后；右边是主存，数据最终落在这里。总线下面挂着一个 DMA 控制器，里面有四个寄存器：CR 命令、MAR 地址、DC 计数、DR 缓冲。DMA 控制器再通过设备线连到磁盘等外设，这条设备线上的数据不经 CPU。关键点是 DMA 控制器自己会算地址、自己会数还剩多少，所以数据搬完之前完全不需要 CPU 参与。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">DMA 控制器挂在系统总线上，专门盯住「设备 → 主存」这条路</text>
+      <rect x="60" y="96" width="920" height="30" rx="6" style="fill:color-mix(in srgb, var(--muted) 12%, var(--surface));stroke:var(--line-strong);stroke-width:1.4"/>
+      <text x="520" y="115" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">系统总线：数据线 · 地址线 · 控制线</text>
+      <rect x="100" y="34" width="140" height="50" rx="7" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="170" y="56" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--brand-ink);font-weight:800">CPU</text>
+      <text x="170" y="74" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">只负责发命令和善后</text>
+      <path d="M 170 84 V 88" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="170,96 165.5,88 174.5,88" style="fill:var(--brand)"/>
+      <rect x="580" y="34" width="140" height="50" rx="7" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text x="650" y="56" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">主存</text>
+      <text x="650" y="74" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">数据最终落在这里</text>
+      <path d="M 650 84 V 88" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="650,96 645.5,88 654.5,88" style="fill:var(--teal)"/>
+      <rect x="400" y="152" width="260" height="80" rx="8" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.8"/>
+      <text x="530" y="172" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">DMA 控制器</text>
+      <rect x="414" y="182" width="54" height="38" rx="4" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.1"/>
+      <text x="441" y="197" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">CR</text>
+      <text x="441" y="212" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">命令</text>
+      <rect x="474" y="182" width="54" height="38" rx="4" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.1"/>
+      <text x="501" y="197" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">MAR</text>
+      <text x="501" y="212" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">地址</text>
+      <rect x="534" y="182" width="54" height="38" rx="4" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.1"/>
+      <text x="561" y="197" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">DC</text>
+      <text x="561" y="212" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">计数</text>
+      <rect x="594" y="182" width="54" height="38" rx="4" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.1"/>
+      <text x="621" y="197" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">DR</text>
+      <text x="621" y="212" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">缓冲</text>
+      <path d="M 530 152 V 134" style="fill:none;stroke:var(--rose);stroke-width:1.8"/><polygon points="530,126 525.5,134 534.5,134" style="fill:var(--rose)"/>
+      <rect x="800" y="160" width="140" height="52" rx="7" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text x="870" y="182" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">磁盘 / 外设</text>
+      <text x="870" y="200" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">数据的源头和终点</text>
+      <path d="M 664 186 H 788" style="fill:none;stroke:var(--amber);stroke-width:1.8"/><polygon points="796,186 788,181.5 788,190.5" style="fill:var(--amber)"/>
+      <text x="730" y="178" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">设备线（数据不经 CPU）</text>
+      <text x="20" y="248" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">关键：DMA 控制器自己会算地址、自己会数还剩多少，所以数据搬完之前完全不需要 CPU 参与。</text>
+    </svg>
+    <div class="figcap"><strong>它是个「总线主设备」</strong>：平时总线归 CPU，<b>DMA 搬数据前要先申请总线</b>；拿到之后它自己就能对主存发地址、发读写 —— <b>这两件事本来只有 CPU 能做</b>。</div>
+  </div>
+
+  <div class="sec a">② 一次传输的三段：谁在干活</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 178" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一次 DMA 传输分三段。第一段预处理由 CPU 做：设置 MAR 为主存的起始地址，设置 DC 为要传的字节数，设置 CR 为读写和方向，然后启动 DMA，CPU 就可以走了。第二段数据传送由 DMA 控制器自己跑：向 CPU 申请总线或者直接挪用，搬一个字让数据从设备进主存，然后 MAR 加一、DC 减一，没到零就继续，DC 等于零时让出总线。第三段后处理再由 CPU 做：DMA 控制器发中断，CPU 校验数据、置完成标志，决定是否启动下一次传输。CPU 只在第一段和第三段出现，第二段整个过程里它可以去跑别的进程，这就是 DMA 比中断快的地方。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">一次 DMA 传输分三段：两头是 CPU，中间是 DMA 控制器自己跑</text>
+      <rect x="20" y="28" width="312" height="118" rx="8" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="36" y="50" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">① 预处理</text>
+      <text x="36" y="68" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">由 CPU 做</text>
+      <rect x="356" y="28" width="312" height="118" rx="8" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="372" y="50" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">② 数据传送</text>
+      <text x="372" y="68" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">由 DMA 控制器做</text>
+      <rect x="692" y="28" width="312" height="118" rx="8" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="708" y="50" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">③ 后处理</text>
+      <text x="708" y="68" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">由 CPU 做</text>
+      <text x="36" y="90" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">MAR ← 主存的起始地址</text>
+      <text x="36" y="108" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">DC ← 要传的字节数</text>
+      <text x="36" y="126" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">CR ← 读/写 + 方向</text>
+      <text x="36" y="142" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--brand-ink);font-weight:800">然后启动 DMA，CPU 就可以走了</text>
+      <text x="372" y="90" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">向 CPU 申请总线（或直接挪用）</text>
+      <text x="372" y="108" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">搬 1 个字：DR ← 设备 → 主存</text>
+      <text x="372" y="126" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">MAR+1、DC−1，没到 0 就继续</text>
+      <text x="372" y="142" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">DC = 0 时让出总线</text>
+      <text x="708" y="90" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">DMA 控制器发中断</text>
+      <text x="708" y="108" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">CPU 校验数据、置完成标志</text>
+      <text x="708" y="126" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">决定是否启动下一次传输</text>
+      <text x="708" y="142" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--brand-ink);font-weight:800">到此这次 DMA 才算结束</text>
+      <path d="M 334 86 H 344" style="fill:none;stroke:var(--muted);stroke-width:1.8"/><polygon points="352,86 344,81.5 344,90.5" style="fill:var(--muted)"/>
+      <path d="M 670 86 H 680" style="fill:none;stroke:var(--muted);stroke-width:1.8"/><polygon points="688,86 680,81.5 680,90.5" style="fill:var(--muted)"/>
+      <text x="20" y="168" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">看清楚：CPU 只在①和③出现，② 的整个过程里它可以去跑别的进程 —— 这就是 DMA 比中断快的地方。</text>
+    </svg>
+    <div class="figcap"><strong>CPU 只出现在两头</strong>：开头设好寄存器就走人，结尾被中断叫回来善后 —— <b>中间整段它可以去跑别的进程</b>。</div>
+  </div>
+
+  <div class="sec t">③ 抢主存：三种处理办法</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 238" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DMA 和 CPU 争用主存的三种办法，用时间轴对比。第一种停止 CPU 访存：DMA 传数据期间 CPU 完全不能访存，时间轴上 CPU 那条轨中间整段空白，简单但 CPU 干等着。第二种周期挪用也叫周期窃取：DMA 趁 CPU 不访存的周期插进来，CPU 那条轨只出现几个小缺口，CPU 只慢一点，不用停。第三种 DMA 与 CPU 交替访存：时间片对半分轮流用，CPU 那条轨一半空白，不用申请总线但效率减半。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">DMA 和 CPU 抢主存，有三种处理办法</text>
+      <text x="20" y="48" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">① 停止 CPU 访存</text>
+      <text x="20" y="65" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">DMA 期间 CPU 完全不能访存</text>
+      <text x="20" y="80" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">简单，但 CPU 干等着</text>
+      <text x="360" y="42" text-anchor="end" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:800">CPU</text>
+      <text x="360" y="64" text-anchor="end" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:800">DMA</text>
+      <rect x="372" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="387.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="403" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="418.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="434" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="449.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="465" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="480.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="496" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="511.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="527" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="542.5" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="558" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="573.5" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="589" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="604.5" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="620" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="635.5" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="651" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="666.5" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="682" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="697.5" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="713" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="728.5" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="744" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="759.5" y="56" width="14.5" height="10" rx="1" style="fill:var(--brand)"/>
+      <rect x="775" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="790.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="806" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="821.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="837" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="852.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="868" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="883.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="899" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="914.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="930" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="945.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="961" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <rect x="976.5" y="34" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--brand) 55%, var(--surface))"/>
+      <text x="20" y="110" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">② 周期挪用（周期窃取）</text>
+      <text x="20" y="127" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">趁 CPU 不访存的周期插进来</text>
+      <text x="20" y="142" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">CPU 只慢一点，不用停</text>
+      <text x="360" y="104" text-anchor="end" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:800">CPU</text>
+      <text x="360" y="126" text-anchor="end" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:800">DMA</text>
+      <rect x="372" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="387.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="403" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="418.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="434" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="449.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="465" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="480.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="496" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="511.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="527" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="542.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="558" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="573.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="589" y="118" width="14.5" height="10" rx="1" style="fill:var(--rose)"/>
+      <rect x="604.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="620" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="635.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="651" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="666.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="682" y="118" width="14.5" height="10" rx="1" style="fill:var(--rose)"/>
+      <rect x="697.5" y="118" width="14.5" height="10" rx="1" style="fill:var(--rose)"/>
+      <rect x="713" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="728.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="744" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="759.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="775" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="790.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="806" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="821.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="837" y="118" width="14.5" height="10" rx="1" style="fill:var(--rose)"/>
+      <rect x="852.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="868" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="883.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="899" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="914.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="930" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="945.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="961" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <rect x="976.5" y="96" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface))"/>
+      <text x="20" y="172" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">③ DMA 与 CPU 交替访存</text>
+      <text x="20" y="189" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">时间片对半分，轮流用</text>
+      <text x="20" y="204" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">不用申请总线，但效率减半</text>
+      <text x="360" y="166" text-anchor="end" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:800">CPU</text>
+      <text x="360" y="188" text-anchor="end" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:800">DMA</text>
+      <rect x="372" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="387.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="403" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="418.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="434" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="449.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="465" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="480.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="496" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="511.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="527" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="542.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="558" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="573.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="589" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="604.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="620" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="635.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="651" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="666.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="682" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="697.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="713" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="728.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="744" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="759.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="775" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="790.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="806" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="821.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="837" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="852.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="868" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="883.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="899" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="914.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="930" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="945.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <rect x="961" y="158" width="14.5" height="10" rx="1" style="fill:color-mix(in srgb, var(--teal) 55%, var(--surface))"/>
+      <rect x="976.5" y="180" width="14.5" height="10" rx="1" style="fill:var(--teal)"/>
+      <text x="20" y="228" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">看 CPU 那条轨：① 中间整段空白（完全停摆）　② 只有几个缺口（基本不受影响）　③ 一半空白（稳定减半）</text>
+    </svg>
+    <div class="figcap"><strong>三种代价</strong>：① CPU 完全停摆 ② 只掉几个周期 ③ 稳定减半。<b>「周期挪用」实际用得最多</b> —— 既不让 CPU 停太久，也不用复杂的时序。</div>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 输入输出 · DMA 控制器</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

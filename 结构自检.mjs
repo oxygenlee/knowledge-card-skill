@@ -4,7 +4,7 @@ import path from "node:path";
 // 结构自检：div 必须配平；.figure 不许套 .figure；.sec 不许出现在 .figure 里面
 const DIR = path.join(import.meta.dirname, "cards");
 const files = process.argv.slice(2).length
-  ? process.argv.slice(2)
+  ? process.argv.slice(2).map((f) => path.resolve(f))
   : fs.readdirSync(DIR).filter((f) => f.endsWith(".html")).map((f) => path.join(DIR, f));
 
 let bad = 0;

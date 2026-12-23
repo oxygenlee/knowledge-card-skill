@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · CPU 的两大部件</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">中央处理器 · 基本结构</span>
+      <span class="pill ghost">核心知识点 · 数据通路 / 控制部件</span>
+    </div>
+    <h1 class="title">CPU 的两大部件：控制部件发令，数据通路干活</h1>
+    <p class="subtitle">不论 CPU 内部多复杂，都只是这两块 —— 一块<strong>产生控制信号</strong>，一块<strong>被信号驱动去改数据</strong>。分清它们，部件归属题就不会再错。</p>
+  </div>
+
+  <div class="sec">① 两大部件各装了什么</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CPU 分成数据通路和控制部件两大块：数据通路里装操作元件（ALU、移位器、MUX、三态门）、存储元件（通用寄存器组、累加器、暂存器、程序状态字）和连接件（内部总线）；控制部件里装程序计数器、指令寄存器、指令译码器、时序系统和微操作信号发生器">
+      <rect class="bx bx-plain" x="420" y="16" width="200" height="46" rx="10"/>
+      <text class="bt" x="520" y="46" text-anchor="middle">CPU</text>
+      <path d="M 520 62 V 74 A 8 8 0 0 1 512 82 H 258 A 8 8 0 0 0 250 90 V 98" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="250,104 244,92 256,92" style="fill:var(--muted)"/>
+      <path d="M 520 62 V 74 A 8 8 0 0 0 528 82 H 782 A 8 8 0 0 1 790 90 V 98" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="790,104 784,92 796,92" style="fill:var(--muted)"/>
+      <rect class="bx bx-plain" x="80" y="104" width="340" height="206" rx="12" style="fill:color-mix(in srgb, var(--teal) 6%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text class="bt" x="250" y="136" text-anchor="middle">数据通路</text>
+      <text class="bd" x="250" y="158" text-anchor="middle" style="fill:var(--teal-ink)">被控制信号驱动 · 只干活</text>
+      <line x1="102" y1="172" x2="398" y2="172" style="stroke:color-mix(in srgb, var(--teal) 28%, transparent);stroke-width:1"/>
+      <text class="bd" x="106" y="198">操作元件 · ALU · 移位器 · MUX · 三态门</text>
+      <text class="bd" x="106" y="226">存储元件 · 通用寄存器组 · 累加器 ACC</text>
+      <text class="bd" x="106" y="254">存储元件 · 暂存器 Y / Z · PSW</text>
+      <text class="bd" x="106" y="282">连接件 · 内部总线</text>
+      <rect class="bx bx-plain" x="620" y="104" width="340" height="206" rx="12" style="fill:color-mix(in srgb, var(--brand) 6%, var(--surface));stroke:var(--brand);stroke-width:2"/>
+      <text class="bt" x="790" y="136" text-anchor="middle">控制部件</text>
+      <text class="bd" x="790" y="158" text-anchor="middle" style="fill:var(--brand-ink)">产生控制信号 · 发号施令</text>
+      <line x1="642" y1="172" x2="938" y2="172" style="stroke:color-mix(in srgb, var(--brand) 28%, transparent);stroke-width:1"/>
+      <text class="bd" x="646" y="198">取指 · 程序计数器 PC</text>
+      <text class="bd" x="646" y="226">分析 · 指令寄存器 IR · 指令译码器</text>
+      <text class="bd" x="646" y="254">节拍 · 时序系统</text>
+      <text class="bd" x="646" y="282">发令 · 微操作信号发生器</text>
+    </svg>
+    <div class="figcap">本图按“主要职责”归类；MAR / MDR 站在两个部件的边界上，见下方。</div>
+  </div>
+
+  <div class="sec r">② 一条判据：这块部件该归哪边</div>
+  <div class="strip">
+    <span class="label">问一句</span>
+    <span class="sep"></span>
+    <span class="item">它在<b>产生控制信号</b> → 控制部件</span>
+    <span class="sep"></span>
+    <span class="item">它被信号<b>驱动着去改数据</b> → 数据通路</span>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="tip amber"><span class="b">MAR / MDR 站在边界上</span><span>它们是 CPU 与主存之间的一对接口寄存器 —— 取指时 <b>PC → MAR → 主存</b> 走的就是这条线。归属书里不统一：王道在「控制器的组成」里列了它们，画数据通路图时又挂在通路末端。<b>考到就答“CPU 内部的寄存器”</b>，非要二选一，跟着题干的图走。</span></div>
+  </div>
+  <div class="c6">
+    <div class="tip teal"><span class="b">微操作信号发生器里装什么</span><span><b>存储逻辑型（微程序）</b>：控制存储器 CM + 微指令寄存器 μIR + 微地址寄存器 CMAR + 微地址形成部件。 <b>组合逻辑型（硬布线）</b>：一堆门电路 / PLA —— 最快，但改起来要重新布线。</span></div>
+  </div>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 中央处理器 · CPU 的基本结构</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

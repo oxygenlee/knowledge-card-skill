@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 熟知端口号</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.mtx{display:grid;grid-template-columns:108px 1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);}
+.mtx>div{padding:9px 13px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+.mtx>div:nth-last-child(-n+3){border-bottom:none;}
+.mtx>div:nth-child(3n+1){font-weight:900;color:var(--ink);background:var(--surface-2);font-size:14.5px;white-space:nowrap;}
+.mtx>div.mh{font-weight:900;font-size:15px;background:color-mix(in srgb,var(--brand) 7%,var(--surface));}
+.mtx>div.mh.t{color:var(--teal-ink);background:color-mix(in srgb,var(--teal) 10%,var(--surface));}
+.mtx>div.mh.a{color:var(--amber-ink);background:color-mix(in srgb,var(--amber) 12%,var(--surface));}
+.pi{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;}
+.num{font-family:var(--mono);font-size:14.5px;font-weight:900;letter-spacing:.02em;
+  width:58px;text-align:center;padding:2px 0;border-radius:6px;color:#fff;background:var(--teal-ink);}
+.pi.a .num{background:var(--amber-ink);}
+.nm{font-size:14.5px;font-weight:900;color:var(--ink);letter-spacing:.02em;}
+.nm i{font-style:normal;font-size:13px;font-weight:800;color:var(--muted);margin-left:4px;}
+.note{font-size:12.5px;font-weight:700;color:var(--muted);padding-left:9px;border-left:1px solid var(--line-strong);line-height:1.35;}
+.dash{font-style:normal;color:var(--faint);font-weight:900;}
+.px{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:11px 15px 12px;}
+.px .bhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:5px;}
+.px .bhead i{font-style:normal;font-size:16px;font-weight:900;color:var(--ink);}
+.px .bhead b{flex:0 0 auto;font-size:13px;font-weight:900;padding:2px 9px;border-radius:999px;}
+.px span{display:block;font-size:14px;line-height:1.5;color:var(--ink-2);}
+.px.p1{border-left:4px solid var(--teal);} .px.p1 .bhead b{background:var(--teal-soft);color:var(--teal-ink);border:1px solid color-mix(in srgb,var(--teal) 26%,transparent);}
+.px.p2{border-left:4px solid var(--amber);} .px.p2 .bhead b{background:var(--amber-soft);color:var(--amber-ink);border:1px solid color-mix(in srgb,var(--amber) 30%,transparent);}
+.px.p3{border-left:4px solid var(--brand);} .px.p3 .bhead b{background:var(--brand-soft);color:var(--brand-ink);border:1px solid color-mix(in srgb,var(--brand) 26%,transparent);}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+<div class="head">
+<div class="pill-row">
+<span class="pill">计算机网络</span>
+<span class="pill teal">传输层</span>
+<span class="pill ghost">核心知识点 · 熟知端口</span>
+</div>
+<h1 class="title">熟知端口：八堆用途，十二个数字</h1>
+<p class="subtitle">先按用途分堆，再看这堆走 TCP 还是 UDP；十二个里只有 DNS 53 两头跑。</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>7</b>个只走 TCP</span><span class="sep"></span><span class="item"><b>4</b>个只走 UDP</span><span class="sep"></span><span class="item"><b>1</b>个两栖：DNS 53</span></div>
+
+<div class="sec">① 八堆用途，横着看协议</div>
+<div class="figure">
+<div class="mtx">
+<div class="mh">用途</div><div class="mh t">走 TCP</div><div class="mh a">走 UDP</div>
+
+<div>邮件收发</div>
+<div>
+<span class="pi"><b class="num">25</b><span class="nm">SMTP<i>发</i></span></span>
+<span class="pi"><b class="num">110</b><span class="nm">POP3<i>收</i></span></span>
+<span class="pi"><b class="num">143</b><span class="nm">IMAP<i>收</i></span></span>
+</div>
+<div><i class="dash">—</i></div>
+
+<div>网页浏览</div>
+<div><span class="pi"><b class="num">80</b><span class="nm">HTTP</span></span><span class="note">缺一块就是白屏</span></div>
+<div><i class="dash">—</i></div>
+
+<div>文件传送</div>
+<div><span class="pi"><b class="num">20/21</b><span class="nm">FTP</span></span><span class="note">21 发命令、20 传数据</span></div>
+<div><span class="pi a"><b class="num">69</b><span class="nm">TFTP</span></span><span class="note">应用层自己做重传</span></div>
+
+<div>域名解析</div>
+<div><span class="pi"><b class="num">53</b><span class="nm">DNS</span></span><span class="note">区域传送</span></div>
+<div><span class="pi a"><b class="num">53</b><span class="nm">DNS</span></span><span class="note">平时查询</span></div>
+
+<div>远程登录</div>
+<div><span class="pi"><b class="num">23</b><span class="nm">TELNET</span></span><span class="note">一路敲命令</span></div>
+<div><i class="dash">—</i></div>
+
+<div>自动配置</div>
+<div><i class="dash">—</i></div>
+<div><span class="pi a"><b class="num">67/68</b><span class="nm">DHCP</span></span><span class="note">67 服务器、68 客户机</span></div>
+
+<div>网络管理</div>
+<div><i class="dash">—</i></div>
+<div><span class="pi a"><b class="num">161</b><span class="nm">SNMP</span></span><span class="note">丢一次没事</span></div>
+
+<div>路由交换</div>
+<div><span class="pi"><b class="num">179</b><span class="nm">BGP</span></span><span class="note">跨自治系统</span></div>
+<div><span class="pi a"><b class="num">520</b><span class="nm">RIP</span></span><span class="note">30 秒一广播</span></div>
+</div>
+<div class="figcap">一行就是一类用途，左右两列看它走哪条路，「—」表示这类服务确实不走那条路。邮件三个全在 TCP 那一列；域名解析两列都有，因为平时查询用 UDP、区域传送数据量大改用 TCP。</div>
+</div>
+
+<div class="sec t">② 三个最容易记反的</div>
+<div class="cols3">
+<div class="px p1"><div class="bhead"><i>FTP 20/21 与 TFTP 69</i><b>差一个字母</b></div><span>FTP 走 TCP：21 发命令、20 传数据；TFTP 走 UDP，自己在应用层做停等重传。</span></div>
+<div class="px p2"><div class="bhead"><i>成对的端口</i><b>一起记</b></div><span>FTP 21 归服务器发命令、20 归服务器传数据；DHCP 67 归服务器、68 归客户机。</span></div>
+<div class="px p3"><div class="bhead"><i>只有 DNS 53 两头跑</i><b>例外</b></div><span>端口号不挑协议：同一个 53 可以同时开在 TCP 和 UDP 上，走哪条由应用自己定。</span></div>
+</div>
+
+<div class="foot">
+<span>计算机网络 · 传输层 · 熟知端口号</span>
+<span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

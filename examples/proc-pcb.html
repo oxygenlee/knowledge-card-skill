@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · PCB 进程控制块</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 进程与线程</span>
+      <span class="pill ghost">核心知识点 · PCB</span>
+    </div>
+    <h1 class="title">PCB：进程的"户口本"，进程存在的唯一标志</h1>
+    <p class="subtitle">建进程 = 建 PCB，撤进程 = 删 PCB；它住在内核区，是操作系统感知进程存在的唯一依据。</p>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">① PCB 的位置，和它装着的四组东西</div>
+    <div class="figure">
+    <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PCB 的位置与内容。整个 PCB 都在内核区，由操作系统维护。PCB 里分四组：第一组进程描述信息，装 PID 和 UID；第二组进程控制和管理信息，装状态、优先级、入口地址和资源清单；第三组资源分配清单，装程序段指针、数据段指针、打开文件表；第四组处理机现场信息，装程序计数器、程序状态字、通用寄存器和栈指针。所有 PCB 被操作系统串成就绪队列和各种阻塞队列">
+      <rect x="20" y="14" width="460" height="420" rx="12" style="fill:color-mix(in srgb, var(--brand) 5%, var(--surface));stroke:color-mix(in srgb, var(--brand) 36%, transparent);stroke-width:1.4"/>
+      <text class="zone-t" x="38" y="38">内 核 区 · 由操作系统维护</text>
+      <rect x="40" y="52" width="420" height="348" rx="12" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:color-mix(in srgb, var(--brand) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="78" text-anchor="middle" style="font-size:15px">PCB（进程控制块）</text>
+      <rect x="56" y="90" width="388" height="66" rx="8" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:color-mix(in srgb, var(--brand) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="116" text-anchor="middle" style="font-size:14px">① 进程描述信息</text>
+      <text class="bd" x="250" y="138" text-anchor="middle">PID 进程标识符 · UID 用户标识符</text>
+      <rect x="56" y="164" width="388" height="66" rx="8" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:color-mix(in srgb, var(--teal) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="190" text-anchor="middle" style="font-size:14px">② 进程控制和管理信息</text>
+      <text class="bd" x="250" y="212" text-anchor="middle">状态 · 优先级 · 程序入口地址 · 资源清单</text>
+      <rect x="56" y="238" width="388" height="66" rx="8" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:color-mix(in srgb, var(--amber) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="264" text-anchor="middle" style="font-size:14px">③ 资源分配清单</text>
+      <text class="bd" x="250" y="286" text-anchor="middle">程序段指针 · 数据段指针 · 打开文件表</text>
+      <rect x="56" y="312" width="388" height="66" rx="8" style="fill:color-mix(in srgb, var(--rose) 14%, var(--surface));stroke:color-mix(in srgb, var(--rose) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="338" text-anchor="middle" style="font-size:14px">④ 处理机现场信息</text>
+      <text class="bd" x="250" y="360" text-anchor="middle">PC · PSW · 通用寄存器 · 栈指针</text>
+      <text class="bd" x="250" y="420" text-anchor="middle" style="fill:var(--muted)">所有 PCB 被串成队列：就绪队列 · 各种阻塞队列</text>
+      <text class="bd" x="250" y="470" text-anchor="middle" style="fill:var(--brand-ink)">进程切换 = 把 CPU 现场存进 PCB，切回来再恢复</text>
+    </svg>
+    <div class="figcap">四组信息<strong>从上到下正好对应"我是谁 → 我怎么管 → 我占什么 → 我的现场"</strong>。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">② 在哪 · 装什么 · 干什么</div>
+    <div class="three stack">
+      <div class="who tag"><h4>PCB 的位置</h4><div class="src">内核区，由 OS 维护</div>
+        <p>它<strong>不在进程自己的用户地址空间里</strong>。操作系统把所有 PCB <strong>串成就绪队列、各种阻塞队列</strong>（链接方式），或建成<strong>索引表</strong>（索引方式）。<br><strong>一个进程一个 PCB，谁也不共用。</strong></p></div>
+      <div class="who idx"><h4>PCB 的四组内容</h4><div class="src">描述 · 控制 · 资源 · 现场</div>
+        <p>① <strong>描述信息</strong>：PID、UID；② <strong>控制管理信息</strong>：状态、优先级、入口地址、资源清单；③ <strong>资源分配清单</strong>：程序段 / 数据段指针、打开文件表、I/O 设备；④ <strong>处理机现场</strong>：PC、PSW、通用寄存器、栈指针。</p></div>
+      <div class="who idx"><h4>PCB 的三个作用</h4><div class="src">标志 · 依据 · 存现场</div>
+        <p>① 进程存在的<strong>唯一标志</strong> —— OS 靠它感知进程，<strong>不靠程序代码</strong>；② OS <strong>管理进程的唯一依据</strong> —— 建进程 = 建 PCB，撤销进程 = 删 PCB；③ <strong>保存现场</strong> —— 切换时把 CPU 现场存进去，切回来再恢复。</p></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="sec r">③ 一句话判据</div>
+  <div class="strip">
+    <span class="label">记住三句</span>
+    <span class="sep"></span>
+    <span class="item">建进程 = <b>建 PCB</b>；撤销进程 = <b>删 PCB</b></span>
+    <span class="sep"></span>
+    <span class="item">进程存在的唯一标志是 <b>PCB</b>，<b>不是程序段</b></span>
+    <span class="sep"></span>
+    <span class="item">多个进程可以<b>共享程序段</b>，但 <b>PCB 各有一份</b></span>
+  </div>
+
+  <div class="tip rose"><span class="b">最容易错的一句</span><span><b>「进程存在的唯一标志是 PCB」</b> —— 不是程序段，也不是数据段。<br>同一个可执行文件跑两份，两份<strong>共享同一个正文段</strong>，但它们<strong>各自有独立的 PCB</strong>；反过来，把 PCB 撤了，进程就没了，程序段还在磁盘上。<br><em>另外别把 ④ 的「处理机现场」漏掉 —— 进程切换之所以能"切回来接着跑"，全靠 PCB 里存着 PC 和寄存器。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 进程与线程</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+/* ============================================================
+   应用层（第 6 章）卡片共用组件
+   只新增 class，不改 card.css 已有 class 的样式
+   ============================================================ */
+
+.canvas.core{--fs-body:14.5px;--fs-h3:16px;--fs-h2:17px;}
+.canvas.core .subtitle{font-size:20px;line-height:1.45;}
+
+/* 卡片墙：清单（图标 + 名字 + 一句话） */
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.wc{position:relative;background:var(--surface);border:1px solid var(--line);
+  border-left:5px solid var(--brand);border-radius:12px;box-shadow:var(--shadow);
+  padding:12px 15px 13px;}
+.wc .hd{display:flex;align-items:center;gap:9px;}
+.wc .nm{font-size:17px;font-weight:900;color:var(--ink);line-height:1.2;}
+.wc .big{font-family:var(--mono);font-size:21px;font-weight:900;color:var(--brand-ink);line-height:1.15;}
+.wc .ds{margin:5px 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-2);}
+.wc .up{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px;}
+.wc .tp{font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--muted);}
+.wc.t{border-left-color:var(--teal);} .wc.t .big{color:var(--teal-ink);}
+.wc.a{border-left-color:var(--amber);} .wc.a .big{color:var(--amber-ink);}
+.wc.r{border-left-color:var(--rose);} .wc.r .big{color:var(--rose-ink);}
+
+/* 键值清单 */
+.kvs{display:grid;grid-template-columns:max-content 1fr;gap:9px 16px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);padding:14px 18px;margin-bottom:16px;}
+.kvs .k{font-size:15px;font-weight:900;color:var(--ink);white-space:nowrap;}
+.kvs .v{font-size:15px;line-height:1.5;color:var(--ink-2);}
+.kvs .v b{color:var(--brand-ink);font-weight:900;}
+.kvs .v code,.mono{font-family:var(--mono);}
+
+/* 逐项对照表：维度 | A | B */
+.cmp{display:grid;grid-template-columns:124px 1fr 1fr;border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);margin-bottom:16px;}
+.cmp>div{padding:10px 14px;font-size:15px;line-height:1.5;color:var(--ink-2);border-bottom:1px solid var(--line);}
+.cmp>div:nth-last-child(-n+3){border-bottom:none;}
+.cmp>div:nth-child(3n+1){font-weight:900;color:var(--ink);background:var(--surface-2);font-size:14.5px;}
+.cmp>div.hh{font-weight:900;font-size:16px;background:color-mix(in srgb,var(--brand) 7%,var(--surface));}
+.cmp>div.hh.t{color:var(--teal-ink);background:color-mix(in srgb,var(--teal) 9%,var(--surface));}
+.cmp>div.hh.a{color:var(--amber-ink);background:color-mix(in srgb,var(--amber) 11%,var(--surface));}
+.cmp>div.hh.r{color:var(--rose-ink);background:color-mix(in srgb,var(--rose) 9%,var(--surface));}
+
+/* 两栏 */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.cols.w64{grid-template-columns:1.55fr 1fr;align-items:start;}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+
+/* 要点卡：左上情况、右上角标、下面详解 */
+.px{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);padding:11px 15px 12px;margin:0;}
+.px .bhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:5px;}
+.px .bhead i{font-style:normal;font-size:17px;font-weight:900;color:var(--ink);}
+.px .bhead b{flex:0 0 auto;font-size:13.5px;font-weight:900;letter-spacing:.02em;padding:2px 9px;border-radius:999px;}
+.px span{display:block;font-size:14.5px;line-height:1.55;color:var(--ink-2);}
+.px.p1{border-left:4px solid var(--teal);} .px.p1 .bhead b{background:var(--teal-soft);color:var(--teal-ink);border:1px solid color-mix(in srgb,var(--teal) 26%,transparent);}
+.px.p2{border-left:4px solid var(--amber);} .px.p2 .bhead b{background:var(--amber-soft);color:var(--amber-ink);border:1px solid color-mix(in srgb,var(--amber) 30%,transparent);}
+.px.p3{border-left:4px solid var(--brand);} .px.p3 .bhead b{background:var(--brand-soft);color:var(--brand-ink);border:1px solid color-mix(in srgb,var(--brand) 26%,transparent);}
+.px.p4{border-left:4px solid var(--rose);} .px.p4 .bhead b{background:var(--rose-soft);color:var(--rose-ink);border:1px solid color-mix(in srgb,var(--rose) 26%,transparent);}
+
+/* 小胶囊 */
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{display:inline-flex;align-items:baseline;gap:7px;font-size:14.5px;font-weight:700;
+  color:var(--ink-2);background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:5px 13px;box-shadow:var(--shadow);}
+.chip b{font-family:var(--mono);font-weight:900;color:var(--brand-ink);}
+.chip.t b{color:var(--teal-ink);} .chip.a b{color:var(--amber-ink);} .chip.r b{color:var(--rose-ink);}
+
+/* 图注：13px 400 左对齐 */
+.figure .figcap{font-size:13px;font-weight:400;color:var(--ink-2);text-align:left;}

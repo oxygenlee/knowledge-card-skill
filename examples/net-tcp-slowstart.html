@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 慢开始与拥塞避免</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.tbl-wrap table.data{font-size:16px;}
+.tbl-wrap table.data thead th{font-size:14px;padding:12px 18px;}
+.tbl-wrap table.data td{padding:13px 18px;color:var(--ink);}
+.tbl-wrap table.data td.lv{font-size:16px;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+<div class="head">
+<div class="pill-row">
+<span class="pill">计算机网络</span>
+<span class="pill teal">传输层</span>
+<span class="pill ghost">核心知识点 · 慢开始</span>
+</div>
+<h1 class="title">慢开始：慢在起点，快在翻倍</h1>
+<p class="subtitle">cwnd 每轮翻倍涨到 ssthresh，之后每轮只 +1；超时就是乘性减小。</p>
+</div>
+
+<div class="essence">
+<span class="tag">一句话</span>
+<p>先 <em>小步试探</em>，没堵就 <em class="g">翻倍加速</em>；撞上阈值改成 <em class="g">一步一挪</em>，真堵了就对半砍。</p>
+</div>
+
+<div class="sec">① 一条曲线看懂三个阶段</div>
+<div class="figure">
+<svg viewBox="0 0 1040 376" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="拥塞窗口随传输轮次的变化：慢开始阶段每轮翻倍，到达 ssthresh 后改为每轮加一，超时后 ssthresh 减半、cwnd 归 1，再重新翻倍。">
+<rect x="20" y="20" width="1000" height="336" rx="16" style="fill:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke:var(--line);stroke-width:1.4"/>
+<path d="M 100 300 V 64" style="fill:none;stroke:var(--ink-2);stroke-width:2"/>
+<polygon points="100,52 94,68 106,68" style="fill:var(--ink-2)"/>
+<path d="M 100 300 H 984" style="fill:none;stroke:var(--ink-2);stroke-width:2"/>
+<polygon points="996,300 980,294 980,306" style="fill:var(--ink-2)"/>
+<text x="112" y="56" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">拥塞窗口 cwnd（单位 MSS）</text>
+<text x="980" y="326" text-anchor="end" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">传输轮次</text>
+<text x="92" y="88" text-anchor="end" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">24</text>
+<text x="92" y="232" text-anchor="end" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">8</text>
+<text x="100" y="320" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">0</text>
+<text x="420" y="320" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">8</text>
+<text x="740" y="320" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">16</text>
+<path d="M 100 156 H 580" style="fill:none;stroke:var(--amber);stroke-width:1.6;stroke-dasharray:6 5"/>
+<path d="M 580 192 H 940" style="fill:none;stroke:var(--teal);stroke-width:1.6;stroke-dasharray:6 5"/>
+<text x="562" y="148" text-anchor="end" style="font-family:var(--mono);font-size:12.5px;fill:var(--amber-ink);font-weight:900">ssthresh=16</text>
+<text x="932" y="216" text-anchor="end" style="font-family:var(--mono);font-size:12.5px;fill:var(--teal-ink);font-weight:900">新 ssthresh=12</text>
+<path d="M 100 291 L 140 282 L 180 264 L 220 228 L 260 156 L 300 147 L 340 138 L 380 129 L 420 120 L 460 111 L 500 102 L 540 93 L 580 84 L 620 291 L 660 282 L 700 264 L 740 228 L 780 192 L 820 183 L 860 174 L 900 165 L 940 156" style="fill:none;stroke:var(--brand);stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="260" cy="156" r="4.5" style="fill:var(--amber)"/>
+<circle cx="580" cy="84" r="5" style="fill:var(--rose)"/>
+<circle cx="620" cy="291" r="4.5" style="fill:var(--rose)"/>
+<circle cx="780" cy="192" r="4.5" style="fill:var(--teal)"/>
+<text x="600" y="72" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:900">超时：ssthresh 减半，cwnd 归 1</text>
+</svg>
+<div class="figcap">第一次爬到 16 用了 4 个轮次（1→2→4→8→16），之后每轮只加 1；超时那一下把峰值 24 砍成 12，再从 1 重新爬。「慢」不是涨得慢：起点只有 1 个 MSS，其实每轮翻倍；cwnd 一超过 ssthresh 就换拥塞避免，ssthresh=12 时下一轮停在 12。</div>
+</div>
+
+<div class="sec t">② 三条规则，够应付所有题</div>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th style="width:18%">阶段</th><th style="width:82%">怎么调 cwnd</th></tr></thead>
+<tbody>
+<tr><td class="lv">慢开始</td><td>初始 cwnd=1；每收到一个对新报文段的确认就 +1，所以每经过一个轮次<b>翻一倍</b>（指数增长）</td></tr>
+<tr><td class="lv">拥塞避免</td><td>每经过一个轮次只 <b>+1</b>（加法增大），线性缓慢上涨，让网络不容易撞到上限</td></tr>
+<tr><td class="lv">超时处理</td><td><b>乘法减小</b>：ssthresh 调成当前 cwnd 的一半（不小于 2），cwnd 重置为 1，重新慢开始</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="foot">
+<span>计算机网络 · 传输层 · 拥塞控制（慢开始与拥塞避免）</span>
+<span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

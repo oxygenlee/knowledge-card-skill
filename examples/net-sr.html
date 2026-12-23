@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 选择重传协议</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.four .who{position:relative;overflow:hidden;padding:13px 16px 14px}
+.four .who::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--acc,var(--brand))}
+.four .who .k{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--muted);margin:2px 0 9px}
+.four .who .big{font-size:25px;font-weight:900;line-height:1.1;letter-spacing:-.015em;color:var(--acc,var(--brand-ink));margin-bottom:7px;white-space:nowrap}
+.four .who .big em{font-style:normal;font-size:15px;font-weight:800;letter-spacing:0;color:var(--muted);padding:0 2px}
+.four .who .note{font-size:9.5px;line-height:1.55;color:var(--muted);font-weight:700}
+.tbl-wrap table.data sup,.tbl-wrap table.data sub{font-size:.72em;line-height:0;font-weight:700}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层</span>
+      <span class="pill ghost">核心知识点 · 选择重传 SR</span>
+    </div>
+    <h1 class="title">选择重传协议 SR</h1>
+    <p class="subtitle">骨架还是那四根柱子，唯一的变化是：<b>接收窗口也放开了，接收方开始有缓存</b>。</p>
+  </div>
+
+  <div class="sec">① 四根柱子，一个不少</div>
+  <div class="four">
+    <div class="who" style="--acc:var(--teal)">
+      <div class="k">滑动窗口</div>
+      <div class="big">多 <em>/</em> 多</div>
+      <div class="note">收发两边都有缓存</div>
+    </div>
+    <div class="who" style="--acc:var(--teal)">
+      <div class="k">确认机制</div>
+      <div class="big">逐帧</div>
+      <div class="note">不能累积，每帧都要单独告知</div>
+    </div>
+    <div class="who" style="--acc:var(--amber)">
+      <div class="k">重传机制</div>
+      <div class="big">1 帧</div>
+      <div class="note">NAK 或超时，只补出错的那一帧</div>
+    </div>
+    <div class="who" style="--acc:var(--brand)">
+      <div class="k">帧编号</div>
+      <div class="big">2ⁿ</div>
+      <div class="note">W<sub>T</sub> + W<sub>R</sub> ≤ 2ⁿ，通常各占一半</div>
+    </div>
+  </div>
+
+  <div class="sec a">② 时间尺没变，变的是怎么补</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按一组具体参数画的时序图。帧长一千比特，链路速率两兆比特每秒，所以一个帧的发送时延是零点五毫秒；单向传播一点五毫秒，往返就是三毫秒；确认帧两百比特，发送时延零点一毫秒。图下时间尺把这四段按真实比例画出来，合起来三点六毫秒就是一个周期。"><path d="M 140 90 H 1000" style="fill:none;stroke:var(--line-strong);stroke-width:1.2"/><polygon points="1010,90 1000,86 1000,94" style="fill:var(--muted)"/><path d="M 140 190 H 1000" style="fill:none;stroke:var(--line-strong);stroke-width:1.2"/><polygon points="1010,190 1000,186 1000,194" style="fill:var(--muted)"/><text x="1018" y="94" text-anchor="start" style="font-family:ui-monospace,Consolas,monospace;font-size:10.5px;fill:var(--muted);font-weight:800">t</text><text x="1018" y="194" text-anchor="start" style="font-family:ui-monospace,Consolas,monospace;font-size:10.5px;fill:var(--muted);font-weight:800">t</text><path d="M 150 74 V 228" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 5;opacity:.55"/><path d="M 200 74 V 228" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 5;opacity:.55"/><path d="M 350 74 V 228" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 5;opacity:.55"/><path d="M 510 74 V 228" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 5;opacity:.55"/><text x="20" y="95" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:900">发送方</text><text x="20" y="195" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:900">接收方</text><polygon points="150,90 200,90 350,190 300,190" style="fill:color-mix(in srgb, var(--teal) 38%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><polygon points="250,90 300,90 450,190 400,190" style="fill:color-mix(in srgb, var(--teal) 38%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><polygon points="300,90 350,90 500,190 450,190" style="fill:color-mix(in srgb, var(--teal) 38%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><polygon points="200,90 250,90 295,120 245,120" style="fill:color-mix(in srgb, var(--rose) 36%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><text x="175" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">帧1</text><text x="225" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">帧2</text><text x="275" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">帧3</text><text x="325" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">帧4</text><polygon points="350,190 360,190 510,90 500,90" style="fill:color-mix(in srgb, var(--amber) 40%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><polygon points="450,190 460,190 610,90 600,90" style="fill:color-mix(in srgb, var(--amber) 40%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><polygon points="500,190 510,190 660,90 650,90" style="fill:color-mix(in srgb, var(--amber) 40%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><text x="378" y="210" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">ACK1</text><text x="478" y="210" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">ACK3</text><text x="528" y="210" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">ACK4</text><polygon points="510,90 560,90 710,190 660,190" style="fill:color-mix(in srgb, var(--brand) 38%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><text x="535" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">补2</text><polygon points="710,190 720,190 870,90 860,90" style="fill:color-mix(in srgb, var(--amber) 40%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><text x="745" y="210" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">ACK2</text><path d="M 150 62 V 56 H 350 V 62" style="fill:none;stroke:var(--teal);stroke-width:1.4"/><text x="250" y="48" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:900">W · TD = 4 × 0.5 = 2 ms</text><circle cx="245" cy="126" r="10" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.4"/><text x="245" y="130" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:900">✕</text><rect x="150" y="232" width="50" height="20" style="fill:color-mix(in srgb, var(--teal) 60%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><rect x="200" y="232" width="150" height="20" style="fill:color-mix(in srgb, var(--amber) 30%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><rect x="350" y="232" width="10" height="20" style="fill:color-mix(in srgb, var(--rose) 55%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><rect x="360" y="232" width="150" height="20" style="fill:color-mix(in srgb, var(--amber) 30%, var(--surface));stroke:var(--surface);stroke-width:1.2"/><text x="175" y="226" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">TD 0.5</text><text x="275" y="226" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">去程 1.5 ms</text><text x="355" y="226" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">TA</text><text x="435" y="226" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">回程 1.5 ms</text><path d="M 150 270 V 264 H 510 V 270" style="fill:none;stroke:var(--rose);stroke-width:1.4"/><text x="330" y="284" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:900">一个周期 = TD + RTT + TA = 0.5 + 3 + 0.1 = 3.6 ms</text><text x="150" y="314" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">U = W · TD ÷ 一个周期 = 2 ÷ 3.6 ≈ 56%（和 GBN 一样）</text><text x="20" y="24" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">例：帧 1000 bit，链路 2 Mb/s → TD 0.5 ms　单向 1.5 ms → RTT 3 ms　ACK 200 bit → TA 0.1 ms</text></svg>
+    <div class="figcap"><b>同样一条 3.6 ms 的时间尺，同样只倒出去 2 ms</b> —— 不出错时，<b>SR 和 GBN 的 U 都是 56%</b>，谁也不比谁快。真正的分岔在右边：<b>每帧各回各的 ACK</b>（不累积），<b>3、4 到了先进缓存、不回退</b>，等<b>补 2</b> 一到才连成一串交给上层 —— <b>出错只补一帧</b>，这才是它赢的地方。</div>
+  </div>
+
+  <div class="sec t">③ 三条硬规矩</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>规矩</th><th>为什么</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">逐帧确认</td><td>不能累积，否则<b>不知道是哪一帧缺了</b></td></tr>
+      <tr><td class="lv">窗口上限</td><td><b>W<sub>T</sub> + W<sub>R</sub> ≤ 2ⁿ</b>，两个窗口合起来不能包住整圈，通常各半 = 2ⁿ⁻¹</td></tr>
+      <tr><td class="lv">只补一帧</td><td>3、4 已经安全存着了，重传它们纯属浪费</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · 选择重传协议</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

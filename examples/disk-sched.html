@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 磁盘调度算法</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">输入输出 · 磁盘</span>
+      <span class="pill ghost">核心知识点 · 调度算法</span>
+    </div>
+    <h1 class="title">六个磁盘调度算法：同一组请求，六种走法</h1>
+    <p class="subtitle">优化的目标只有一个 —— <b>少跑磁臂</b>。看这六张图，谁在乱窜一目了然。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> 耗时 = <b>寻道 + 延迟 + 传输</b>，<b>寻道是大头</b>（ms 级）</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>SSTF 总路程最短</b>，但<b>可能饥饿</b>（远端请求等不到）</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> <b>SCAN = 电梯</b>：一路扫到边缘再回头，<b>不会饥饿</b>但边缘响应不均</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> <b>LOOK / C-LOOK 是改良版</b>：<b>到最后一个请求就回，不空跑到边缘</b></div>
+    </div>
+  </div>
+
+  <div class="sec">① 一次读写的时间花在哪</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一次磁盘读写的耗时由三段组成。第一段是寻道时间：启动磁臂把磁头移到目标磁道，毫秒级，最慢。第二段是延迟时间：盘片旋转把目标扇区转到磁头下方。第三段是传输时间：真正读写这些字节，微秒级，最快。所以优化磁盘性能绝大部分力气都花在压缩寻道时间上，这就是下面六个调度算法要干的事。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">一次磁盘读写的耗时 = 寻道时间 + 延迟时间 + 传输时间</text>
+      <rect x="30" y="30" width="300" height="46" rx="7" style="fill:color-mix(in srgb, var(--rose) 14%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="44" y="50" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">① 寻道时间</text>
+      <text x="44" y="68" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">启动磁臂、把磁头移到目标磁道</text>
+      <rect x="430" y="30" width="280" height="46" rx="7" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="444" y="50" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--amber-ink);font-weight:800">② 延迟时间</text>
+      <text x="444" y="68" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">盘片旋转，把目标扇区转到磁头下</text>
+      <rect x="730" y="30" width="260" height="46" rx="7" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="744" y="50" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">③ 传输时间</text>
+      <text x="744" y="68" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">真正读/写这些字节</text>
+      <text x="20" y="96" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">量级：寻道 = 毫秒级（ms）；延迟 = 微秒~毫秒（转半圈的平均值）；传输 = 微秒级（最快）</text>
+      <text x="20" y="116" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink);font-weight:800">→ 所以优化磁盘性能，绝大部分力气都花在压「寻道时间」上 —— 这就是下面六个算法要干的事。</text>
+    </svg>
+    <div class="figcap"><strong>为什么只优化寻道</strong>：延迟时间和传输时间由<b>转速和盘片密度</b>决定，操作系统改不了；<b>只有调度的顺序是 OS 能决定的</b> —— 所以六个算法全都在打「寻道时间」这一项。</div>
+  </div>
+
+  <div class="sec a">② 两个基础算法：都不太行</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 186" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两个基础磁盘调度算法的磁头路线。左边先来先服务 FCFS 按到达顺序排队，总移动 498 个柱面，路线最长像心电图。右边最短寻道优先 SSTF 每次挑离磁头最近的，总移动 248 个柱面，是最短的，但远端请求可能永远等不到。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:800">先看两个基础算法：一个乱窜，一个只顾眼前</text>
+      <rect x="20" y="30" width="490" height="146" rx="9" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.5"/>
+      <text x="36" y="54" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--rose-ink);font-weight:800">FCFS 先来先服务</text>
+      <text x="36" y="72" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">怎么走：按到达顺序排队</text>
+      <text x="494" y="54" text-anchor="end" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">总移动 498 柱面</text>
+      <path d="M 36 82 V 140" style="stroke:var(--muted);stroke-width:1;opacity:.5"/>
+      <path d="M 36 82 H 494" style="stroke:var(--line-strong);stroke-width:1"/>
+      <polyline points="266.2,88.0 162.6,93.1 169.5,98.2 125.8,103.3 77.4,108.4 243.1,113.6 404.2,118.7 381.2,123.8 123.5,128.9 459.5,134.0" style="fill:none;stroke:var(--rose);stroke-width:2.4;stroke-linejoin:round"/>
+      <circle cx="266.2" cy="88.0" r="3" style="fill:var(--rose)"/>
+      <circle cx="162.6" cy="93.1" r="3" style="fill:var(--rose)"/>
+      <circle cx="169.5" cy="98.2" r="3" style="fill:var(--rose)"/>
+      <circle cx="125.8" cy="103.3" r="3" style="fill:var(--rose)"/>
+      <circle cx="77.4" cy="108.4" r="3" style="fill:var(--rose)"/>
+      <circle cx="243.1" cy="113.6" r="3" style="fill:var(--rose)"/>
+      <circle cx="404.2" cy="118.7" r="3" style="fill:var(--rose)"/>
+      <circle cx="381.2" cy="123.8" r="3" style="fill:var(--rose)"/>
+      <circle cx="123.5" cy="128.9" r="3" style="fill:var(--rose)"/>
+      <circle cx="459.5" cy="134.0" r="3" style="fill:var(--rose)"/>
+      <text x="36" y="164" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink-2);font-weight:700">路径最长 —— 磁头像心电图</text>
+      <rect x="530" y="30" width="490" height="146" rx="9" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.5"/>
+      <text x="546" y="54" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:800">SSTF 最短寻道优先</text>
+      <text x="546" y="72" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">怎么走：每次挑最近的</text>
+      <text x="1004" y="54" text-anchor="end" style="font-family:var(--font);font-size:11.5px;fill:var(--amber-ink);font-weight:800">总移动 248 柱面</text>
+      <path d="M 546 82 V 140" style="stroke:var(--muted);stroke-width:1;opacity:.5"/>
+      <path d="M 546 82 H 1004" style="stroke:var(--line-strong);stroke-width:1"/>
+      <polyline points="776.2,88.0 753.1,93.1 679.5,98.2 672.6,103.3 635.8,108.4 633.5,113.6 587.4,118.7 891.2,123.8 914.2,128.9 969.5,134.0" style="fill:none;stroke:var(--amber);stroke-width:2.4;stroke-linejoin:round"/>
+      <circle cx="776.2" cy="88.0" r="3" style="fill:var(--amber)"/>
+      <circle cx="753.1" cy="93.1" r="3" style="fill:var(--amber)"/>
+      <circle cx="679.5" cy="98.2" r="3" style="fill:var(--amber)"/>
+      <circle cx="672.6" cy="103.3" r="3" style="fill:var(--amber)"/>
+      <circle cx="635.8" cy="108.4" r="3" style="fill:var(--amber)"/>
+      <circle cx="633.5" cy="113.6" r="3" style="fill:var(--amber)"/>
+      <circle cx="587.4" cy="118.7" r="3" style="fill:var(--amber)"/>
+      <circle cx="891.2" cy="123.8" r="3" style="fill:var(--amber)"/>
+      <circle cx="914.2" cy="128.9" r="3" style="fill:var(--amber)"/>
+      <circle cx="969.5" cy="134.0" r="3" style="fill:var(--amber)"/>
+      <text x="546" y="164" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink-2);font-weight:700">最短，但远端请求可能永远等不到</text>
+    </svg>
+    <div class="figcap"><strong>两个都有硬伤</strong>：<b>FCFS 完全不管顺序</b>，磁头来回扫；<b>SSTF 只顾眼前</b>，远处的请求可能永远轮不到（<b>饥饿</b>）。所以才有下面那四个「扫描类」算法。</div>
+  </div>
+
+  <div class="sec t">③ 四个扫描类算法：改良到底改了什么</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 388" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四个扫描类磁盘调度算法放在一起对比。左上 SCAN 电梯算法是基准，一路扫到边缘柱面 199 才回头，总移动 280。右上 LOOK 是改良，到最大请求 184 就返回，不跑到边缘，总移动 250。左下 C-SCAN 循环扫描是在 SCAN 基础上加回跳，到 199 后直接冲回柱面 0 再重新上升，总移动 356。右下 C-LOOK 是两者结合，到 184 后跳回最小请求 18 不回到 0，总移动 290。配对记：SCAN 到 LOOK 少跑边缘那段，SCAN 到 C-SCAN 多一次回跳，C-SCAN 到 C-LOOK 少跑回到 0 那段。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:800">四个扫描类算法放在一起看 —— LOOK 就是把 SCAN 那截「空跑」砍掉</text>
+      <rect x="20" y="30" width="480" height="150" rx="9" style="fill:color-mix(in srgb, var(--brand) 5%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="36" y="56" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:800">SCAN 电梯算法</text>
+      <text x="484" y="56" text-anchor="end" style="font-family:var(--font);font-size:12px;fill:var(--brand-ink);font-weight:800">总移动 280</text>
+      <text x="36" y="76" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">基准：一路扫到边缘 199 才回头</text>
+      <path d="M 36 86 V 146" style="stroke:var(--muted);stroke-width:1;opacity:.5"/>
+      <path d="M 36 86 H 484" style="stroke:var(--line-strong);stroke-width:1"/>
+      <polyline points="261.1,92.0 373.7,97.3 396.2,102.7 450.2,108.0 484.0,113.3 166.6,118.7 159.8,124.0 123.8,129.3 121.5,134.7 76.5,140.0" style="fill:none;stroke:var(--brand);stroke-width:2.4;stroke-linejoin:round"/>
+      <circle cx="261.1" cy="92.0" r="3" style="fill:var(--brand)"/>
+      <circle cx="373.7" cy="97.3" r="3" style="fill:var(--brand)"/>
+      <circle cx="396.2" cy="102.7" r="3" style="fill:var(--brand)"/>
+      <circle cx="450.2" cy="108.0" r="3" style="fill:var(--brand)"/>
+      <circle cx="484.0" cy="113.3" r="3" style="fill:var(--brand)"/>
+      <circle cx="166.6" cy="118.7" r="3" style="fill:var(--brand)"/>
+      <circle cx="159.8" cy="124.0" r="3" style="fill:var(--brand)"/>
+      <circle cx="123.8" cy="129.3" r="3" style="fill:var(--brand)"/>
+      <circle cx="121.5" cy="134.7" r="3" style="fill:var(--brand)"/>
+      <circle cx="76.5" cy="140.0" r="3" style="fill:var(--brand)"/>
+      <text x="36" y="166" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">0</text>
+      <text x="484" y="166" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">199</text>
+      <rect x="540" y="30" width="480" height="150" rx="9" style="fill:color-mix(in srgb, var(--teal) 5%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="556" y="56" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">LOOK</text>
+      <text x="1004" y="56" text-anchor="end" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">总移动 250</text>
+      <text x="556" y="76" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">改良：到最大请求 184 就回，不跑到边缘</text>
+      <path d="M 556 86 V 146" style="stroke:var(--muted);stroke-width:1;opacity:.5"/>
+      <path d="M 556 86 H 1004" style="stroke:var(--line-strong);stroke-width:1"/>
+      <polyline points="781.1,92.0 893.7,98.0 916.2,104.0 970.2,110.0 686.6,116.0 679.8,122.0 643.8,128.0 641.5,134.0 596.5,140.0" style="fill:none;stroke:var(--teal);stroke-width:2.4;stroke-linejoin:round"/>
+      <circle cx="781.1" cy="92.0" r="3" style="fill:var(--teal)"/>
+      <circle cx="893.7" cy="98.0" r="3" style="fill:var(--teal)"/>
+      <circle cx="916.2" cy="104.0" r="3" style="fill:var(--teal)"/>
+      <circle cx="970.2" cy="110.0" r="3" style="fill:var(--teal)"/>
+      <circle cx="686.6" cy="116.0" r="3" style="fill:var(--teal)"/>
+      <circle cx="679.8" cy="122.0" r="3" style="fill:var(--teal)"/>
+      <circle cx="643.8" cy="128.0" r="3" style="fill:var(--teal)"/>
+      <circle cx="641.5" cy="134.0" r="3" style="fill:var(--teal)"/>
+      <circle cx="596.5" cy="140.0" r="3" style="fill:var(--teal)"/>
+      <text x="556" y="166" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">0</text>
+      <text x="1004" y="166" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">199</text>
+      <rect x="20" y="200" width="480" height="150" rx="9" style="fill:color-mix(in srgb, var(--amber) 5%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="36" y="226" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:800">C-SCAN 循环扫描</text>
+      <text x="484" y="226" text-anchor="end" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">总移动 356</text>
+      <text x="36" y="246" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">SCAN + 回跳：到 199 后直冲回 0，再重新上升</text>
+      <path d="M 36 256 V 316" style="stroke:var(--muted);stroke-width:1;opacity:.5"/>
+      <path d="M 36 256 H 484" style="stroke:var(--line-strong);stroke-width:1"/>
+      <polyline points="261.1,262.0 373.7,266.8 396.2,271.6 450.2,276.4 484.0,281.2 36.0,286.0 76.5,290.8 121.5,295.6 123.8,300.4 159.8,305.2 166.6,310.0" style="fill:none;stroke:var(--amber);stroke-width:2.4;stroke-linejoin:round"/>
+      <circle cx="261.1" cy="262.0" r="3" style="fill:var(--amber)"/>
+      <circle cx="373.7" cy="266.8" r="3" style="fill:var(--amber)"/>
+      <circle cx="396.2" cy="271.6" r="3" style="fill:var(--amber)"/>
+      <circle cx="450.2" cy="276.4" r="3" style="fill:var(--amber)"/>
+      <circle cx="484.0" cy="281.2" r="3" style="fill:var(--amber)"/>
+      <circle cx="36.0" cy="286.0" r="3" style="fill:var(--amber)"/>
+      <circle cx="76.5" cy="290.8" r="3" style="fill:var(--amber)"/>
+      <circle cx="121.5" cy="295.6" r="3" style="fill:var(--amber)"/>
+      <circle cx="123.8" cy="300.4" r="3" style="fill:var(--amber)"/>
+      <circle cx="159.8" cy="305.2" r="3" style="fill:var(--amber)"/>
+      <circle cx="166.6" cy="310.0" r="3" style="fill:var(--amber)"/>
+      <text x="36" y="336" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">0</text>
+      <text x="484" y="336" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">199</text>
+      <rect x="540" y="200" width="480" height="150" rx="9" style="fill:color-mix(in srgb, var(--rose) 5%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="556" y="226" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--rose-ink);font-weight:800">C-LOOK</text>
+      <text x="1004" y="226" text-anchor="end" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">总移动 290</text>
+      <text x="556" y="246" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">两者结合：到 184 后跳回最小请求 18，不回到 0</text>
+      <path d="M 556 256 V 316" style="stroke:var(--muted);stroke-width:1;opacity:.5"/>
+      <path d="M 556 256 H 1004" style="stroke:var(--line-strong);stroke-width:1"/>
+      <polyline points="781.1,262.0 893.7,268.0 916.2,274.0 970.2,280.0 596.5,286.0 641.5,292.0 643.8,298.0 679.8,304.0 686.6,310.0" style="fill:none;stroke:var(--rose);stroke-width:2.4;stroke-linejoin:round"/>
+      <circle cx="781.1" cy="262.0" r="3" style="fill:var(--rose)"/>
+      <circle cx="893.7" cy="268.0" r="3" style="fill:var(--rose)"/>
+      <circle cx="916.2" cy="274.0" r="3" style="fill:var(--rose)"/>
+      <circle cx="970.2" cy="280.0" r="3" style="fill:var(--rose)"/>
+      <circle cx="596.5" cy="286.0" r="3" style="fill:var(--rose)"/>
+      <circle cx="641.5" cy="292.0" r="3" style="fill:var(--rose)"/>
+      <circle cx="643.8" cy="298.0" r="3" style="fill:var(--rose)"/>
+      <circle cx="679.8" cy="304.0" r="3" style="fill:var(--rose)"/>
+      <circle cx="686.6" cy="310.0" r="3" style="fill:var(--rose)"/>
+      <text x="556" y="336" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">0</text>
+      <text x="1004" y="336" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">199</text>
+      <text x="20" y="372" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">配对记：SCAN→LOOK 少跑「边缘那段」；SCAN→C-SCAN 多一次「回跳」；C-SCAN→C-LOOK 少跑「回到 0 那段」。</text>
+    </svg>
+    <div class="figcap"><strong>括号里的数字是「磁头总共走了多少柱面」</strong>，越小越好。四张图横轴都是柱面号 0~199，纵轴是时间（从上往下）。<b>形状越「斜、单向」，效率越高</b>。</div>
+  </div>
+
+  <div class="sec">④ 六个算法速查</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>算法</th><th>怎么走</th><th>优点 / 缺点</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>FCFS</b></td><td>按请求<b>到达顺序</b>处理</td><td>公平、简单；<b>路径最长</b></td></tr>
+      <tr><td class="lv"><b>SSTF</b></td><td>每次挑<b>离磁头最近</b>的请求</td><td><b>总路程最短</b>；<b>可能饥饿</b>（远处请求永远轮不到）</td></tr>
+      <tr><td class="lv"><b>SCAN</b><br><span style="color:var(--faint);font-size:.85em">电梯算法</span></td><td>沿一个方向扫，<b>到边缘磁道</b>才掉头</td><td>不会饥饿；<b>刚扫过的地方要等最久</b>，响应不均</td></tr>
+      <tr><td class="lv"><b>C-SCAN</b></td><td>单向扫到边缘，<b>直接跳回起点</b>再扫</td><td>各位置<b>机会均等</b>；回程<b>空跑</b>一段</td></tr>
+      <tr><td class="lv"><b>LOOK</b></td><td>SCAN 改良：<b>到最后一个请求</b>就掉头</td><td>不用空跑到边缘，<b>更省</b></td></tr>
+      <tr><td class="lv"><b>C-LOOK</b></td><td>C-SCAN 改良：<b>回到第一个请求</b>就重新扫</td><td>省掉「从边缘跑回 0」那一段</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 输入输出 · 磁盘调度算法</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · MTU 与分片</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.strip .item{font-size:15px;}
+.flist{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:2px 22px;margin-bottom:16px;}
+.flist>div{display:flex;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);}
+.flist>div:nth-last-child(-n+2){border-bottom:none;}
+.flist i{flex:0 0 64px;font-style:normal;font-size:13.5px;font-weight:900;color:var(--brand-ink);letter-spacing:.02em;}
+.flist span{font-size:14.5px;color:var(--ink);line-height:1.5;}
+.tip{font-size:14.5px;line-height:1.62;}
+.tip .b{font-size:15px;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · MTU 与分片</span>
+    </div>
+    <h1 class="title">MTU 与分片：链路定上限，网络层动刀</h1>
+    <p class="subtitle">超了 1500 就切，每片各带 20 B 首部；片偏移按 ÷8 记，拼接收在目的主机。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">三件事</span>
+    <span class="item"><b>切</b>网络层动刀</span><span class="sep"></span>
+    <span class="item"><b>8</b>偏移按 8 B 记</span><span class="sep"></span>
+    <span class="item"><b>拼</b>只在目的端</span>
+  </div>
+
+  <div class="sec t">① 3000 B 的数据报，被切成 1500 / 1500 / 40</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="最上面是一个 3000 字节的 IP 数据报：20 字节首部加 2980 字节数据。按 MTU 1500 字节量过去，一片最多装 20 字节首部加 1480 字节数据，于是切成三片：前两片各 1480 字节数据、总长 1500，第三片只剩 20 字节数据、总长 40。片偏移依次是 0、185、370，MF 依次是 1、1、0。">
+<defs>
+<linearGradient id="mtu-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.05"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.012"/></linearGradient>
+<linearGradient id="mtu-chip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.16"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.05"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="280" rx="16" style="fill:url(#mtu-panel);stroke:var(--line);stroke-width:1.4"/>
+
+<text x="60" y="40" style="font-size:12px;font-weight:800;fill:var(--ink-2)">原数据报 · 总长 3000 B</text>
+<rect x="60" y="48" width="104" height="40" rx="9" style="fill:url(#mtu-chip);stroke:var(--brand);stroke-width:1.5"/>
+<text x="112" y="72" text-anchor="middle" style="font-size:12px;font-weight:900;fill:var(--brand-ink)">首部 20 B</text>
+<rect x="168" y="48" width="816" height="40" rx="9" style="fill:color-mix(in srgb, var(--brand) 6%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="576" y="72" text-anchor="middle" style="font-size:12.5px;font-weight:900;fill:var(--ink-2)">数据 2980 B</text>
+
+<path d="M 60 96 V 108 M 60 102 H 573 M 573 96 V 108" style="fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round"/>
+<text x="60" y="124" style="font-size:12px;font-weight:900;fill:var(--amber-ink)">MTU 1500 B ＝ 首部 20 + 数据 1480</text>
+<text x="596" y="124" style="font-size:12px;font-weight:800;fill:var(--rose-ink)">按 1480 B 一刀一刀切</text>
+
+<rect x="60" y="138" width="104" height="40" rx="9" style="fill:url(#mtu-chip);stroke:var(--brand);stroke-width:1.4"/>
+<text x="112" y="162" text-anchor="middle" style="font-size:12px;font-weight:900;fill:var(--brand-ink)">首部 20 B</text>
+<rect x="168" y="138" width="405" height="40" rx="9" style="fill:color-mix(in srgb, var(--brand) 6%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="370" y="162" text-anchor="middle" style="font-size:12px;font-weight:800;fill:var(--ink-2)">数据 1480 B</text>
+<text x="596" y="162" style="font-size:12px;font-weight:900;fill:var(--brand-ink)">片1 · 偏移 0</text>
+<text x="696" y="162" style="font-size:12px;font-weight:900;fill:var(--amber-ink)">MF = 1</text>
+<text x="790" y="162" style="font-size:12px;font-weight:800;fill:var(--ink-2)">总长 1500</text>
+
+<rect x="60" y="188" width="104" height="40" rx="9" style="fill:url(#mtu-chip);stroke:var(--brand);stroke-width:1.4"/>
+<text x="112" y="212" text-anchor="middle" style="font-size:12px;font-weight:900;fill:var(--brand-ink)">首部 20 B</text>
+<rect x="168" y="188" width="405" height="40" rx="9" style="fill:color-mix(in srgb, var(--brand) 6%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="370" y="212" text-anchor="middle" style="font-size:12px;font-weight:800;fill:var(--ink-2)">数据 1480 B</text>
+<text x="596" y="212" style="font-size:12px;font-weight:900;fill:var(--brand-ink)">片2 · 偏移 185</text>
+<text x="696" y="212" style="font-size:12px;font-weight:900;fill:var(--amber-ink)">MF = 1</text>
+<text x="790" y="212" style="font-size:12px;font-weight:800;fill:var(--ink-2)">总长 1500</text>
+
+<rect x="60" y="238" width="104" height="40" rx="9" style="fill:url(#mtu-chip);stroke:var(--brand);stroke-width:1.4"/>
+<text x="112" y="262" text-anchor="middle" style="font-size:12px;font-weight:900;fill:var(--brand-ink)">首部 20 B</text>
+<rect x="168" y="238" width="10" height="40" rx="5" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="186" y="262" style="font-size:11.5px;font-weight:800;fill:var(--ink-2)">20 B</text>
+<text x="596" y="262" style="font-size:12px;font-weight:900;fill:var(--brand-ink)">片3 · 偏移 370</text>
+<text x="696" y="262" style="font-size:12px;font-weight:900;fill:var(--amber-ink)">MF = 0</text>
+<text x="790" y="262" style="font-size:12px;font-weight:800;fill:var(--ink-2)">总长 40</text>
+</svg>
+    <div class="figcap">首部从 1 份变 3 份、净多花 40 B；三片分头走，目的主机才按标识拼回去。</div>
+  </div>
+
+  <div class="sec">② 分片时只有下面这几处变</div>
+  <div class="flist">
+    <div><i>总长度</i><span>各写各的：1500 / 1500 / 40</span></div>
+    <div><i>标识</i><span>三片完全相同，认亲用</span></div>
+    <div><i>MF</i><span>1 / 1 / 0，0 才是最后一片</span></div>
+    <div><i>DF</i><span>置 1 就不许切，塞不下就丢包</span></div>
+    <div><i>片偏移</i><span>0 / 185 / 370（数据起点 ÷ 8）</span></div>
+    <div><i>校验和</i><span>每片重算</span></div>
+  </div>
+
+  <div class="tip"><span class="b">口诀</span>每片数据 = MTU − 20，再向下取到 8 的倍数；片偏移 = 前面已发数据量 ÷ 8。<br>DF＝1 不许切（塞不下丢包并回 ICMP），MF＝1 是后面还有片，最后一片才置 0。<br>MSS = MTU − 40 = 1460 B；IPv6 路由器不分片、最小 MTU 1280 B，重组只在目的端。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · MTU 与分片</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

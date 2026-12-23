@@ -7,12 +7,17 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIR = path.join(ROOT, "cards");
 const ONLY = process.env.ONLY || "";
 const MIN = Number(process.env.MIN || 10);
+const args = process.argv.slice(2);
+const files = args.length
+  ? args.map(p => path.resolve(p))
+  : fs.readdirSync(DIR).filter(n => n.endsWith(".html") && (!ONLY || n === ONLY + ".html" || n === ONLY)).map(n => path.join(DIR, n));
 const cjk = s => [...s].reduce((n, ch) => n + (/[\u4e00-\u9fa5\uff00-\uffef]/.test(ch) ? 1 : 0.55), 0);
 
 let svgN = 0, bad = 0;
 const issues = [];
-for (const f of fs.readdirSync(DIR).filter(n => n.endsWith(".html") && (!ONLY || n === ONLY + ".html" || n === ONLY))) {
-  const html = fs.readFileSync(path.join(DIR, f), "utf8");
+for (const fp of files) {
+  const f = path.basename(fp);
+  const html = fs.readFileSync(fp, "utf8");
   const svgs = [...html.matchAll(/<svg[\s\S]*?<\/svg>/g)].map(m => m[0]);
   svgN += svgs.length;
   for (const svg of svgs) {

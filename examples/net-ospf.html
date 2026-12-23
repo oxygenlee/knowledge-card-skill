@@ -1,0 +1,137 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · OSPF</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.strip .item{font-size:15px;}
+.tbl-wrap table.data{font-size:15px;}
+.tbl-wrap table.data thead th{font-size:14px;padding:11px 16px;}
+.tbl-wrap table.data td{padding:12px 16px;color:var(--ink);}
+.tbl-wrap table.data td.it{font-weight:900;color:var(--ink);white-space:nowrap;}
+.pk{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:14px;}
+.pk>div{background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:12px 13px 13px;position:relative;}
+.pk .no{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;font-family:var(--mono);font-size:13px;font-weight:900;margin-bottom:9px;}
+.pk h4{margin:0 0 2px;font-size:15.5px;font-weight:900;color:var(--ink);line-height:1.35;}
+.pk .en{font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;}
+.pk p{margin:7px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink-2);}
+.pk .c1{border-top:3px solid var(--brand);} .pk .c1 .no{background:var(--brand-soft);color:var(--brand-ink);}
+.pk .c2{border-top:3px solid var(--teal);}  .pk .c2 .no{background:var(--teal-soft);color:var(--teal-ink);}
+.pk .c3{border-top:3px solid var(--amber);} .pk .c3 .no{background:var(--amber-soft);color:var(--amber-ink);}
+.pk .c4{border-top:3px solid var(--rose);}  .pk .c4 .no{background:var(--rose-soft);color:var(--rose-ink);}
+.pk .c5{border-top:3px solid var(--brand);} .pk .c5 .no{background:var(--brand-soft);color:var(--brand-ink);}
+.pk .c4 h4{color:var(--rose-ink);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · OSPF</span>
+    </div>
+    <h1 class="title">OSPF：人人一张全网图，各算各的最短路</h1>
+    <p class="subtitle">链路状态 + Dijkstra：只报「我和谁相连」，拓扑不变就不发，所以没有坏消息传得慢。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">一句话</span>
+    <span class="item"><b>89</b> IP 协议号</span><span class="sep"></span>
+    <span class="item"><b>5 种</b> 分组</span><span class="sep"></span>
+    <span class="item"><b>0.0.0.0</b> 主干区域</span>
+  </div>
+
+  <div class="sec t">① 一个 AS 太大，就切成若干区域</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="自治系统内部被划成区域 0.0.0.1、主干区域 0.0.0.0、区域 0.0.0.3。每个区域里有普通路由器；区域与主干的交界上是区域边界路由器 BR；主干区域里还有一个 AS 边界路由器 ASBR，专门负责与其他自治系统交换路由。">
+<defs>
+<linearGradient id="os-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.05"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.012"/></linearGradient>
+<linearGradient id="os-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.10"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.02"/></linearGradient>
+<linearGradient id="os-bb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.13"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.03"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="284" rx="16" style="fill:url(#os-panel);stroke:var(--line);stroke-width:1.4"/>
+<rect x="48" y="52" width="944" height="232" rx="20" style="fill:none;stroke:var(--line-strong);stroke-width:1.6;stroke-dasharray:8 5"/>
+<text x="72" y="80" style="font-size:14px;font-weight:900;fill:var(--ink-2)">自治系统 AS</text>
+<rect x="72" y="104" width="264" height="140" rx="14" style="fill:url(#os-area);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.5"/>
+<rect x="392" y="96" width="256" height="156" rx="14" style="fill:url(#os-bb);stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.6"/>
+<rect x="704" y="104" width="264" height="140" rx="14" style="fill:url(#os-area);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.5"/>
+<text x="204" y="130" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--teal-ink)">区域 0.0.0.1</text>
+<text x="520" y="238" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--brand-ink)">主干区域 0.0.0.0</text>
+<text x="836" y="130" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--teal-ink)">区域 0.0.0.3</text>
+<path d="M 128 168 V 186" style="fill:none;stroke:var(--line-strong);stroke-width:1.8"/>
+<path d="M 147 151 L 344 176" style="fill:none;stroke:var(--line-strong);stroke-width:1.8"/>
+<path d="M 147 204 L 344 184" style="fill:none;stroke:var(--line-strong);stroke-width:1.8"/>
+<circle cx="128" cy="148" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.7"/>
+<text x="128" y="153" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:900;fill:var(--ink)">R1</text>
+<circle cx="128" cy="206" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.7"/>
+<text x="128" y="211" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:900;fill:var(--ink)">R2</text>
+<circle cx="368" cy="180" r="22" style="fill:var(--surface);stroke:var(--amber);stroke-width:2.2"/>
+<text x="368" y="185" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:900;fill:var(--amber-ink)">BR</text>
+<path d="M 392 180 H 508" style="fill:none;stroke:var(--line-strong);stroke-width:1.8"/>
+<circle cx="530" cy="180" r="22" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.7"/>
+<text x="530" y="185" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:900;fill:var(--ink)">R3</text>
+<path d="M 552 180 H 660" style="fill:none;stroke:var(--line-strong);stroke-width:1.8"/>
+<path d="M 893 151 L 696 176" style="fill:none;stroke:var(--line-strong);stroke-width:1.8"/>
+<path d="M 893 204 L 696 184" style="fill:none;stroke:var(--line-strong);stroke-width:1.8"/>
+<circle cx="672" cy="180" r="22" style="fill:var(--surface);stroke:var(--amber);stroke-width:2.2"/>
+<text x="672" y="185" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:900;fill:var(--amber-ink)">BR</text>
+<circle cx="912" cy="148" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.7"/>
+<text x="912" y="153" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:900;fill:var(--ink)">R4</text>
+<circle cx="912" cy="206" r="20" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.7"/>
+<text x="912" y="211" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:900;fill:var(--ink)">R5</text>
+<path d="M 530 158 V 106" style="fill:none;stroke:var(--line-strong);stroke-width:1.8"/>
+<circle cx="530" cy="86" r="20" style="fill:var(--surface);stroke:var(--brand);stroke-width:2.2"/>
+<text x="530" y="91" text-anchor="middle" style="font-family:var(--mono);font-size:11.5px;font-weight:900;fill:var(--brand-ink)">ASBR</text>
+<path d="M 530 66 V 44" style="fill:none;stroke:var(--brand);stroke-width:2;stroke-dasharray:5 4"/>
+<text x="556" y="48" style="font-size:13px;font-weight:800;fill:var(--brand-ink)">至其它 AS</text>
+</svg>
+    <div class="figcap">区域边界路由器 BR 一只脚在一个普通区域、一只脚在主干区域，报出去的是<strong>汇总路由</strong>；主干区域里的 ASBR 专门和其他 AS 打交道。区域一划，泛洪就只在本区域内跑。</div>
+  </div>
+
+  <div class="sec">② 和 RIP 的六个不同（年年考）</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>对照项</th><th>RIP</th><th>OSPF</th></tr></thead>
+      <tbody>
+        <tr><td class="it">算法</td><td>距离向量（Bellman-Ford）</td><td><strong>链路状态</strong>（Dijkstra）</td></tr>
+        <tr><td class="it">发给谁</td><td>只给直接邻居</td><td><strong>泛洪</strong>给本区域所有路由器</td></tr>
+        <tr><td class="it">发什么</td><td>整张路由表（全部路由信息）</td><td>只有<strong>自己直连链路的状态和代价</strong></td></tr>
+        <tr><td class="it">何时发</td><td>固定 30 s 周期，不管拓扑变没变</td><td><strong>拓扑变化才触发</strong>，另外每 30 min 刷新一次 LSA</td></tr>
+        <tr><td class="it">封装</td><td>应用层协议，跑在 <strong>UDP 520</strong> 上</td><td><strong>网络层协议</strong>，直接封装进 IP 数据报，协议号 <strong>89</strong></td></tr>
+        <tr><td class="it">收敛</td><td>慢，会无穷计数</td><td>快，没有无穷计数问题</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec a">③ 五种分组，撑起一条完整的交互链</div>
+  <div class="pk">
+    <div class="c1"><span class="no">01</span><h4>问候</h4><span class="en">Hello</span><p>打招呼、发现邻居，确认双向可达。</p></div>
+    <div class="c2"><span class="no">02</span><h4>数据库描述</h4><span class="en">DD</span><p>只报摘要：我手里有哪些 LSA。</p></div>
+    <div class="c3"><span class="no">03</span><h4>链路状态请求</h4><span class="en">LSR</span><p>缺哪条，就向邻居索要它的详情。</p></div>
+    <div class="c4"><span class="no">04</span><h4>链路状态更新</h4><span class="en">LSU</span><p>把 LSA 泛洪出去 —— 最核心的一种。</p></div>
+    <div class="c5"><span class="no">05</span><h4>链路状态确认</h4><span class="en">LSAck</span><p>收到就回执，保证可靠传输。</p></div>
+  </div>
+
+  <div class="strip">
+    <span class="label">时间常量</span>
+    <span class="item"><b>10 s</b> 发一次 Hello</span><span class="sep"></span>
+    <span class="item"><b>40 s</b> 收不到判邻居失效</span><span class="sep"></span>
+    <span class="item"><b>30 min</b> 刷新一次 LSA（最大生存 60 min）</span>
+  </div>
+
+  <div class="tip"><span class="b">两个容易翻车的点</span>① 路由表里<strong>只存下一跳</strong>，不存完整路径 —— Dijkstra 算的是整条路，落地只写下一跳。② OSPF 支持把同一目的网络的多条等价路径<strong>分摊</strong>负载，RIP 不会。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · OSPF</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>
+
+

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 平衡二叉树的四种旋转</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">数据结构</span>
+    <span class="pill">第7章 查找</span>
+    <span class="pill">7.3.2 平衡二叉树</span>
+  </div>
+  <h1 class="title">平衡二叉树旋转：只调最小不平衡子树</h1>
+  <p class="subtitle">LL 右旋、RR 左旋、LR 先左后右、RL 先右后左；转完中间值当根</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>4</b>种情形</span><span class="sep"></span><span class="item"><b>1</b>次单旋（LL、RR）</span><span class="sep"></span><span class="item"><b>2</b>次双旋（LR、RL）</span><span class="sep"></span><span class="item"><b>|BF|&gt;1</b>才动手</span></div>
+
+<div class="sec">① 四种情形：左格是插完失衡的样子，右格是转完的样子</div>
+<div class="figure"><svg viewBox="0 0 1040 524" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="484" rx="16" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>
+<rect x="40" y="40" width="470" height="214" rx="12" style="fill:color-mix(in srgb, var(--surface) 96%, var(--brand));stroke:var(--line);stroke-width:1.2"/>
+<rect x="530" y="40" width="470" height="214" rx="12" style="fill:color-mix(in srgb, var(--surface) 96%, var(--brand));stroke:var(--line);stroke-width:1.2"/>
+<rect x="40" y="270" width="470" height="214" rx="12" style="fill:color-mix(in srgb, var(--surface) 96%, var(--brand));stroke:var(--line);stroke-width:1.2"/>
+<rect x="530" y="270" width="470" height="214" rx="12" style="fill:color-mix(in srgb, var(--surface) 96%, var(--brand));stroke:var(--line);stroke-width:1.2"/>
+<text x="60" y="70" text-anchor="start" style="font-family:var(--font);font-size:14.5px;font-weight:900;fill:var(--brand-ink)">LL｜右单旋转</text>
+<line x1="144.5649711574556" y1="131.4350288425444" x2="127.4350288425444" y2="148.5649711574556" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="100.5649711574556" y1="175.4350288425444" x2="83.4350288425444" y2="192.5649711574556" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<circle cx="158" cy="118" r="19" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:2.2"/>
+<text x="158" y="124.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--brand-ink)">A</text>
+<circle cx="114" cy="162" r="19" style="fill:color-mix(in srgb, var(--teal) 17%, var(--surface));stroke:var(--teal);stroke-width:2.2"/>
+<text x="114" y="168.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--teal-ink)">B</text>
+<circle cx="70" cy="206" r="19" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="70" y="212.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--amber-ink)">C</text>
+<line x1="381.73644317846765" y1="172.55193000294847" x2="360.26355682153235" y2="191.44806999705153" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="410.26355682153235" y1="172.55193000294847" x2="431.73644317846765" y2="191.44806999705153" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<circle cx="396" cy="160" r="19" style="fill:color-mix(in srgb, var(--teal) 17%, var(--surface));stroke:var(--teal);stroke-width:2.2"/>
+<circle cx="346" cy="204" r="19" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<circle cx="446" cy="204" r="19" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:2.2"/>
+<line x1="242" y1="160" x2="340" y2="160" style="stroke:var(--brand);stroke-width:2;color:var(--brand);stroke-linecap:round" marker-end="url(#arw)"/>
+<text x="550" y="70" text-anchor="start" style="font-family:var(--font);font-size:14.5px;font-weight:900;fill:var(--brand-ink)">RR｜左单旋转</text>
+<line x1="661.4350288425444" y1="131.4350288425444" x2="678.5649711574556" y2="148.5649711574556" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="705.4350288425444" y1="175.4350288425444" x2="722.5649711574556" y2="192.5649711574556" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<circle cx="648" cy="118" r="19" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:2.2"/>
+<text x="648" y="124.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--brand-ink)">A</text>
+<circle cx="692" cy="162" r="19" style="fill:color-mix(in srgb, var(--teal) 17%, var(--surface));stroke:var(--teal);stroke-width:2.2"/>
+<text x="692" y="168.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--teal-ink)">B</text>
+<circle cx="736" cy="206" r="19" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="736" y="212.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--amber-ink)">C</text>
+<line x1="871.7364431784677" y1="172.55193000294847" x2="850.2635568215323" y2="191.44806999705153" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="900.2635568215323" y1="172.55193000294847" x2="921.7364431784677" y2="191.44806999705153" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<circle cx="886" cy="160" r="19" style="fill:color-mix(in srgb, var(--teal) 17%, var(--surface));stroke:var(--teal);stroke-width:2.2"/>
+<circle cx="836" cy="204" r="19" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:2.2"/>
+<circle cx="936" cy="204" r="19" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<line x1="732" y1="160" x2="830" y2="160" style="stroke:var(--brand);stroke-width:2;color:var(--brand);stroke-linecap:round" marker-end="url(#arw)"/>
+<text x="60" y="300" text-anchor="start" style="font-family:var(--font);font-size:14.5px;font-weight:900;fill:var(--brand-ink)">LR｜先左后右</text>
+<line x1="144.5649711574556" y1="361.4350288425444" x2="127.4350288425444" y2="378.5649711574556" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="127.4350288425444" y1="405.4350288425444" x2="144.5649711574556" y2="422.5649711574556" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<circle cx="158" cy="348" r="19" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:2.2"/>
+<text x="158" y="354.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--brand-ink)">A</text>
+<circle cx="114" cy="392" r="19" style="fill:color-mix(in srgb, var(--teal) 17%, var(--surface));stroke:var(--teal);stroke-width:2.2"/>
+<text x="114" y="398.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--teal-ink)">B</text>
+<circle cx="158" cy="436" r="19" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="158" y="442.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--amber-ink)">C</text>
+<line x1="381.73644317846765" y1="402.5519300029485" x2="360.26355682153235" y2="421.4480699970515" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="410.26355682153235" y1="402.5519300029485" x2="431.73644317846765" y2="421.4480699970515" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<circle cx="396" cy="390" r="19" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<circle cx="346" cy="434" r="19" style="fill:color-mix(in srgb, var(--teal) 17%, var(--surface));stroke:var(--teal);stroke-width:2.2"/>
+<circle cx="446" cy="434" r="19" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:2.2"/>
+<line x1="242" y1="390" x2="340" y2="390" style="stroke:var(--brand);stroke-width:2;color:var(--brand);stroke-linecap:round" marker-end="url(#arw)"/>
+<text x="550" y="300" text-anchor="start" style="font-family:var(--font);font-size:14.5px;font-weight:900;fill:var(--brand-ink)">RL｜先右后左</text>
+<line x1="661.4350288425444" y1="361.4350288425444" x2="678.5649711574556" y2="378.5649711574556" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="678.5649711574556" y1="405.4350288425444" x2="661.4350288425444" y2="422.5649711574556" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<circle cx="648" cy="348" r="19" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:2.2"/>
+<text x="648" y="354.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--brand-ink)">A</text>
+<circle cx="692" cy="392" r="19" style="fill:color-mix(in srgb, var(--teal) 17%, var(--surface));stroke:var(--teal);stroke-width:2.2"/>
+<text x="692" y="398.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--teal-ink)">B</text>
+<circle cx="648" cy="436" r="19" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="648" y="442.5" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:17px;font-weight:900;fill:var(--amber-ink)">C</text>
+<line x1="871.7364431784677" y1="402.5519300029485" x2="850.2635568215323" y2="421.4480699970515" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<line x1="900.2635568215323" y1="402.5519300029485" x2="921.7364431784677" y2="421.4480699970515" style="stroke:var(--line-strong);stroke-width:1.6;color:var(--line-strong)"/>
+<circle cx="886" cy="390" r="19" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<circle cx="836" cy="434" r="19" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:2.2"/>
+<circle cx="936" cy="434" r="19" style="fill:color-mix(in srgb, var(--teal) 17%, var(--surface));stroke:var(--teal);stroke-width:2.2"/>
+<line x1="732" y1="390" x2="830" y2="390" style="stroke:var(--brand);stroke-width:2;color:var(--brand);stroke-linecap:round" marker-end="url(#arw)"/></svg><div class="figcap">颜色就是身份：靛蓝＝A（平衡因子变成 ±2 的那个祖先）、青＝B（A 的左孩子或右孩子）、琥珀＝C（B 的孩子，新结点落在它这一侧）。右格只标颜色不标字母，是为了让那三个结点换了位置也认得出 —— 四种情形转完都是同一副骨架：中间值的那个当根，小的挂左、大的挂右。</div></div>
+
+<div class="sec t">② A、B、C 分别是谁，谁当新根</div>
+<div class="kvs">
+  <div class="k">平衡因子</div><div class="v">结点左子树高度减右子树高度；平衡二叉树里它只能取 <b>−1、0、1</b> 三种值</div>
+  <div class="k">A 怎么找</div><div class="v">插入后沿查找路径往上查，第一个平衡因子绝对值大于 1 的祖先就是 A；以 A 为根的子树叫<b>最小不平衡子树</b>，只调它</div>
+  <div class="k">B 和 C 是谁</div><div class="v">B 是 A 的左孩子或右孩子，C 是 B 的左孩子或右孩子 —— 新结点就落在 C 这一侧，所以看折线是往哪边拐的</div>
+  <div class="k">LL / RR</div><div class="v">插在<b>左孩子的左子树</b>/<b>右孩子的右子树</b>：一次单旋转，分别是右单旋、左单旋，B 顶上当新根</div>
+  <div class="k">LR / RL</div><div class="v">插在<b>左孩子的右子树</b>/<b>右孩子的左子树</b>：两次旋转，先左后右 / 先右后左，最后是 C 顶上当新根</div>
+  <div class="k">双旋先转谁</div><div class="v">第一次转的是 B 和 C —— 把 C 向上顶掉 B；第二次才是 C 向上顶掉 A。跳过第一次直接转 A，折线还在，仍然不平衡</div>
+  <div class="k">转完变了什么</div><div class="v">中间值的那个当根、小的在左、大的在右；中序遍历出来的序列<b>一个字都不变</b>，平衡树同时还是二叉排序树</div>
+  <div class="k">一个细节</div><div class="v">LR、RL 里新结点落在 C 的左子树还是右子树，转法完全一样 —— 四种情形只看「折线往哪边拐」</div>
+</div>
+
+<div class="sec a">③ 三句话都不对</div>
+<div class="cols3">
+  <div class="px p4"><div class="bhead"><i>整棵树都要重排</i><b>只动子树</b></div><span>调整对象永远是那棵最小不平衡子树，A 的父结点把指针改指新根就行，其余分支原样挂着不动。</span></div>
+  <div class="px p4"><div class="bhead"><i>旋转会打乱中序</i><b>不会</b></div><span>旋转只换位置、不换先后，左 &lt; 根 &lt; 右 的关系全程成立；破坏中序的就不是二叉排序树了。</span></div>
+  <div class="px p4"><div class="bhead"><i>LR 就是「先左旋 A」</i><b>先转 B 和 C</b></div><span>第一次是 B 的右孩子 C 向左上顶掉 B，第二次才是 C 向右上顶掉 A；只对 A 转一次，折线依旧在。</span></div>
+</div>
+
+<div class="foot">
+  <span>数据结构 · 查找 · 平衡二叉树的四种旋转</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 最佳归并树</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">数据结构</span>
+    <span class="pill">第8章 排序</span>
+    <span class="pill">8.7.5 最佳归并树</span>
+  </div>
+  <h1 class="title">最佳归并树：短段先归并，虚段补满叉</h1>
+  <p class="subtitle">权小的先并、往深里放；叶数不够就补 0 权虚段</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>WPL</b>读的记录数</span><span class="sep"></span><span class="item"><b>2×WPL</b>次 I/O</span><span class="sep"></span><span class="item"><b>0</b>权虚段补满叉</span></div>
+
+<div class="sec">① 8 个段、3 路：补 1 个虚段就成严格三叉树</div>
+<div class="figure"><svg viewBox="0 0 1040 484" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="444" rx="16" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>
+<line x1="520" y1="76" x2="280" y2="184" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<line x1="520" y1="76" x2="520" y2="184" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<line x1="520" y1="76" x2="760" y2="184" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<line x1="280" y1="184" x2="155" y2="292" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<line x1="280" y1="184" x2="280" y2="292" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<line x1="280" y1="184" x2="405" y2="292" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<line x1="760" y1="184" x2="665" y2="292" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<line x1="760" y1="184" x2="760" y2="292" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<line x1="760" y1="184" x2="855" y2="292" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<line x1="280" y1="184" x2="70" y2="396" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<line x1="280" y1="184" x2="155" y2="396" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<line x1="280" y1="184" x2="240" y2="396" style="stroke:var(--line-strong);stroke-width:1.5;color:var(--line-strong)"/>
+<rect x="489" y="54" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:2.4"/>
+<text x="520" y="82" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--brand-ink)">91</text>
+<rect x="249" y="162" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+<text x="280" y="190" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--brand-ink)">20</text>
+<rect x="489" y="162" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+<text x="520" y="190" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--teal-ink)">24</text>
+<rect x="729" y="162" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+<text x="760" y="190" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--brand-ink)">47</text>
+<rect x="124" y="270" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+<text x="155" y="298" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--brand-ink)">5</text>
+<rect x="249" y="270" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+<text x="280" y="298" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--teal-ink)">6</text>
+<rect x="374" y="270" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+<text x="405" y="298" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--teal-ink)">9</text>
+<rect x="634" y="270" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+<text x="665" y="298" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--teal-ink)">12</text>
+<rect x="729" y="270" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+<text x="760" y="298" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--teal-ink)">17</text>
+<rect x="824" y="270" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+<text x="855" y="298" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--teal-ink)">18</text>
+<rect x="39" y="374" width="62" height="44" rx="10" stroke-dasharray="6 4" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<text x="70" y="402" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--amber-ink)">0</text>
+<rect x="124" y="374" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+<text x="155" y="402" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--teal-ink)">2</text>
+<rect x="209" y="374" width="62" height="44" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+<text x="240" y="402" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--teal-ink)">3</text>
+<text x="44" y="50" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--muted)">叶 = 初始归并段，框里的数是段长</text>
+<text x="70" y="434" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--amber-ink)">虚段（0 权）</text></svg><div class="figcap">从底往上看：权 0、2、3 这三个并成 5，5 再和 6、9 并成 20，12、17、18 并成 47，最后 20、24、47 并成根 91。WPL = 5+20+47+91 = 163，总 I/O = 2×163 = 326。</div></div>
+
+<div class="sec t">② 六个要点</div>
+<div class="kvs">
+  <div class="k">为什么要挑次序</div><div class="v">置换-选择之后各段<b>长短不一</b>；换一种归并方案就换一棵归并树，WPL 也不同，总 I/O 跟着变 —— 短段多走几趟、长段少走几趟才最省</div>
+  <div class="k">树怎么对到归并上</div><div class="v">叶结点 = 一个初始归并段，权 = <b>段长</b>；叶到根的路径长 = 这一段要参与几趟归并；非叶结点 = 归并出来的新段；根 = 最终有序文件</div>
+  <div class="k">WPL 是什么</div><div class="v"><b>WPL</b> = 带权路径长度 = 归并过程中<b>读取的总记录数</b>；一段记录每参与一趟就被读一次写一次，所以总 I/O 次数 = <b>2×WPL</b></div>
+  <div class="k">虚段怎么判</div><div class="v">设 <b>n₀</b> = 初始归并段个数、<b>k</b> = 归并路数、<b>n_k</b> = 度为 k 的结点个数；严格 k 叉树要求 n₀ = (k−1)n_k + 1。若 <b>(n₀−1) % (k−1) = u ≠ 0</b>，就补 <b>k−1−u</b> 个虚段</div>
+  <div class="k">虚段为什么压最深</div><div class="v">虚段权是 0，按哈夫曼「先并最小的」规则，它自然被排到最深处：不产生真实读写，只是把叶数凑够，让每一趟都能满路并</div>
+  <div class="k">本例代一遍</div><div class="v">8 个段、3 路：u = (8−1) % (3−1) = 1，补 3−1−1 = <b>1</b> 个虚段，叶数凑成 9 才满足 (9−1)%2 = 0；度为 3 的结点共 4 个</div>
+</div>
+
+<div class="sec a">③ 三处别记错</div>
+<div class="cols3">
+  <div class="px p2"><div class="bhead"><i>「虚段也要算 I/O」</i><b>不算</b></div><span>虚段是 0 权空段，不搬任何记录，只占一个叶的位置；它影响树的形状，不影响 WPL 的数值。</span></div>
+  <div class="px p4"><div class="bhead"><i>「叶数随便都能满叉」</i><b>要判余数</b></div><span>叶数不够时最后一趟只能少路归并，I/O 反而变大；用 (n₀−1)%(k−1) 判余数，再补 k−1−u 个虚段。</span></div>
+  <div class="px p1"><div class="bhead"><i>「树越高越省」</i><b>越矮越省</b></div><span>WPL 才是要压的量：短的段放深层（多走几趟）、长的段放浅层（少走几趟），总读写才最少。</span></div>
+</div>
+
+<div class="foot">
+  <span>数据结构 · 排序 · 最佳归并树</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

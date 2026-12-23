@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 多生产者-多消费者</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 信号量应用</span>
+      <span class="pill ghost">核心知识点 · 多生产者-多消费者</span>
+    </div>
+    <h1 class="title">多生产者-多消费者：缓冲区只有 1 格时，一个 plate 就够</h1>
+    <p class="subtitle">爸爸放苹果、妈妈放橘子，儿子吃橘子、女儿吃苹果 —— 盘子只有 1 个，所以 plate 同时当了互斥锁和资源数。</p>
+  </div>
+
+  <div class="sec">① 场景</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="多生产者多消费者场景：爸爸和妈妈作为两个生产者往容量为一的盘子里放苹果或橘子，儿子和女儿作为两个消费者分别取走橘子和苹果，盘子是共享的临界资源">
+      <rect x="20" y="24" width="280" height="76" rx="9" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:color-mix(in srgb, var(--brand) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="160" y="68" text-anchor="middle" style="font-size:14px">爸爸（苹果）· 妈妈（橘子）</text>
+      <path d="M 300 62 H 321" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="330,62 320,56 320,68" style="fill:var(--muted)"/>
+      <rect x="330" y="24" width="380" height="76" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="520" y="68" text-anchor="middle" style="font-size:14px">盘子（容量 1）</text>
+      <path d="M 710 62 H 731" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="740,62 730,56 730,68" style="fill:var(--muted)"/>
+      <rect x="740" y="24" width="280" height="76" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="880" y="68" text-anchor="middle" style="font-size:14px">儿子（吃橘子）· 女儿（吃苹果）</text>
+      <text class="bd" x="520" y="150" text-anchor="middle">缓冲区容量为 1 → P(plate) 放进、V(plate) 取走即互斥</text>
+      <text class="bd" x="520" y="178" text-anchor="middle" style="fill:var(--rose-ink)">容量一旦大于 1，就必须另外加一个 mutex</text>
+    </svg>
+    <div class="figcap">4 个进程、3 个信号量 —— 因为<strong>盘子容量是 1</strong>，<code>plate</code> 一个变量就同时管住了「互斥」和「有没有空位」。</div>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">② 代码骨架</div>
+    <div class="figure">
+      <div style="font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:8px;white-space:nowrap;overflow:hidden"><span style="color:var(--brand);font-weight:800">■</span> 关键字 &nbsp;<span style="color:var(--teal);font-weight:800">■</span> P/V 原语 &nbsp;<span style="color:var(--amber);font-weight:800">■</span> 常量 &nbsp;<span style="color:var(--rose);font-weight:800;font-style:italic">■</span> 伪代码 &nbsp;<span style="color:var(--muted);font-style:italic">■</span> 注释</div>
+      <pre style="margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;white-space:pre;overflow:hidden"><span style="color:var(--brand);font-weight:800">semaphore</span> plate  = <span style="color:var(--amber);font-weight:800">1</span>;   <span style="color:var(--muted);font-style:italic">// 盘子（容量 1）</span>
+<span style="color:var(--brand);font-weight:800">semaphore</span> apple  = <span style="color:var(--amber);font-weight:800">0</span>;   <span style="color:var(--muted);font-style:italic">// 苹果数</span>
+<span style="color:var(--brand);font-weight:800">semaphore</span> orange = <span style="color:var(--amber);font-weight:800">0</span>;   <span style="color:var(--muted);font-style:italic">// 橘子数</span>
+
+<span style="color:var(--rose);font-style:italic;font-weight:700">爸爸</span> { <span style="color:var(--rose);font-style:italic;font-weight:700">准备苹果</span>; <span style="color:var(--teal);font-weight:800">P</span>(plate); <span style="color:var(--rose);font-style:italic;font-weight:700">放苹果</span>; <span style="color:var(--teal);font-weight:800">V</span>(apple);  }
+<span style="color:var(--rose);font-style:italic;font-weight:700">妈妈</span> { <span style="color:var(--rose);font-style:italic;font-weight:700">准备橘子</span>; <span style="color:var(--teal);font-weight:800">P</span>(plate); <span style="color:var(--rose);font-style:italic;font-weight:700">放橘子</span>; <span style="color:var(--teal);font-weight:800">V</span>(orange); }
+
+<span style="color:var(--rose);font-style:italic;font-weight:700">儿子</span> { <span style="color:var(--teal);font-weight:800">P</span>(orange); <span style="color:var(--rose);font-style:italic;font-weight:700">取橘子</span>; <span style="color:var(--teal);font-weight:800">V</span>(plate); <span style="color:var(--rose);font-style:italic;font-weight:700">吃橘子</span>; }
+<span style="color:var(--rose);font-style:italic;font-weight:700">女儿</span> { <span style="color:var(--teal);font-weight:800">P</span>(apple);  <span style="color:var(--rose);font-style:italic;font-weight:700">取苹果</span>; <span style="color:var(--teal);font-weight:800">V</span>(plate); <span style="color:var(--rose);font-style:italic;font-weight:700">吃苹果</span>; }</pre>
+      <div class="figcap"><code>P(plate)</code> 在生产者这边<strong>既是「等空盘」又是「锁盘子」</strong>；<code>V(plate)</code> 在消费者这边负责<strong>把盘子腾出来</strong>。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">③ 信号量设置</div>
+    <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>信号量 / 变量</th><th>初值</th><th>管什么</th></tr></thead>
+      <tbody>
+        <tr><td class="lv"><code>plate</code></td><td><b>1</b></td><td>盘子 —— <b>容量为 1，所以互斥和资源合一</b></td></tr>
+        <tr><td class="lv"><code>apple</code></td><td><b>0</b></td><td>有几个苹果（女儿等着它）</td></tr>
+        <tr><td class="lv"><code>orange</code></td><td><b>0</b></td><td>有几个橘子（儿子等着它）</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="sec a">④ 关键点</div>
+    <div class="vflow">
+      <div class="vstep b"><span class="n">1</span><div class="bd"><b>容量为 1 时不需要单独的 mutex</b> —— <code>plate = 1</code> 已经把「同一时刻只有一个人能碰盘子」表达出来了。<br>这和标准生产者-消费者（容量 n）不同：那里必须 <code>empty / full</code> + <code>mutex</code> 三个信号量。</div></div>
+      <div class="vstep t"><span class="n">2</span><div class="bd"><b>容量大于 1 就必须补 mutex</b> —— 一旦盘子能放多个，「等空位」和「互斥访问」就拆成两件事了，此时按标准生产者-消费者写。</div></div>
+      <div class="vstep a"><span class="n">3</span><div class="bd"><b>产品类型也要分辨</b>：这里的 <code>apple</code> / <code>orange</code> 不只是计数，还决定了<b>该叫醒谁</b> —— 放苹果只能 <code>V(apple)</code>，放橘子只能 <code>V(orange)</code>，叫错人就乱套。</div></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="tip rose"><span class="b">最容易错的一点</span><span>王道原题：<b>爸爸放苹果、妈妈放橘子、儿子吃橘子、女儿吃苹果</b>。很多同学会惯性写上 4 个信号量（多加一个 mutex）—— <b>多写一个 mutex 不会错，但标准答案不加</b>，因为容量为 1 时 <code>plate</code> 已经够用。</span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 信号量应用</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

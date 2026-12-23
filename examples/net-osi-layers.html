@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · OSI 七层各层功能</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">体系结构</span>
+      <span class="pill ghost">核心知识点 · 七层功能</span>
+    </div>
+    <h1 class="title">OSI 七层：每一层到底能干什么</h1>
+    <p class="subtitle">这一节的题都长一个样：<b>给一个功能，问它在哪一层</b>。所以最该背的是「<b>每一层具体管什么</b>」。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这几条（全是易错点）</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> <b>物理层只传比特</b>：不定流量、<b>不做封装</b>（它没有下一层）</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>流量控制</b>：物理层<b>没有</b>，链路层/传输层<b>有</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> <b>拥塞控制</b>：链路层<b>没有</b>，<b>网络层 / 传输层</b>有</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> <b>自下而上第一个「端到端」的层 = 传输层</b>（靠端口号）</div>
+    </div>
+  </div>
+
+  <div class="sec a">① 每层功能清单</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>层</th><th>能干什么</th><th>典型协议 / 设备</th></tr></thead>
+    <tbody>
+      <tr><td class="lv" style="border-left:4px solid var(--brand)"><b>⑦ 应用层</b></td><td>面向用户的<b>具体服务</b>：文件传输、邮件、网页、打印</td><td>HTTP · FTP · SMTP · DNS</td></tr>
+      <tr><td class="lv" style="border-left:4px solid var(--muted)"><b>⑥ 表示层</b></td><td><b>格式转换 · 加密解密 · 压缩</b></td><td>（无独立协议，功能并进应用层）</td></tr>
+      <tr><td class="lv" style="border-left:4px solid var(--muted)"><b>⑤ 会话层</b></td><td><b>建立 / 管理 / 终止会话</b>；<b>设同步点（检验点）</b>，通信断了从检验点续传，不用重传整个文件</td><td>（同上）</td></tr>
+      <tr><td class="lv" style="border-left:4px solid var(--teal)"><b>④ 传输层</b></td><td><b>端到端（进程到进程，靠端口号）</b>· 可靠性 · <b>流量控制</b> · <b>拥塞控制</b> · 差错控制</td><td><b>TCP · UDP</b>（靠端口号区分进程）</td></tr>
+      <tr><td class="lv" style="border-left:4px solid var(--amber)"><b>③ 网络层</b></td><td><b>主机到主机</b> · <b>路由选择与转发</b> · <b>拥塞控制</b></td><td>IP · ICMP · 路由协议</td></tr>
+      <tr><td class="lv" style="border-left:4px solid var(--rose)"><b>② 数据链路层</b></td><td><b>物理寻址（MAC）</b>· <b>成帧</b> · <b>流量控制</b> · <b>差错检验与重发</b></td><td>以太网 · PPP（交换机）</td></tr>
+      <tr><td class="lv" style="border-left:4px solid var(--faint)"><b>① 物理层</b></td><td><b>透明传比特流</b>：定电信号、定 1 个比特持续多久、定方向（单工 / 半双工 / 全双工）</td><td>网卡 · 中继器 · 集线器</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div style="font-size:11px;line-height:1.65;color:var(--muted);margin:10px 0 20px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>同一件「出错」，落在哪层看它坏在哪</b> —— 噪声把 0 变成 1（<b>物理层</b>）；帧的序号错了（<b>链路层</b>）；打印机的指令错了（<b>应用层</b>）。</div>
+
+  <div class="sec">② 七层各自加了什么</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 374" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="数据从上往下走每层加一个信封。应用层是报文，只有一块数据。表示层和会话层在 TCP/IP 里没有独立的头，画成虚线空框，数据原样通过。传输层加 TCP 头，单位报文段。网络层加 IP 头，单位分组。链路层加帧头和帧尾，单位帧。物理层只剩一串比特。越往下包越长。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">数据从上往下走，每层给它加一个「信封」—— 越往下包越长</text>
+      <rect x="20" y="47" width="4" height="18" rx="2" style="fill:var(--brand)"/><text x="32" y="60" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--brand-ink);font-weight:800">⑦ 应用层</text>
+      <text x="130" y="50" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">报文</text>
+      <rect x="500" y="34" width="400" height="38" rx="4" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:1.3;"/>
+      <text x="700" y="58" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--brand-ink);font-weight:800">数据</text>
+      <rect x="20" y="93" width="4" height="18" rx="2" style="fill:var(--faint)"/><text x="32" y="106" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--faint);font-weight:800">⑥ 表示层</text>
+      <rect x="500" y="80" width="400" height="38" rx="4" style="fill:none;stroke:var(--line-strong);stroke-width:1;stroke-dasharray:5 4;"/>
+      <text x="700" y="104" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--faint);font-weight:800">数据</text>
+      <rect x="20" y="139" width="4" height="18" rx="2" style="fill:var(--faint)"/><text x="32" y="152" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--faint);font-weight:800">⑤ 会话层</text>
+      <rect x="500" y="126" width="400" height="38" rx="4" style="fill:none;stroke:var(--line-strong);stroke-width:1;stroke-dasharray:5 4;"/>
+      <text x="700" y="150" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--faint);font-weight:800">数据</text>
+      <rect x="20" y="185" width="4" height="18" rx="2" style="fill:var(--teal)"/><text x="32" y="198" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">④ 传输层</text>
+      <text x="130" y="188" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">报文段</text>
+      <rect x="460" y="172" width="40" height="38" rx="4" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface));stroke:var(--teal);stroke-width:1.3;"/>
+      <text x="480" y="196" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--teal-ink);font-weight:800">TCP头</text>
+      <rect x="500" y="172" width="400" height="38" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.3;"/>
+      <text x="700" y="196" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">数据</text>
+      <rect x="20" y="231" width="4" height="18" rx="2" style="fill:var(--amber)"/><text x="32" y="244" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">③ 网络层</text>
+      <text x="130" y="234" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">分组</text>
+      <rect x="420" y="218" width="40" height="38" rx="4" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.3;"/>
+      <text x="440" y="242" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--amber-ink);font-weight:800">IP头</text>
+      <rect x="460" y="218" width="40" height="38" rx="4" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.3;"/>
+      <text x="480" y="242" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--amber-ink);font-weight:800">TCP头</text>
+      <rect x="500" y="218" width="400" height="38" rx="4" style="fill:color-mix(in srgb, var(--amber) 10%, var(--surface));stroke:var(--amber);stroke-width:1.3;"/>
+      <text x="700" y="242" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--amber-ink);font-weight:800">数据</text>
+      <rect x="20" y="277" width="4" height="18" rx="2" style="fill:var(--rose)"/><text x="32" y="290" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">② 链路层</text>
+      <text x="130" y="280" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">帧</text>
+      <rect x="380" y="264" width="40" height="38" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:1.3;"/>
+      <text x="400" y="288" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">帧头</text>
+      <rect x="420" y="264" width="40" height="38" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:1.3;"/>
+      <text x="440" y="288" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">IP头</text>
+      <rect x="460" y="264" width="40" height="38" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:1.3;"/>
+      <text x="480" y="288" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">TCP头</text>
+      <rect x="500" y="264" width="400" height="38" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.3;"/>
+      <text x="700" y="288" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">数据</text>
+      <rect x="900" y="264" width="40" height="38" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:1.3;"/>
+      <text x="920" y="288" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">帧尾</text>
+      <rect x="20" y="309" width="4" height="18" rx="2" style="fill:var(--faint)"/><text x="32" y="322" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--faint);font-weight:800">① 物理层</text>
+      <text x="130" y="322" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">比特</text>
+      <rect x="380" y="308" width="560" height="38" rx="4" style="fill:color-mix(in srgb, var(--muted) 10%, var(--surface));stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="660" y="332" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:700">10110100101101001011010010110100 …</text>
+      <text x="20" y="362" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">↑ ⑥ 表示层 / ⑤ 会话层 这两层在 TCP/IP 里没有独立的头，功能被并进应用程序 —— 所以画成虚线空框。</text>
+    </svg>
+    <div class="figcap"><strong>看两个细节</strong>：<b>只有物理层不加头</b>（它没有下一层，所以「不参与封装」）；<b>只有链路层两头都加</b>（帧头 + 帧尾，尾巴里放校验码）。</div>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 体系结构 · OSI 七层各层功能</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

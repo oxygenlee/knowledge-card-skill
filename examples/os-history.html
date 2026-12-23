@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 操作系统的发展与分类</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">操作系统概述 · 发展与分类</span>
+      <span class="pill ghost">核心知识点 · 批处理 / 分时 / 实时</span>
+    </div>
+    <h1 class="title">OS 三大类：批处理拼吞吐，分时拼交互，实时拼及时</h1>
+    <p class="subtitle">一条主线贯穿始终 —— <strong>人比机器慢太多</strong>，于是先用<strong>批处理</strong>把人和机器解耦，再用<strong>分时</strong>把机器切给多个用户，最后用<strong>实时</strong>去满足"必须在期限内完成"。</p>
+  </div>
+
+  <div class="sec">① 发展顺序：每一代都在解决上一代的痛</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="操作系统发展的四个阶段：手工操作（没有操作系统，人机速度矛盾）、批处理（单道到多道，拼吞吐量，没有交互）、分时（时间片轮转，拼交互性与及时性）、实时（硬实时与软实时，拼及时性与可靠性）；此外还有网络操作系统、分布式操作系统、嵌入式操作系统、个人计算机操作系统">
+      <rect class="bx bx-plain" x="40" y="44" width="180" height="124" rx="12" style="fill:color-mix(in srgb, var(--muted) 7%, var(--surface));stroke:var(--muted);stroke-width:1.8"/>
+      <text class="bt" x="130" y="80" text-anchor="middle">手工操作</text>
+      <text class="bd" x="130" y="110" text-anchor="middle">没有操作系统</text>
+      <text class="mid" x="130" y="138" text-anchor="middle" style="fill:var(--ink-2)">人机速度矛盾</text>
+      <rect class="bx bx-plain" x="300" y="44" width="180" height="124" rx="12" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+      <text class="bt" x="390" y="80" text-anchor="middle">批处理</text>
+      <text class="bd" x="390" y="110" text-anchor="middle">单道 → 多道</text>
+      <text class="mid" x="390" y="138" text-anchor="middle" style="fill:var(--brand-ink)">拼吞吐量 · 无交互</text>
+      <rect class="bx bx-plain" x="560" y="44" width="180" height="124" rx="12" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text class="bt" x="650" y="80" text-anchor="middle">分时</text>
+      <text class="bd" x="650" y="110" text-anchor="middle">时间片轮转</text>
+      <text class="mid" x="650" y="138" text-anchor="middle" style="fill:var(--teal-ink)">拼交互性 · 及时性</text>
+      <rect class="bx bx-plain" x="820" y="44" width="180" height="124" rx="12" style="fill:color-mix(in srgb, var(--amber) 7%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+      <text class="bt" x="910" y="80" text-anchor="middle">实时</text>
+      <text class="bd" x="910" y="110" text-anchor="middle">硬实时 / 软实时</text>
+      <text class="mid" x="910" y="138" text-anchor="middle" style="fill:var(--amber-ink)">拼及时性 · 可靠性</text>
+      <path d="M 222 106 H 291" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="296,106 284,100 284,112" style="fill:var(--muted)"/>
+      <path d="M 482 106 H 551" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="556,106 544,100 544,112" style="fill:var(--muted)"/>
+      <path d="M 742 106 H 811" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="816,106 804,100 804,112" style="fill:var(--muted)"/>
+      <text class="bd" x="260" y="96" text-anchor="middle">人机矛盾</text>
+      <text class="bd" x="520" y="96" text-anchor="middle">要交互</text>
+      <text class="bd" x="780" y="96" text-anchor="middle">要限期</text>
+      <text class="bd" x="520" y="196" text-anchor="middle">此外还有：网络 OS · 分布式 OS · 嵌入式 OS · 个人计算机 OS</text>
+    </svg>
+    <div class="figcap">箭头上的三个词就是"为什么要换下一代" —— <strong>人机矛盾</strong>催生批处理，<strong>要交互</strong>催生分时，<strong>要限期</strong>催生实时。</div>
+  </div>
+
+  <div class="sec a">② 三种主流 OS 摆一起对比</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>对比</th><th>批处理（多道）</th><th>分时</th><th>实时</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">它拼什么</td><td><b>吞吐量</b>、资源利用率</td><td><b>交互性</b>、及时性</td><td><b>及时性</b>、可靠性</td></tr>
+        <tr><td class="lv">怎么调度</td><td>作业成批进出，<b>无交互</b></td><td><b>时间片</b>轮转，轮流服务</td><td>按<b>优先级 / 截止期</b>抢占</td></tr>
+        <tr><td class="lv">响应时间</td><td>不要求，跑完就行</td><td>秒级，人能接受即可</td><td><b>硬实时</b>必须满足；<b>软实时</b>可偶尔超时</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec r">③ 一条判据：题目在描述哪一类</div>
+  <div class="strip">
+    <span class="label">看要求</span>
+    <span class="sep"></span>
+    <span class="item">“跑完就好，不用理我” → 批处理</span>
+    <span class="sep"></span>
+    <span class="item">“我敲了它得马上理我” → 分时</span>
+    <span class="sep"></span>
+    <span class="item">“晚了就出事故” → 实时</span>
+  </div>
+
+  <div class="sec r">④ 两个必背小节</div>
+  <div class="mod">
+  <div class="c6">
+    <div class="panel teal"><div class="pt">分时的四个特征（必背）</div>
+      <div class="pit">
+        <div class="pit-item"><span class="pit-num">1</span><b>多路性</b> —— 多个用户同时使用一台机器</div>
+        <div class="pit-item"><span class="pit-num">2</span><b>独立性</b> —— 各干各的，互不干扰</div>
+        <div class="pit-item"><span class="pit-num">3</span><b>及时性</b> —— 请求能在人能接受的时间内响应</div>
+        <div class="pit-item"><span class="pit-num">4</span><b>交互性</b> —— 用户能和系统直接对话（招牌）</div>
+      </div>
+    </div>
+  </div>
+  <div class="c6">
+    <div class="panel amber"><div class="pt">单道 ↔ 多道，一句话分清</div>
+      <div class="pit">
+        <div class="pit-item"><span class="pit-num">1</span><b>单道</b>：内存只放一道作业，CPU 等 I/O 时空转</div>
+        <div class="pit-item"><span class="pit-num">2</span><b>多道</b>：内存放多道，一道等 I/O 时 CPU 换另一道</div>
+        <div class="pit-item"><span class="pit-num">3</span>效果：<b>宏观并行、微观串行</b>，利用率大幅提升</div>
+        <div class="pit-item"><span class="pit-num">4</span>代价：<b>没有交互能力</b>，提交完只能等到跑完</div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 操作系统概述 · 发展与分类</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

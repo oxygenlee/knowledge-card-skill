@@ -2,3 +2,5 @@ node_modules/
 out/
 cards/_*.html
 !cards/_libdemo.html
+cards/*.png
+examples/*.png

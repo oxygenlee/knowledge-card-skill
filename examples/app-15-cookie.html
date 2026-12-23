@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>无状态：服务器不记得你</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/app-layer.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill">应用层</span>
+      <span class="pill">6.5 万维网</span>
+    </div>
+    <h1 class="title">无状态：服务器不记得你</h1>
+    <p class="subtitle">HTTP 无连接也无状态；Cookie 走三步，让服务器靠一个识别码查库把你认回来</p>
+  </div>
+
+  <div class="strip"><span class="label">一句话</span><span class="item"><b>2 个</b>概念：无连接 / 无状态</span><span class="sep"></span><span class="item"><b>1 个</b>识别码</span><span class="sep"></span><span class="item"><b>每轮</b>自动带 Cookie</span></div>
+
+
+  <div class="sec">① 先说清楚两个词</div>
+  <div class="cmp">
+    <div>维度</div><div class="hh">无连接</div><div class="hh t">无状态</div>
+    <div>说的是</div><div>交换报文前不必先建一条“HTTP 连接”</div><div>服务器不记之前的交互历史</div>
+    <div>别搞混</div><div>底层照样用 <b>TCP</b>，TCP 是有连接的</div><div>不是“不响应”，而是每次响应都一样</div>
+    <div>好处</div><div>协议简单，服务器不必为每条连接养状态</div><div>更容易支撑大量并发请求</div>
+  </div>
+
+  <div class="sec t">② Cookie 把“记性”补上</div>
+  <div class="figure">
+<svg viewBox="0 0 1040 312" width="100%" role="img" style="display:block;overflow:visible"><defs><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".05"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".015"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".17"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".05"/></linearGradient><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity=".17"/><stop offset="1" stop-color="var(--teal)" stop-opacity=".05"/></linearGradient><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity=".17"/><stop offset="1" stop-color="var(--amber)" stop-opacity=".05"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rose)" stop-opacity=".17"/><stop offset="1" stop-color="var(--rose)" stop-opacity=".05"/></linearGradient><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--muted)" stop-opacity=".17"/><stop offset="1" stop-color="var(--muted)" stop-opacity=".05"/></linearGradient><marker id="arwB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--brand)"/></marker><marker id="arwT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--teal)"/></marker><marker id="arwA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--amber)"/></marker><marker id="arwR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--rose)"/></marker><marker id="arwM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs><rect x="20" y="20" width="1000" height="272" rx="16" style="fill:url(#gP);stroke:var(--line);stroke-width:1.4"/><rect x="50" y="60" width="170" height="64" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="135" y="90" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink)">浏览器</text><text x="135" y="109" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:600;fill:var(--ink-2)">UA</text><rect x="820" y="60" width="170" height="64" rx="10" style="fill:url(#gB);stroke:var(--brand);stroke-width:1.4"/><text x="905" y="90" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">服务器</text><text x="905" y="109" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:600;fill:var(--ink-2)">无状态</text><rect x="420" y="210" width="210" height="64" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4"/><text x="525" y="240" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--teal-ink)">本地 Cookie 文件</text><text x="525" y="259" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:600;fill:var(--ink-2)">按域名存识别码</text><line x1="226" y1="84" x2="814" y2="84" style="stroke:var(--brand);stroke-width:1.8;stroke-linecap:round" marker-end="url(#arwB)"/><text x="520" y="72" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--brand-ink)">① 首次请求 GET /index.html</text><line x1="814" y1="116" x2="226" y2="116" style="stroke:var(--amber);stroke-width:1.8;stroke-linecap:round" marker-end="url(#arwA)"/><text x="520" y="104" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--amber-ink)">② 响应里多一行 Set-Cookie: 12345</text><path d="M 150 128 L 150 242 L 414 242" style="fill:none;stroke:var(--teal);stroke-width:1.6;stroke-dasharray:5 4" marker-end="url(#arwT)"/><text x="160" y="200" text-anchor="start" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--teal-ink)">存下来</text><path d="M 636 242 L 905 242 L 905 128" style="fill:none;stroke:var(--teal);stroke-width:1.6;stroke-dasharray:5 4" marker-end="url(#arwT)"/><text x="650" y="200" text-anchor="start" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--teal-ink)">下次自动带上 Cookie: 12345</text></svg>
+    <div class="figcap">三步：服务器发识别码 → 浏览器按域名存进本地 Cookie 文件 → 之后每次请求自动带上。服务器拿着这个码去数据库翻记录，才认得出「还是刚才那个人」。</div>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 应用层 · HTTP 特点与 Cookie</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

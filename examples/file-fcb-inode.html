@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 目录 FCB 与 inode</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件系统</span>
+      <span class="pill ghost">核心知识点 · 目录 / FCB / inode</span>
+    </div>
+    <h1 class="title">目录、FCB、inode：谁装名字，谁装元数据</h1>
+    <p class="subtitle">文件名和「文件的全部信息」本来混在一起，拆开之后才有了索引结点。</p>
+  </div>
+
+  <div class="sec">① FCB 里到底装了什么</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>类别</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>基本信息</b></td><td><b>文件名</b> · 物理位置（块号）· 文件的逻辑结构 · 文件的物理结构</td></tr>
+      <tr><td class="lv"><b>存取控制信息</b></td><td>文件主的存取权限 · 核准用户的存取权限 · 一般用户的存取权限</td></tr>
+      <tr><td class="lv"><b>使用信息</b></td><td>文件创建时间 · 上次修改时间 · 当前使用状态（是否被打开、几个进程在用）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec a">② 把文件名拆出去，目录项就瘦了</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 244" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="索引结点改造前后的对比。改造前，FCB 直接当目录项，每个 FCB 里装着文件名、大小、类型、权限、时间、块号、逻辑结构和物理结构，是一大坨，所以一个目录块只装得下几个 FCB，找一个文件要读很多个目录块，目录一大检索就慢。改造后，目录项只剩文件名加 inode 号，一个目录块能装几十到上百个目录项，找文件读的块少得多，但代价是命中之后还要再读一次 inode。">
+      <text x="20" y="30" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">改造前：FCB 直接当目录项</text>
+      <rect x="20" y="40" width="480" height="112" rx="7" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="34" y="56" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:800">一个目录块</text>
+      <rect x="32" y="62" width="216" height="80" rx="5" style="fill:color-mix(in srgb, var(--rose) 8%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="140" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">FCB：a.txt</text>
+      <text x="140" y="102" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">大小 · 类型 · 权限 · 时间</text>
+      <text x="140" y="118" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">块号 · 逻辑结构 · 物理结构</text>
+      <text x="140" y="134" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:700">…一大坨</text>
+      <rect x="250" y="62" width="216" height="80" rx="5" style="fill:color-mix(in srgb, var(--rose) 8%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="358" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">FCB：b.txt</text>
+      <text x="358" y="102" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">大小 · 类型 · 权限 · 时间</text>
+      <text x="358" y="118" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">块号 · 逻辑结构 · 物理结构</text>
+      <text x="358" y="134" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:700">…一大坨</text>
+      <text x="20" y="172" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">一个目录块只装得下几个 FCB</text>
+      <text x="20" y="190" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">→ 找一个文件要读很多个目录块</text>
+      <text x="20" y="208" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">→ 目录一大，检索就慢得离谱</text>
+      <text x="540" y="30" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">改造后：目录项只剩「名字 + inode 号」</text>
+      <rect x="540" y="40" width="480" height="56" rx="7" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="554" y="54" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:800">一个目录块</text>
+      <rect x="552" y="60" width="108" height="26" rx="4" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:1.2"/>
+      <text x="582" y="77" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--brand-ink);font-weight:800">a.txt</text>
+      <text x="634" y="77" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--brand-ink);font-weight:800">16</text>
+      <rect x="668" y="60" width="108" height="26" rx="4" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:1.2"/>
+      <text x="698" y="77" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--brand-ink);font-weight:800">b.txt</text>
+      <text x="750" y="77" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--brand-ink);font-weight:800">40</text>
+      <rect x="784" y="60" width="108" height="26" rx="4" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:1.2"/>
+      <text x="814" y="77" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--brand-ink);font-weight:800">c.txt</text>
+      <text x="866" y="77" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--brand-ink);font-weight:800">7</text>
+      <rect x="900" y="60" width="108" height="26" rx="4" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:1.2"/>
+      <text x="930" y="77" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--brand-ink);font-weight:800">…</text>
+      <text x="982" y="77" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--brand-ink);font-weight:800">…</text>
+      <text x="540" y="220" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">一个块装几十到上百个目录项 → 找文件读的块少得多 ✓</text>
+      <path d="M 780 100 L 780 136" style="fill:none;stroke:var(--brand);stroke-width:1.8"/><polygon points="780,146 775,137 785,137" style="fill:var(--brand)"/>
+      <rect x="540" y="150" width="480" height="52" rx="7" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="554" y="166" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:800">inode 区</text>
+      <rect x="552" y="170" width="148" height="24" rx="4" style="fill:color-mix(in srgb, var(--teal) 11%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="626" y="186" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">inode 16</text>
+      <rect x="708" y="170" width="148" height="24" rx="4" style="fill:color-mix(in srgb, var(--teal) 11%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="782" y="186" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">inode 40</text>
+      <rect x="864" y="170" width="148" height="24" rx="4" style="fill:color-mix(in srgb, var(--teal) 11%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="938" y="186" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">inode 7</text>
+      <text x="540" y="236" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">代价：目录项瘦身了，但命中之后还要再读一次 inode</text>
+    </svg>
+    <div class="figcap"><strong>索引结点的本质不是「新发明一个结构」，而是「把文件名从元数据里拆出来单独放」</strong>。目录项因此变得极瘦，同样一个目录块能覆盖的文件数暴涨 —— 这才是检索变快的真正原因。</div>
+  </div>
+
+  <div class="sec t">③ 四个名词的分工</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>名词</th><th>是什么</th><th>装什么</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>FCB（文件控制块）</b></td><td>系统为<b>每个文件</b>建的管理数据结构</td><td>基本信息 + 存取控制 + 使用信息，<b>含文件名</b></td></tr>
+      <tr><td class="lv"><b>目录项</b></td><td>目录里的<b>一行</b></td><td>早期<b>就是一个 FCB</b>；后来瘦成「<b>文件名 + inode 号</b>」</td></tr>
+      <tr><td class="lv"><b>索引结点 inode</b></td><td>FCB <b>去掉文件名</b>之后剩下的那部分</td><td>除文件名外的全部元数据 + 数据块地址</td></tr>
+      <tr><td class="lv"><b>目录表 / 目录文件</b></td><td>目录项的<b>有序集合</b>，它<b>本身也是一个文件</b></td><td>一组目录项；内容存在数据区的块里</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① FCB 就是目录项</b>（改造前）；改造后目录项只留「名字 + 号」，其余进 inode ✓<br><b>② 目录是 FCB / 目录项的有序集合</b>，所以「目录本身也是一个文件」✓<br><em><b>③ inode 里没有文件名</b> —— 这是硬链接能有多个名字的根本原因 ✓<br><b>④ 索引结点是「用一次额外 I/O 换检索速度」</b>：先读目录块拿号，再读 inode 拿块地址 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 文件系统</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

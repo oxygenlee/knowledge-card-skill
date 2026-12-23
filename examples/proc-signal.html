@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 信号</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 进程间通信</span>
+      <span class="pill ghost">核心知识点 · 信号 signal</span>
+    </div>
+    <h1 class="title">信号：谁发的、怎么处理、哪两个不能自定义</h1>
+    <p class="subtitle">内核给<strong>每种</strong>信号都备了默认处理程序；只有 <strong>SIGKILL / SIGSTOP</strong> 不能被捕获、也不能被忽略。</p>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">① 信号的一生</div>
+    <div class="figure">
+    <svg viewBox="0 0 500 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="信号从产生到处理的全过程。第一步谁发信号：进程自己用 raise 或 kill、别的进程用 kill、内核因硬件异常或软件条件、终端按 Ctrl 加 C。第二步内核把信号登记到目标进程 PCB 的未决信号集里。第三步处理时机：进程从内核态返回用户态时才检查，所以是推迟处理。第四步有三种处理方式：默认处理 SIG_DFL、忽略 SIG_IGN、自定义函数。底部强调 SIGKILL 和 SIGSTOP 不能被捕获也不能被忽略">
+      <rect x="30" y="14" width="440" height="92" rx="12" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:color-mix(in srgb, var(--teal) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="42" text-anchor="middle" style="font-size:15px">① 谁发信号</text>
+      <text class="bd" x="250" y="66" text-anchor="middle">进程自己 raise() / kill() · 别的进程 kill()</text>
+      <text class="bd" x="250" y="88" text-anchor="middle">内核（除零、越界、管道破裂、定时器）· 终端 Ctrl+C</text>
+      <path d="M 250 106 V 116" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="250,124 244,113 256,113" style="fill:var(--muted)"/>
+      <rect x="30" y="124" width="440" height="72" rx="12" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:color-mix(in srgb, var(--brand) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="152" text-anchor="middle" style="font-size:15px">② 内核登记到 PCB</text>
+      <text class="bd" x="250" y="176" text-anchor="middle">记进【未决信号集 pending】</text>
+      <path d="M 250 196 V 206" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="250,214 244,203 256,203" style="fill:var(--muted)"/>
+      <rect x="30" y="214" width="440" height="82" rx="12" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:color-mix(in srgb, var(--amber) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="242" text-anchor="middle" style="font-size:15px">③ 处理时机：从内核态返回用户态时</text>
+      <text class="bd" x="250" y="268" text-anchor="middle">所以信号是「推迟」处理的，不是立刻</text>
+      <path d="M 250 296 V 314 M 98 314 H 402 M 98 314 V 332 M 250 314 V 332 M 402 314 V 332" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="98,340 92,329 104,329" style="fill:var(--muted)"/>
+      <polygon points="250,340 244,329 256,329" style="fill:var(--muted)"/>
+      <polygon points="402,340 396,329 408,329" style="fill:var(--muted)"/>
+      <rect x="28" y="340" width="140" height="94" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:color-mix(in srgb, var(--teal) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="98" y="368" text-anchor="middle" style="font-size:14px">默认处理</text>
+      <text class="bd" x="98" y="396" text-anchor="middle">SIG_DFL</text>
+      <rect x="180" y="340" width="140" height="94" rx="10" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:color-mix(in srgb, var(--brand) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="368" text-anchor="middle" style="font-size:14px">忽略</text>
+      <text class="bd" x="250" y="396" text-anchor="middle">SIG_IGN</text>
+      <rect x="332" y="340" width="140" height="94" rx="10" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:color-mix(in srgb, var(--amber) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="402" y="368" text-anchor="middle" style="font-size:14px">自定义函数</text>
+      <text class="bd" x="402" y="396" text-anchor="middle">用户注册 handler</text>
+      <rect x="30" y="456" width="440" height="52" rx="10" style="fill:color-mix(in srgb, var(--rose) 14%, var(--surface));stroke:color-mix(in srgb, var(--rose) 52%, transparent);stroke-width:1.6"/>
+      <text class="bd" x="250" y="488" text-anchor="middle" style="font-weight:800;fill:var(--rose-ink)">✗ SIGKILL(9) / SIGSTOP(19)：不能被捕获，也不能被忽略</text>
+    </svg>
+    <div class="figcap">关键在<strong>第 ③ 步</strong> —— 信号<strong>不是立刻处理</strong>的，要等进程下一次"内核态 → 用户态"的切换点。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">② 收到信号后，三种处理方式</div>
+    <div class="three stack">
+      <div class="who tag"><h4>默认处理 SIG_DFL</h4><div class="src">内核对每种信号都备着</div>
+        <p>不注册任何处理函数时走这条。内核的默认动作有五种：<strong>终止进程 · 忽略 · 终止并转储 core · 暂停 · 继续</strong>。<br><strong>每一种信号都有默认处理程序</strong>，一个都不缺。</p></div>
+      <div class="who idx"><h4>忽略 SIG_IGN</h4><div class="src">什么都不做</div>
+        <p>把处理方式设成 <code>SIG_IGN</code>，收到就当没看见。常见用法：父进程忽略 <code>SIGCHLD</code>，免得子进程退出时自己被打断。</p></div>
+      <div class="who idx"><h4>自定义（捕获）</h4><div class="src">用户注册 handler</div>
+        <p>用 <code>signal()</code> / <code>sigaction()</code> 注册自己的处理函数。它<strong>在用户态跑</strong>，而且是在进程<strong>从内核态返回用户态时</strong>才被调用。</p></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="sec a">③ PCB 里跟信号有关的三张表</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>表</th><th>记什么</th><th>怎么用</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">未决信号集 pending</td><td><b>收到了但还没处理</b>的信号</td><td>内核登记信号的地方；进程返回用户态时查它</td></tr>
+        <tr><td class="lv">信号屏蔽字 block</td><td>哪些信号<b>当前被阻塞</b></td><td>被阻塞的信号会<b>留在未决集里</b>，解除阻塞后再处理</td></tr>
+        <tr><td class="lv">信号处理函数表 handler</td><td>每种信号的<b>处理方式</b></td><td>处理时按表查：<code>SIG_DFL</code> / <code>SIG_IGN</code> / 用户函数</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip rose"><span class="b">最容易错的一句</span><span><b>「用户可以对每一种信号自定义处理函数」是错的。</b> <b>SIGKILL(9)</b> 和 <b>SIGSTOP(19)</b> 既<b>不能被捕获</b>，也<b>不能被忽略</b>，只能由内核执行默认动作。<br>这是内核留的<strong>后门</strong>：保证<strong>任何进程都能被杀死、被暂停</strong>，哪怕它把别的信号全屏蔽了。<br><em>反过来记：「进程可以给自己发信号」「内核可以给进程发信号」「内核对每种信号都有默认处理程序」—— 这三句都对。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 进程间通信</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

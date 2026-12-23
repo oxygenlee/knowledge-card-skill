@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 两类路由算法</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.strip .item{font-size:15px;}
+.tbl-wrap table.data{font-size:15px;}
+.tbl-wrap table.data thead th{font-size:14px;padding:11px 16px;}
+.tbl-wrap table.data td{padding:12px 16px;color:var(--ink);}
+.tbl-wrap table.data td.it{font-weight:900;color:var(--ink);white-space:nowrap;}
+.bcards{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-bottom:14px;}
+.bcards>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 17px 15px;}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;}
+.bhead i{font-style:normal;font-size:17px;font-weight:900;color:var(--ink);line-height:1.35;}
+.bhead b{flex:0 0 auto;font-size:14px;font-weight:900;padding:4px 13px;border-radius:999px;line-height:1.35;}
+.bcards span{font-size:14.5px;color:var(--ink-2);line-height:1.6;}
+.p1 b{background:color-mix(in srgb, var(--brand) 12%, var(--surface));color:var(--brand-ink);border:1px solid var(--brand);}
+.p2 b{background:color-mix(in srgb, var(--teal) 14%, var(--surface));color:var(--teal-ink);border:1px solid var(--teal);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · 路由算法</span>
+    </div>
+    <h1 class="title">路由算法：局部报数，全局画图</h1>
+    <p class="subtitle">DV 只跟邻居换距离，LS 人人手握一张全网图；无穷计数只出在前者。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">一句话</span>
+    <span class="item"><b>DV</b> 贝尔曼-福特</span><span class="sep"></span>
+    <span class="item"><b>LS</b> 迪杰斯特拉</span><span class="sep"></span>
+    <span class="item"><b>2 种</b> 动态算法</span>
+  </div>
+
+  <div class="sec t">① 两种算法各自「看得见」什么</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="左边是距离向量：节点只认识与自己直连的两个邻居，邻居把各自的距离向量送过来；旁远的网络只有一条经谁、多远的记录。右边是链路状态：每个节点泛洪后都拿到同一张全网拓扑图，各自用 Dijkstra 算最短路。">
+<defs>
+<linearGradient id="ra-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.05"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.012"/></linearGradient>
+<linearGradient id="ra-node" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.16"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.04"/></linearGradient>
+<linearGradient id="ra-node2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.16"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.04"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="486" height="280" rx="16" style="fill:url(#ra-panel);stroke:var(--line);stroke-width:1.4"/>
+<rect x="534" y="20" width="486" height="280" rx="16" style="fill:url(#ra-panel);stroke:var(--line);stroke-width:1.4"/>
+<text x="46" y="54" style="font-size:15px;font-weight:900;fill:var(--brand-ink)">DV 距离向量：只跟邻居换数字</text>
+<text x="46" y="80" style="font-size:13px;font-weight:700;fill:var(--muted)">邻居把「我到各处多远」的副本整份送过来</text>
+<text x="560" y="54" style="font-size:15px;font-weight:900;fill:var(--teal-ink)">LS 链路状态：人手一张全网图</text>
+<path d="M 160 196 L 340 138" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<path d="M 160 196 L 340 255" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<circle cx="160" cy="196" r="30" style="fill:url(#ra-node);stroke:var(--brand);stroke-width:1.8"/>
+<text x="160" y="201" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--brand-ink)">本节点</text>
+<circle cx="340" cy="138" r="27" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.8"/>
+<text x="340" y="143" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--teal-ink)">邻居</text>
+<circle cx="340" cy="255" r="27" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.8"/>
+<text x="340" y="260" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--teal-ink)">邻居</text>
+<text x="250" y="159" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">2</text>
+<text x="250" y="243" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">7</text>
+<text x="404" y="182" style="font-size:13px;font-weight:800;fill:var(--ink-2)">远处网络<tspan x="404" dy="20">只剩一条记录</tspan><tspan x="404" dy="20" style="fill:var(--muted);font-weight:700">「经谁 · 多远」</tspan></text>
+<circle cx="620" cy="118" r="22" style="fill:url(#ra-node2);stroke:var(--teal);stroke-width:1.8"/>
+<text x="620" y="123" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:900;fill:var(--teal-ink)">R1</text>
+<circle cx="620" cy="238" r="22" style="fill:url(#ra-node2);stroke:var(--teal);stroke-width:1.8"/>
+<text x="620" y="243" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:900;fill:var(--teal-ink)">R2</text>
+<circle cx="790" cy="118" r="22" style="fill:url(#ra-node2);stroke:var(--teal);stroke-width:1.8"/>
+<text x="790" y="123" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:900;fill:var(--teal-ink)">R3</text>
+<circle cx="790" cy="238" r="22" style="fill:url(#ra-node2);stroke:var(--teal);stroke-width:1.8"/>
+<text x="790" y="243" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:900;fill:var(--teal-ink)">R4</text>
+<path d="M 620 140 V 216" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<path d="M 642 118 H 768" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<path d="M 642 238 H 768" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<path d="M 634 132 L 776 226" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<path d="M 634 226 L 776 132" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<text x="705" y="108" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">1</text>
+<text x="705" y="262" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">3</text>
+<text x="858" y="168" style="font-size:13px;font-weight:800;fill:var(--ink-2)">同一张图<tspan x="858" dy="20">各算各的</tspan><tspan x="858" dy="20" style="fill:var(--muted);font-weight:700">最短路</tspan></text>
+</svg>
+    <div class="figcap">DV 里「远处」是一个数字，LS 里「远处」是图上的一条边 —— 这就是无穷计数只发生在 DV 的根本原因。</div>
+  </div>
+
+  <div class="sec">② 逐项对照</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>对照项</th><th>距离向量 DV</th><th>链路状态 LS</th></tr></thead>
+      <tbody>
+        <tr><td class="it">跟谁交换</td><td>只跟<strong>直接相邻</strong>的路由器</td><td>向<strong>全网</strong>泛洪（洪泛法）</td></tr>
+        <tr><td class="it">交换什么</td><td>自己的<strong>完整距离向量</strong>，大小随节点数变</td><td>只报<strong>自己和邻居的链路代价</strong>，大小与全网规模无关</td></tr>
+        <tr><td class="it">核心算法</td><td>Bellman-Ford：d<sub>x</sub>(y)=min{c(x,v)+d<sub>v</sub>(y)}</td><td>Dijkstra：用 LSDB 里的全图算最短路径树</td></tr>
+        <tr><td class="it">何时收敛</td><td>周期性交换，收敛慢，会「数到无穷」</td><td>拓扑一变就重新泛洪、重算，收敛快</td></tr>
+        <tr><td class="it">典型协议</td><td>RIP</td><td>OSPF</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec a">③ 四句话判断它说的是哪一种</div>
+  <div class="bcards">
+    <div class="p1"><div class="bhead"><i>「报文里装着到各个网络的距离」</i><b>DV</b></div><span>交换的是整张距离向量，报文体量随网络变大而变大。</span></div>
+    <div class="p2"><div class="bhead"><i>「每个节点都存着同一张拓扑图」</i><b>LS</b></div><span>这张图叫链路状态数据库 LSDB，各节点收齐后独立算路。</span></div>
+    <div class="p1"><div class="bhead"><i>「会数到 16、会来回反弹」</i><b>DV</b></div><span>好消息传得快、坏消息传得慢，环路上会一直加数。</span></div>
+    <div class="p2"><div class="bhead"><i>「路由表里只存下一跳」</i><b>两种都这样</b></div><span>算的是整条路，存的只有下一跳；到了下一跳再查它自己的表。</span></div>
+  </div>
+
+  <div class="tip"><span class="b">口诀</span>邻居报数 → 距离向量（RIP）；全网画图 → 链路状态（OSPF）。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · 路由算法</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

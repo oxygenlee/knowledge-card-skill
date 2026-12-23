@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>页面分配策略：给每个进程分几块</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 虚拟存储</span>
+      <span class="pill ghost">核心知识点 · 分配策略</span>
+    </div>
+    <h1 class="title">页面分配策略：给每个进程分几块</h1>
+    <p class="subtitle">「固定还是可变」和「局部还是全局」是两件事，四个组合里只有三个成立。</p>
+  </div>
+
+  <div class="sec">① 两个维度，四个组合</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="页面分配策略的四个组合排成两行两列。左上角是固定分配加局部置换，经典组合，每进程分固定几块，缺页只在自己那几块里换，实现简单但很难定分几块；左下角是固定分配加全局置换，这个组合不存在，因为全局置换必然改变块数，和固定自相矛盾，用虚线框表示；右上角是可变分配加局部置换，折中方案，缺页先在自己块里换，不够再向系统要；右下角是可变分配加全局置换，最常用，缺页就从系统空闲块里拿一块，块数随需要长，系统吞吐最好">
+      <text x="120" y="34" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">谁出这一块</text>
+      <text x="400" y="34" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--muted);font-weight:800">固定分配</text>
+      <text x="830" y="34" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--muted);font-weight:800">可变分配</text>
+      <text x="120" y="92" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--muted);font-weight:800">局部置换</text>
+      <text x="120" y="214" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--muted);font-weight:800">全局置换</text>
+      <rect x="250" y="50" width="300" height="104" rx="8" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:var(--teal);stroke-width:1.6;"/>
+      <text x="264" y="74" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">固定分配 + 局部置换</text>
+      <text x="536" y="74" text-anchor="end" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">✓ 经典组合</text>
+      <text x="264" y="96" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">每进程分固定几块，缺页只在</text>
+      <text x="264" y="112" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">自己那几块里换。实现简单，</text>
+      <text x="264" y="128" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">但「分几块」很难定。</text>
+      <rect x="690" y="50" width="300" height="104" rx="8" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:var(--teal);stroke-width:1.6;"/>
+      <text x="704" y="74" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">可变分配 + 局部置换</text>
+      <text x="976" y="74" text-anchor="end" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">✓ 折中</text>
+      <text x="704" y="96" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">缺页先在自己块里换，</text>
+      <text x="704" y="112" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">实在不够再向系统要几块。</text>
+      <rect x="250" y="172" width="300" height="104" rx="8" style="fill:color-mix(in srgb, var(--muted) 7%, var(--surface));stroke:var(--muted);stroke-width:1;stroke-dasharray:5 3;"/>
+      <text x="264" y="196" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--muted);font-weight:800">固定分配 + 全局置换</text>
+      <text x="536" y="196" text-anchor="end" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">✗ 不存在</text>
+      <text x="264" y="218" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">全局置换必然改变块数，</text>
+      <text x="264" y="234" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">和「固定分配」自相矛盾。</text>
+      <rect x="690" y="172" width="300" height="104" rx="8" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:var(--brand);stroke-width:1.6;"/>
+      <text x="704" y="196" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--brand-ink);font-weight:800">可变分配 + 全局置换</text>
+      <text x="976" y="196" text-anchor="end" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">✓ 最常用</text>
+      <text x="704" y="218" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">缺页就从系统空闲块里拿一块，</text>
+      <text x="704" y="234" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">块数随需要长，吞吐最好。</text>
+    </svg>
+    <div class="figcap"><strong>左下角（虚线框）为什么不存在</strong>：<b>「全局置换」= 从系统空闲块里拿一块给缺页的进程</b>，这个进程的块数就变了 —— 和「固定分配」直接矛盾。</div>
+  </div>
+
+  <div class="sec a">② 什么时候调入：请求调页 vs 预调页</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>策略</th><th>什么时候调</th><th>特点</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>请求调页</b></td><td><b>缺页了才调</b></td><td>简单、不浪费；但每次缺页都要等磁盘 I/O</td></tr>
+      <tr><td class="lv"><b>预调页</b></td><td>按预测<b>提前调一批</b></td><td>适合<b>顺序访问</b>（程序启动时）；预测错了反而浪费</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ 抖动（颠簸）与工作集</div>
+  <p style="font-size:var(--fs-body);line-height:1.85;color:var(--ink-2);margin:0 0 10px"><b>抖动</b>：分给进程的块太少，刚换出去的页马上又要用，于是<b>缺页 → 调入 → 又缺页</b>循环不停，CPU 大部分时间都在等磁盘。现象是<b>缺页率飙升、CPU 利用率反而下降</b>。</p>
+  <p style="font-size:var(--fs-body);line-height:1.85;color:var(--ink-2);margin:0 0 14px"><b>工作集（WSS）</b>：某段时间内进程实际访问的页面集合。OS 按工作集大小给进程分块，<b>略大于它</b>就不会抖动 —— 这是防止抖动最直接的办法。</p>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 「固定」管的是块数变不变，「局部」管的是从谁那儿抢块</b> —— 两个维度正交，别混 ✓<br><b>② 固定 + 全局不存在</b>，这是唯一被排除的组合 ✓<br><em><b>③ 抖动不是「内存不够」，是「分给这个进程的块不够」</b>；加内存不一定解决，调分配才行 ✓<br><b>④ 工作集是「动态的」</b>：随程序执行阶段变化，OS 要定期重新统计 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 虚拟存储</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

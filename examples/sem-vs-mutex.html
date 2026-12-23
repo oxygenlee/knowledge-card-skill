@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 信号量 vs 互斥锁</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 信号量</span>
+      <span class="pill ghost">核心知识点 · 信号量 vs Mutex</span>
+    </div>
+    <h1 class="title">信号量 vs 互斥锁：初值 1 的特例，但多了「归属」</h1>
+    <p class="subtitle">互斥锁就是信号量初值为 1 的特例 —— 但互斥锁有归属：谁加锁谁解锁；信号量没这个要求。</p>
+  </div>
+
+  <div class="sec">① 同一件事的两种写法，差别在最后一行</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="信号量和互斥锁的对照。左边是初值为 1 的信号量：P 操作把 value 减到 0 表示拿到，V 操作把 value 加回 1 表示释放，任何进程都能执行 V。右边是互斥锁：lock 时 available 为真表示拿到并置假，unlock 时置回真，而且只有加锁的那个进程才能解锁">
+      <rect x="20" y="14" width="490" height="52" rx="9" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="265" y="46" text-anchor="middle" style="font-size:15px">信号量 S = 1</text>
+      <rect x="530" y="14" width="490" height="52" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="775" y="46" text-anchor="middle" style="font-size:15px">互斥锁 mutex</text>
+      <rect x="20" y="78" width="490" height="52" rx="9" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:color-mix(in srgb, var(--brand) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="265" y="110" text-anchor="middle" style="font-size:13px">P(S)：value-- → 0，拿到锁</text>
+      <rect x="530" y="78" width="490" height="52" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="775" y="110" text-anchor="middle" style="font-size:13px">lock()：available 为真 → 拿到并置假</text>
+      <rect x="20" y="142" width="490" height="52" rx="9" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:color-mix(in srgb, var(--brand) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="265" y="174" text-anchor="middle" style="font-size:13px">V(S)：value++ → 1，释放锁</text>
+      <rect x="530" y="142" width="490" height="52" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="775" y="174" text-anchor="middle" style="font-size:13px">unlock()：available 置回真</text>
+      <rect x="20" y="206" width="490" height="52" rx="9" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="265" y="238" text-anchor="middle" style="font-size:13px">任何进程都能 V —— A 进程 P、B 进程 V 合法</text>
+      <rect x="530" y="206" width="490" height="52" rx="9" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="775" y="238" text-anchor="middle" style="font-size:13px">只有加锁的那个才能 unlock —— A 加 B 解就是错</text>
+    </svg>
+    <div class="figcap">上面四格几乎一模一样，<strong>真正的分水岭在最下面一行</strong>：信号量<strong>没有归属</strong>，互斥锁<strong>有归属</strong>。</div>
+  </div>
+
+  <div class="sec a">② 逐项对比</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>对比</th><th>信号量（semaphore）</th><th>互斥锁（mutex）</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">本质</td><td>一个<b>整数值 + 等待队列</b></td><td>一个<b>布尔值 + 等待队列</b> = <b>信号量初值 1</b> 的特例</td></tr>
+        <tr><td class="lv">值域</td><td>可 <b>&gt; 1</b>（计数），也可 <b>&lt; 0</b>（等待人数）</td><td>只有 <b>0 / 1</b></td></tr>
+        <tr><td class="lv">有没有归属</td><td><b>没有</b> —— A 进程 <code>P</code>、B 进程 <code>V</code> 完全合法</td><td><b>有</b> —— <b>谁加锁谁解锁</b>，A 加 B 解就是错</td></tr>
+        <tr><td class="lv">能干什么</td><td><b>互斥 + 同步 + 资源计数</b>（万能）</td><td><b>只能做互斥</b></td></tr>
+        <tr><td class="lv">典型用法</td><td><code>S=1</code> 互斥 · <code>S=0</code> 前驱同步 · <code>S=n</code> 数资源</td><td><code>lock()</code> … <code>unlock()</code> 包住临界区</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip rose"><span class="b">一句话拎清</span><span><b>互斥锁就是「信号量初值为 1」的特例</b> —— 但它比信号量<b>多了一条约束：归属</b>。<br><b>信号量没有归属</b>：一个进程 <code>P</code>、另一个进程 <code>V</code> 是<b>完全合法</b>的，甚至这正是<b>同步</b>的标准用法（生产者 <code>V</code>、消费者 <code>P</code>）。<br><b>互斥锁有归属</b>：<b>谁加锁谁解锁</b> —— A 进程加锁、B 进程解锁在语义上就是错的。<br><em>所以选型很明确：<b>只要互斥 → 用互斥锁更安全</b>（语句自带归属，不容易写错）；<b>要做同步或数资源 → 只能用信号量</b>。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 信号量</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

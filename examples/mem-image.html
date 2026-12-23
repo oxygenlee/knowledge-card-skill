@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 进程的内存映像</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 基本概念</span>
+      <span class="pill ghost">核心知识点 · 进程的内存映像</span>
+    </div>
+    <h1 class="title">进程的内存映像：七层，各有各的住户</h1>
+    <p class="subtitle">32 位系统下虚拟地址空间 4 GB —— 从 0x0000 0000 一直排到 0xFFFF FFFF。</p>
+  </div>
+
+  <div class="sec">① 一根地址轴，从低到高</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 364" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="32 位系统下进程的虚拟地址空间示意图，左边是地址刻度、中间是色柱、右边用引线标注每一层的内容。从低到高依次是：未使用区拦住空指针；只读代码和数据放指令、const 常量、字符串字面量；读写数据放全局变量和 static；堆由 malloc 和 free 管理、往上长；一段空隙；共享库映射区放 printf 等库函数代码；另一段空隙；用户栈放局部变量和调用信息、往下长；最上面一 GB 是操作系统内核区，放内核代码和 PCB">
+      <rect x="206" y="150" width="320" height="22" rx="3" style="fill:color-mix(in srgb, var(--line) 30%, var(--surface));stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+      <rect x="206" y="206" width="320" height="20" rx="3" style="fill:color-mix(in srgb, var(--line) 30%, var(--surface));stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+      <rect x="206" y="18" width="320" height="78" rx="4" style="fill:color-mix(in srgb, var(--ink-2) 11%, var(--surface));stroke:var(--ink-2);stroke-width:1.2"/>
+      <path d="M 208.5 22 V 92" style="stroke:var(--ink-2);stroke-width:5;stroke-linecap:round"/>
+      <text x="370" y="62" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--ink-2-ink);font-weight:800">操作系统内核区</text>
+      <path d="M 534 57 H 590" style="stroke:var(--line-strong);stroke-width:1"/>
+      <circle cx="534" cy="57" r="2.5" style="fill:var(--ink-2)"/>
+      <text x="600" y="62" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">内核代码 · 内核数据结构 · PCB（1 GB）</text>
+      <rect x="206" y="96" width="320" height="54" rx="4" style="fill:color-mix(in srgb, var(--rose) 11%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <path d="M 208.5 100 V 146" style="stroke:var(--rose);stroke-width:5;stroke-linecap:round"/>
+      <text x="370" y="128" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--rose-ink);font-weight:800">用户栈 Stack</text>
+      <path d="M 534 123 H 590" style="stroke:var(--line-strong);stroke-width:1"/>
+      <circle cx="534" cy="123" r="2.5" style="fill:var(--rose)"/>
+      <text x="600" y="128" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">各函数栈帧：局部变量、调用信息</text>
+      <rect x="206" y="172" width="320" height="34" rx="4" style="fill:color-mix(in srgb, var(--amber) 11%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <path d="M 208.5 176 V 202" style="stroke:var(--amber);stroke-width:5;stroke-linecap:round"/>
+      <text x="370" y="194" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--amber-ink);font-weight:800">共享库映射区</text>
+      <path d="M 534 189 H 590" style="stroke:var(--line-strong);stroke-width:1"/>
+      <circle cx="534" cy="189" r="2.5" style="fill:var(--amber)"/>
+      <text x="600" y="194" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">printf 等被调用的库函数代码</text>
+      <rect x="206" y="226" width="320" height="44" rx="4" style="fill:color-mix(in srgb, var(--teal) 11%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <path d="M 208.5 230 V 266" style="stroke:var(--teal);stroke-width:5;stroke-linecap:round"/>
+      <text x="370" y="253" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--teal-ink);font-weight:800">堆 heap</text>
+      <path d="M 534 248 H 590" style="stroke:var(--line-strong);stroke-width:1"/>
+      <circle cx="534" cy="248" r="2.5" style="fill:var(--teal)"/>
+      <text x="600" y="253" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">malloc / free 分配回收的数据</text>
+      <rect x="206" y="270" width="320" height="26" rx="4" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:var(--brand);stroke-width:1.2"/>
+      <path d="M 208.5 274 V 292" style="stroke:var(--brand);stroke-width:5;stroke-linecap:round"/>
+      <text x="370" y="288" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--brand-ink);font-weight:800">读 / 写数据</text>
+      <path d="M 534 283 H 590" style="stroke:var(--line-strong);stroke-width:1"/>
+      <circle cx="534" cy="283" r="2.5" style="fill:var(--brand)"/>
+      <text x="600" y="288" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">全局变量、static 静态变量</text>
+      <rect x="206" y="296" width="320" height="26" rx="4" style="fill:color-mix(in srgb, var(--brand) 11%, var(--surface));stroke:var(--brand);stroke-width:1.2"/>
+      <path d="M 208.5 300 V 318" style="stroke:var(--brand);stroke-width:5;stroke-linecap:round"/>
+      <text x="370" y="314" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--brand-ink);font-weight:800">只读代码 / 数据</text>
+      <path d="M 534 309 H 590" style="stroke:var(--line-strong);stroke-width:1"/>
+      <circle cx="534" cy="309" r="2.5" style="fill:var(--brand)"/>
+      <text x="600" y="314" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">程序指令、const 常量、字符串字面量</text>
+      <rect x="206" y="322" width="320" height="22" rx="4" style="fill:color-mix(in srgb, var(--muted) 11%, var(--surface));stroke:var(--muted);stroke-width:1.2"/>
+      <path d="M 208.5 326 V 340" style="stroke:var(--muted);stroke-width:5;stroke-linecap:round"/>
+      <text x="370" y="338" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--muted);font-weight:800">未使用区</text>
+      <path d="M 534 333 H 590" style="stroke:var(--line-strong);stroke-width:1"/>
+      <circle cx="534" cy="333" r="2.5" style="fill:var(--muted)"/>
+      <text x="600" y="338" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">留白，拦住空指针访问</text>
+      <path d="M 286 120 V 166" style="fill:none;stroke:var(--rose);stroke-width:2.6"/><polygon points="286,176 280.5,166 291.5,166" style="fill:var(--rose)"/>
+      <path d="M 486 264 V 222" style="fill:none;stroke:var(--teal);stroke-width:2.6"/><polygon points="486,212 480.5,222 491.5,222" style="fill:var(--teal)"/>
+      <text x="190" y="23" text-anchor="end" style="font-family:var(--mono);font-size:12.5px;fill:var(--ink-2);font-weight:800">0xFFFF FFFF</text>
+      <path d="M 194 19 H 202" style="stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="190" y="101" text-anchor="end" style="font-family:var(--mono);font-size:12.5px;fill:var(--ink-2);font-weight:800">0xC000 0000</text>
+      <path d="M 194 97 H 202" style="stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="190" y="231" text-anchor="end" style="font-family:var(--mono);font-size:12.5px;fill:var(--ink-2);font-weight:800">0x4000 0000</text>
+      <path d="M 194 227 H 202" style="stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="190" y="301" text-anchor="end" style="font-family:var(--mono);font-size:12.5px;fill:var(--ink-2);font-weight:800">0x0804 8000</text>
+      <path d="M 194 297 H 202" style="stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="190" y="349" text-anchor="end" style="font-family:var(--mono);font-size:12.5px;fill:var(--ink-2);font-weight:800">0x0000 0000</text>
+      <path d="M 194 345 H 202" style="stroke:var(--line-strong);stroke-width:1.2"/>
+    </svg>
+    <div class="figcap"><strong>柱高按教材比例画</strong>（内核区最大、代码数据最小）· <strong>两段空隙分别留给栈和堆</strong> —— 栈往下长、堆往上长，相向而行。</div>
+  </div>
+
+  <div class="sec a">② 给一段 C 代码，能指出每个变量落在哪一层</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>C 里写的</th><th>落在哪一层</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><code>int a = 1;</code>（函数外）</td><td><b>读 / 写数据</b> —— 全局变量</td></tr>
+      <tr><td class="lv"><code>static int c = 3;</code></td><td><b>读 / 写数据</b> —— 静态变量</td></tr>
+      <tr><td class="lv"><code>const int b = 2;</code></td><td><b>只读代码 / 数据</b> —— 常量</td></tr>
+      <tr><td class="lv"><code>int d = 4;</code>（函数内）</td><td><b>用户栈</b> —— 局部变量</td></tr>
+      <tr><td class="lv"><code>malloc(40)</code></td><td><b>堆</b> —— 要自己 <code>free</code></td></tr>
+      <tr><td class="lv"><code>printf(...)</code> 的代码</td><td><b>共享库映射区</b> —— 不属于这个进程的代码段</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">三个最容易错的点</span><span><b>① <code>#define X 1024</code> 不占任何一层</b> —— 它在<b>预编译</b>阶段就被替换掉了，压根不是变量。<br><b>② 「只读数据」和「读写数据」是两层</b>：<code>const</code> 常量进<b>只读</b>层，全局变量和 <code>static</code> 进<b>读写</b>层 —— 别都算成「数据段」。<br><em><b>③ 内核区在最高 1 GB</b>（0xC000 0000 往上），<b>用户态访问不到</b> —— PCB 就在那儿。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 基本概念</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · IP 多播</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.strip .item{font-size:15px;}
+.bcards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:14px;}
+.bcards>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 17px 15px;}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.bhead i{font-style:normal;font-size:16px;font-weight:900;color:var(--ink);line-height:1.35;}
+.bhead b{flex:0 0 auto;font-size:13px;font-weight:900;padding:3px 10px;border-radius:999px;line-height:1.35;}
+.bcards span{font-size:14.5px;color:var(--ink-2);line-height:1.6;}
+.p1 b{background:color-mix(in srgb, var(--brand) 12%, var(--surface));color:var(--brand-ink);border:1px solid var(--brand);}
+.p2 b{background:color-mix(in srgb, var(--teal) 14%, var(--surface));color:var(--teal-ink);border:1px solid var(--teal);}
+.p3 b{background:color-mix(in srgb, var(--rose) 12%, var(--surface));color:var(--rose-ink);border:1px solid var(--rose);}
+.two{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-bottom:14px;}
+.two>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 18px 15px;border-left:4px solid var(--teal);}
+.two h4{margin:0 0 7px;font-size:15.5px;font-weight:900;color:var(--teal-ink);}
+.two p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink-2);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · IP 多播</span>
+    </div>
+    <h1 class="title">IP 多播：一份分组，只在分叉处复制</h1>
+    <p class="subtitle">源只发一次；路上的路由器按转发树，在分叉的节点才复制一份往下送。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">一句话</span>
+    <span class="item"><b>D 类</b> 224.0.0.0 ~ 239.255.255.255</span><span class="sep"></span>
+    <span class="item"><b>2²⁸</b> 个多播组</span><span class="sep"></span>
+    <span class="item"><b>仅 UDP</b> 用得上</span>
+  </div>
+
+  <div class="sec t">① 一份变多份，复制点在分叉处</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一台视频服务器只发出 1 份分组到 R1，R1 在分叉处复制成 3 份分别送给 R2、R3、R4，每个路由器再送到下面 30 台成员主机，所以一条链路上只走 1 份。">
+<defs>
+<linearGradient id="mc-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.05"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.012"/></linearGradient>
+<linearGradient id="mc-rt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.14"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.03"/></linearGradient>
+<linearGradient id="mc-mem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.14"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.03"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="264" rx="16" style="fill:url(#mc-panel);stroke:var(--line);stroke-width:1.4"/>
+<rect x="446" y="40" width="148" height="40" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.6"/>
+<text x="520" y="66" text-anchor="middle" style="font-size:14px;font-weight:900;fill:var(--ink)">视频服务器</text>
+<path d="M 520 80 V 106" style="fill:none;stroke:var(--brand);stroke-width:2.4"/>
+<polygon points="520,118 514,106 526,106" style="fill:var(--brand)"/>
+<text x="534" y="100" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--brand-ink)">1 份</text>
+<circle cx="520" cy="140" r="24" style="fill:url(#mc-rt);stroke:var(--brand);stroke-width:2"/>
+<text x="520" y="145" text-anchor="middle" style="font-family:var(--mono);font-size:13px;font-weight:900;fill:var(--brand-ink)">R1</text>
+<path d="M 502 156 L 270 198" style="fill:none;stroke:var(--brand);stroke-width:2.2"/>
+<path d="M 520 164 V 190" style="fill:none;stroke:var(--brand);stroke-width:2.2"/>
+<path d="M 538 156 L 770 198" style="fill:none;stroke:var(--brand);stroke-width:2.2"/>
+<polygon points="262,200 276,194 274,206" style="fill:var(--brand)"/>
+<polygon points="520,202 514,190 526,190" style="fill:var(--brand)"/>
+<polygon points="778,200 764,194 766,206" style="fill:var(--brand)"/>
+<text x="346" y="174" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">1 份</text>
+<text x="533" y="186" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">1 份</text>
+<text x="690" y="174" style="font-family:var(--mono);font-size:13px;font-weight:800;fill:var(--muted)">1 份</text>
+<circle cx="250" cy="216" r="22" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.7"/>
+<text x="250" y="221" text-anchor="middle" style="font-family:var(--mono);font-size:12.5px;font-weight:900;fill:var(--ink)">R2</text>
+<circle cx="520" cy="216" r="22" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.7"/>
+<text x="520" y="221" text-anchor="middle" style="font-family:var(--mono);font-size:12.5px;font-weight:900;fill:var(--ink)">R3</text>
+<circle cx="790" cy="216" r="22" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.7"/>
+<text x="790" y="221" text-anchor="middle" style="font-family:var(--mono);font-size:12.5px;font-weight:900;fill:var(--ink)">R4</text>
+<path d="M 250 238 V 250" style="fill:none;stroke:var(--line-strong);stroke-width:1.4;stroke-dasharray:4 3"/>
+<path d="M 520 238 V 250" style="fill:none;stroke:var(--line-strong);stroke-width:1.4;stroke-dasharray:4 3"/>
+<path d="M 790 238 V 250" style="fill:none;stroke:var(--line-strong);stroke-width:1.4;stroke-dasharray:4 3"/>
+<text x="250" y="270" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--teal-ink)">30 台成员</text>
+<text x="520" y="270" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--teal-ink)">30 台成员</text>
+<text x="790" y="270" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--teal-ink)">30 台成员</text>
+<text x="596" y="120" style="font-size:13px;font-weight:900;fill:var(--amber-ink)">分叉在这复制<tspan x="596" dy="18" style="font-size:12.5px;font-weight:700;fill:var(--muted)">路由器按转发树走</tspan></text>
+</svg>
+    <div class="figcap">单播要发 90 份，源和链路都被拖垮；多播全程只在分叉处复制，任何一条链路上始终只有 1 份。</div>
+  </div>
+
+  <div class="sec">② 三条必须记住的限制</div>
+  <div class="bcards">
+    <div class="p1"><div class="bhead"><i>只能当目的地址</i><b>不能做源</b></div><span>多播地址永远写在目的地址字段；源地址一定是单播的 IP。</span></div>
+    <div class="p2"><div class="bhead"><i>不产生 ICMP 差错</i><b>出错也不报</b></div><span>多播数据报出问题不回 ICMP 差错报文，免得一份错误引发一场风暴。</span></div>
+    <div class="p3"><div class="bhead"><i>只有 UDP 能用</i><b>TCP 不行</b></div><span>TCP 是一对一的端到端连接，支撑不了一对多；多播也是「尽最大努力」，不保证可靠。</span></div>
+  </div>
+
+  <div class="sec a">③ 换成以太网帧时，只有 23 位能带走</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="D 类 IP 地址 32 位里，前 4 位是 1110，中间 5 位不参与映射被丢掉，低 23 位照搬到以太网 MAC 地址的低 23 位；MAC 前 25 位固定为 01-00-5E 且第 25 位为 0。">
+<defs>
+<linearGradient id="mm-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.04"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.012"/></linearGradient>
+<linearGradient id="mm-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.16"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.04"/></linearGradient>
+<linearGradient id="mm-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.18"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.05"/></linearGradient>
+<linearGradient id="mm-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rose)" stop-opacity="0.16"/><stop offset="1" stop-color="var(--rose)" stop-opacity="0.04"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="220" rx="16" style="fill:url(#mm-panel);stroke:var(--line);stroke-width:1.4"/>
+<text x="60" y="60" style="font-size:13px;font-weight:900;fill:var(--ink-2)">D 类 IP 多播地址 · 32 位</text>
+<rect x="60" y="70" width="115" height="52" rx="9" style="fill:url(#mm-b);stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.4"/>
+<rect x="175" y="70" width="144" height="52" rx="9" style="fill:url(#mm-r);stroke:var(--rose);stroke-width:1.4;stroke-dasharray:6 4"/>
+<rect x="319" y="70" width="661" height="52" rx="9" style="fill:url(#mm-t);stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="117" y="102" text-anchor="middle" style="font-family:var(--mono);font-size:14px;font-weight:900;fill:var(--brand-ink)">1110</text>
+<text x="247" y="102" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--rose-ink)">5 位 丢掉</text>
+<text x="649" y="102" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--teal-ink)">23 位 · 多播组号低 23 位，原样搬过去</text>
+<text x="60" y="152" style="font-size:13px;font-weight:900;fill:var(--ink-2)">以太网多播 MAC · 48 位</text>
+<rect x="60" y="162" width="479" height="52" rx="9" style="fill:url(#mm-b);stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.4"/>
+<rect x="539" y="162" width="441" height="52" rx="9" style="fill:url(#mm-t);stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.4"/>
+<text x="299" y="194" text-anchor="middle" style="font-family:var(--mono);font-size:13.5px;font-weight:900;fill:var(--brand-ink)">01-00-5E 开头 · 25 位写死</text>
+<text x="759" y="194" text-anchor="middle" style="font-family:var(--mono);font-size:13.5px;font-weight:900;fill:var(--teal-ink)">23 位</text>
+</svg>
+    <div class="figcap">28 位组号丢了 5 位，2⁵ = <strong>32</strong> 个不同的多播地址会映射成同一个 MAC —— 所以主机收到帧后还得回到 IP 层，用目的 IP 再筛一遍。</div>
+  </div>
+
+  <div class="sec">④ IGMP：只回答「本网段还有没有人要」</div>
+  <div class="two">
+    <div><h4>第一阶段：有人加入</h4><p>主机想收某个组，就向这个组的<strong>多播地址</strong>发一个 IGMP 报文，声明自己要入组。本地多播路由器收到后，再通过多播路由协议转告互联网上的其它路由器。</p></div>
+    <div><h4>第二阶段：定期探活</h4><p>本地路由器周期性地在本局域网查询。只要组里还有一台主机应答，就认为它活着；连续几次没人应答，才判定本网段已无成员，停止向上通告。</p></div>
+  </div>
+
+  <div class="tip"><span class="b">别把 IGMP 和多播路由协议搞混</span>IGMP 只管<strong>本局域网</strong>里「还有没有成员」，不知道全网的成员总数、也不知道分布在哪；跨网段怎么把分组送过来，靠的是<strong>多播路由协议</strong>（构造转发树：每个多播组一棵，不同源各一棵）。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · IP 多播</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>
+

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心底座 · 主存地址怎么切</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统 · Cache</span>
+      <span class="pill ghost">核心底座 · 第 1 张</span>
+    </div>
+    <h1 class="title">主存地址的三段切分：Tag、索引、块内偏移</h1>
+    <p class="subtitle">CPU 发出的地址就是<strong>主存地址</strong>。Cache 不另搞一套地址，只把这一条切成三段用 —— 每段位数由谁定死、切出来又去哪里。</p>
+  </div>
+
+  <div class="sec">主存地址 —— CPU 发出来的就是这一条</div>
+  <div class="addrbar-wrap">
+    <div class="addrbar-label">
+      <span class="t">主存地址 · 共 28 位</span>
+      <span class="s">示例：主存 256MB / 块 64B / 直接映射 64 行</span>
+    </div>
+    <div class="addrbar">
+      <div class="seg tag" style="--w:16"><div class="nm">Tag</div><div class="bits">16 位</div><div class="who">验身份</div></div>
+      <div class="seg idx" style="--w:6"><div class="nm">索引</div><div class="bits">6 位</div><div class="who">找行</div></div>
+      <div class="seg off" style="--w:6"><div class="nm">块内偏移</div><div class="bits">6 位</div><div class="who">找字节</div></div>
+    </div>
+    <div class="addrbar-bracket">
+      <div class="sp" style="--w:16"></div>
+      <div class="br" style="--w:12">Cache 内部只用这 12 位</div>
+    </div>
+    <div class="addrbar-foot"><span>← 高位 · 主存独有</span><span>低位 · Cache 内部定位 →</span></div>
+  </div>
+
+  <div class="sec">这三段分别是什么、切出来又去哪里</div>
+  <div class="segcards">
+
+    <div class="segcard tag">
+      <div class="top">
+        <h4>Tag<span class="bits">16 位</span></h4>
+        <div class="src">没人定死 · 只能减出来</div>
+        <p>低、中位切走后剩下的<b>高位残余</b>：<span class="mono">28 − 6 − 6 = 16 位</span>。</p>
+      </div>
+      <div class="arrowrow">▼</div>
+      <div class="bot">
+        <b>拿去比对</b>
+        <small>跟选中那一行里存的 Tag 逐位比，确认"是不是你要的那个块"。</small>
+      </div>
+    </div>
+
+    <div class="segcard idx">
+      <div class="top">
+        <h4>索引<span class="bits">6 位</span></h4>
+        <div class="src">由「Cache 规模」定死</div>
+        <p>直接映射看<b>行数</b>：64 行 = <span class="mono">2^6</span> → 6 位。</p>
+      </div>
+      <div class="arrowrow">▼</div>
+      <div class="bot">
+        <b>去选中一行</b>
+        <small>送进行地址译码器，直接选中 Cache 的第 N 行（组相联则是第 N 组）。</small>
+      </div>
+    </div>
+
+    <div class="segcard off">
+      <div class="top">
+        <h4>块内偏移<span class="bits">6 位</span></h4>
+        <div class="src">由「块大小」定死</div>
+        <p>块 64B = <span class="mono">2^6</span> → 6 位，和主存多大毫无关系。</p>
+      </div>
+      <div class="arrowrow">▼</div>
+      <div class="bot">
+        <b>最后数字节</b>
+        <small>验证通过后，在这一块里数到第几个字节，把它取走。</small>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="formula">
+    <span class="m">主存地址总位数</span><span class="eq">−</span>
+    <span class="m">索引位数</span><span class="eq">−</span>
+    <span class="m">块内偏移位数</span><span class="eq">=</span>
+    <span class="res">Tag 位数</span>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 存储系统 · Cache 地址划分</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

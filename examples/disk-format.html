@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 磁盘初始化与三种格式化</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">输入输出 · 磁盘</span>
+      <span class="pill ghost">核心知识点 · 初始化与格式化</span>
+    </div>
+    <h1 class="title">低级格式化、分区、高级格式化 —— 各自写了什么</h1>
+    <p class="subtitle">408 这一节的题只考一件事：<b>某样东西是哪一步写的</b>。记住「谁在哪一步写了什么」就不会错。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> <b>低级格式化</b>（厂家做）：划磁道扇区 + 写<b>扇区头尾</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>分区</b>：按柱面切 C/D/E，把结果写进 <b>MBR 的分区表</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> <b>高级格式化</b>（OS 做）：建文件系统 + 写<b>分区引导扇区</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> 顺序：<b>出厂 → 分区 → 高级格式化 → 装系统</b>，不能颠倒</div>
+    </div>
+  </div>
+
+  <div class="sec">① 四个阶段：谁做、产出什么</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="磁盘初始化四步，看盘面变化。第一步一块新盘，画一个空白的柱面堆叠，啥也没有。第二步低级格式化，厂家做，柱面顶面被切成扇形，产出磁道和扇区。第三步分区，你自己做，柱面堆叠被上中下分成三种颜色，产出分区表。第四步高级格式化，操作系统做，柱面旁边出现目录树的窗口，产出文件系统和引导扇区。坏块：简单盘标记出来，复杂盘用坏块链加备用扇区自动替换。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:800">四步，看盘面的变化就够了</text>
+      <rect x="20" y="28" width="230" height="200" rx="10" style="fill:color-mix(in srgb, var(--line-strong) 4%, var(--surface));stroke:var(--line-strong);stroke-width:1.4"/>
+      <path d="M 81 103 A 54 13 0 0 0 189 103 V 88 A 54 13 0 0 1 81 88 Z" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <path d="M 81 88 A 54 13 0 0 0 189 88 V 73 A 54 13 0 0 1 81 73 Z" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <path d="M 81 73 A 54 13 0 0 0 189 73 V 58 A 54 13 0 0 1 81 58 Z" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <ellipse cx="135" cy="58" rx="54" ry="13" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5"/>
+      <text x="135" y="170" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:800">一块新盘</text>
+      <text x="135" y="196" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">还没动过</text>
+      <text x="135" y="218" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">→ 啥也没有</text>
+      <rect x="275" y="28" width="230" height="200" rx="10" style="fill:color-mix(in srgb, var(--amber) 4%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <path d="M 336 103 A 54 13 0 0 0 444 103 V 88 A 54 13 0 0 1 336 88 Z" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 336 88 A 54 13 0 0 0 444 88 V 73 A 54 13 0 0 1 336 73 Z" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 336 73 A 54 13 0 0 0 444 73 V 58 A 54 13 0 0 1 336 58 Z" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <ellipse cx="390" cy="58" rx="54" ry="13" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.5"/>
+      <path d="M 390 58 L 444.0 58.0" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 58 L 417.0 69.3" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 58 L 363.0 69.3" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 58 L 336.0 58.0" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 58 L 363.0 46.7" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 58 L 417.0 46.7" style="stroke:var(--amber);stroke-width:1.1;opacity:.85"/>
+      <path d="M 390 58 L 408.5 45.8 A 54 13 0 0 1 440.7 53.6 Z" style="fill:color-mix(in srgb, var(--rose) 45%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="390" y="170" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:800">① 低级格式化</text>
+      <text x="390" y="196" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">① 厂家做</text>
+      <text x="390" y="218" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--amber-ink);font-weight:800">→ 磁道 + 扇区</text>
+      <rect x="530" y="28" width="230" height="200" rx="10" style="fill:color-mix(in srgb, var(--brand) 4%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <path d="M 591 103 A 54 13 0 0 0 699 103 V 88 A 54 13 0 0 1 591 88 Z" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 591 88 A 54 13 0 0 0 699 88 V 73 A 54 13 0 0 1 591 73 Z" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 591 73 A 54 13 0 0 0 699 73 V 58 A 54 13 0 0 1 591 58 Z" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <ellipse cx="645" cy="58" rx="54" ry="13" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.5"/>
+      <path d="M 591 58 V 103" style="stroke:var(--brand);stroke-width:2"/>
+      <path d="M 699 58 V 103" style="stroke:var(--brand);stroke-width:2"/>
+      <path d="M 591 65.5 A 54 13 0 0 0 699 65.5" style="fill:color-mix(in srgb, var(--brand) 30%, var(--surface));stroke:var(--brand);stroke-width:1.2"/>
+      <path d="M 591 80.5 A 54 13 0 0 0 699 80.5" style="fill:color-mix(in srgb, var(--teal) 30%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <path d="M 591 95.5 A 54 13 0 0 0 699 95.5" style="fill:color-mix(in srgb, var(--amber) 30%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <text x="645" y="170" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:800">② 分区</text>
+      <text x="645" y="196" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">② 你自己做</text>
+      <text x="645" y="218" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">→ 分区表</text>
+      <rect x="785" y="28" width="230" height="200" rx="10" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <path d="M 846 103 A 54 13 0 0 0 954 103 V 88 A 54 13 0 0 1 846 88 Z" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 846 88 A 54 13 0 0 0 954 88 V 73 A 54 13 0 0 1 846 73 Z" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 846 73 A 54 13 0 0 0 954 73 V 58 A 54 13 0 0 1 846 58 Z" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <ellipse cx="900" cy="58" rx="54" ry="13" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.5"/>
+      <rect x="918" y="48" width="70" height="52" rx="3" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.2"/>
+      <text x="928" y="63" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">／</text>
+      <text x="936" y="77" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--ink-2);font-weight:700">bin</text>
+      <text x="936" y="91" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--ink-2);font-weight:700">etc</text>
+      <text x="900" y="170" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">③ 高级格式化</text>
+      <text x="900" y="196" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">③ 操作系统做</text>
+      <text x="900" y="218" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">→ 文件系统 + 引导扇区</text>
+      <path d="M 254 124 H 263" style="fill:none;stroke:var(--muted);stroke-width:2.2"/><polygon points="272,124 263,118 263,130" style="fill:var(--muted)"/>
+      <path d="M 509 124 H 518" style="fill:none;stroke:var(--muted);stroke-width:2.2"/><polygon points="527,124 518,118 518,130" style="fill:var(--muted)"/>
+      <path d="M 764 124 H 773" style="fill:none;stroke:var(--muted);stroke-width:2.2"/><polygon points="782,124 773,118 773,130" style="fill:var(--muted)"/>
+      <text x="20" y="250" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">坏块：简单盘「标记」出来，复杂盘用「坏块链 + 备用扇区」自动替换</text>
+    </svg>
+    <div class="figcap"><strong>四步各自的产物完全不同</strong>：<b>低级格式化</b>产出的是「能被寻址的物理格子」；<b>分区</b>产出的是一张<b>分区表</b>（记在 MBR 里）；<b>高级格式化</b>产出的才是<b>文件系统和引导扇区</b>。</div>
+  </div>
+
+  <div class="sec a">② 一个扇区里到底装了什么</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 208" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一个扇区分三段：头和尾用红色，数据区用青色。头是扇区号和轨道号，数据区是 512 字节用户数据，尾是校验码。每段下面挂一个来源标签：头和尾下面挂着刻死在出厂，数据区下面挂着分区、高级格式化或者你存的文件。底部图例说明编号：一是低级格式化，二是分区，三是高级格式化。">
+      <text x="20" y="20" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:800">一个扇区：哪些是「出厂刻死」的，哪些是「后来写进去」的</text>
+      <rect x="150" y="40" width="190" height="80" rx="6" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="245" y="68" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--rose-ink);font-weight:800">头</text>
+      <text x="245" y="90" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:700">扇区号 · 轨道号</text>
+      <rect x="350" y="40" width="340" height="80" rx="6" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text x="520" y="68" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--teal-ink);font-weight:800">数据区</text>
+      <text x="520" y="90" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:700">512 B 用户数据</text>
+      <rect x="700" y="40" width="190" height="80" rx="6" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="795" y="68" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--rose-ink);font-weight:800">尾</text>
+      <text x="795" y="90" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:700">校验码</text>
+      <path d="M 245 122 V 138" style="stroke:var(--muted);stroke-width:1.4"/>
+      <rect x="169" y="140" width="152" height="26" rx="13" style="fill:color-mix(in srgb, var(--rose) 14%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="245" y="158" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">① 刻死在出厂</text>
+      <path d="M 520 122 V 138" style="stroke:var(--muted);stroke-width:1.4"/>
+      <rect x="444" y="140" width="152" height="26" rx="13" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="520" y="158" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">② ③ · 你存的文件</text>
+      <path d="M 795 122 V 138" style="stroke:var(--muted);stroke-width:1.4"/>
+      <rect x="719" y="140" width="152" height="26" rx="13" style="fill:color-mix(in srgb, var(--rose) 14%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="795" y="158" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">① 刻死在出厂</text>
+      <text x="20" y="196" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">① = 低级格式化　② = 分区　③ = 高级格式化</text>
+    </svg>
+    <div class="figcap"><strong>看颜色就够</strong>：<b>红色三段是出厂刻死的物理标记</b>，<b>青色一段才装你后来写的所有东西</b>。</div>
+  </div>
+
+  <div class="sec t">③ 引导扇区在哪、谁写的</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 238" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两个引导，写它们的步骤不一样。主引导记录 MBR 在磁盘 0 号扇区，里面有两项：自举程序负责找活动分区，右边挂着出厂徽章；分区表记录 C D E 各占哪些柱面，右边挂着分区徽章。分区引导扇区在活动分区开头，里面是操作系统的引导程序，右边挂着高级格式化徽章。右侧是开机接力链：ROM 自举装入找 MBR，MBR 自举找活动分区，分区引导扇区载入操作系统，最后进操作系统。">
+      <text x="20" y="20" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:800">两个「引导」，写它们的步骤不一样</text>
+      <rect x="20" y="34" width="620" height="86" rx="8" style="fill:color-mix(in srgb, var(--amber) 8%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="36" y="56" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--amber-ink);font-weight:800">主引导记录 MBR（磁盘 0 号扇区）</text>
+      <text x="36" y="82" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">├ 自举程序：找活动分区</text>
+      <rect x="452" y="42" width="76" height="24" rx="12" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <text x="490" y="59" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--amber-ink);font-weight:800">① 出厂</text>
+      <text x="36" y="106" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">└ 分区表：C/D/E 各占哪些柱面</text>
+      <rect x="452" y="88" width="76" height="24" rx="12" style="fill:color-mix(in srgb, var(--brand) 18%, var(--surface));stroke:var(--brand);stroke-width:1.2"/>
+      <text x="490" y="105" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--brand-ink);font-weight:800">② 分区</text>
+      <rect x="20" y="134" width="620" height="66" rx="8" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="36" y="156" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">分区引导扇区（活动分区开头）</text>
+      <text x="36" y="182" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">└ 操作系统的引导程序</text>
+      <rect x="430" y="138" width="120" height="24" rx="12" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="490" y="155" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">③ 高级格式化</text>
+      <text x="680" y="46" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink);font-weight:800">开机接力</text>
+      <rect x="680" y="58" width="320" height="28" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="694" y="77" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">ROM 自举装入</text>
+      <text x="986" y="77" text-anchor="end" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">找 MBR</text>
+      <path d="M 840 86 V 88" style="stroke:var(--muted);stroke-width:1.4"/><polygon points="840,96 835.5,88 844.5,88" style="fill:var(--muted)"/>
+      <rect x="680" y="96" width="320" height="28" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="694" y="115" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">MBR 自举</text>
+      <text x="986" y="115" text-anchor="end" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">找活动分区</text>
+      <path d="M 840 124 V 126" style="stroke:var(--muted);stroke-width:1.4"/><polygon points="840,134 835.5,126 844.5,126" style="fill:var(--muted)"/>
+      <rect x="680" y="134" width="320" height="28" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="694" y="153" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">分区引导扇区</text>
+      <text x="986" y="153" text-anchor="end" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">载入 OS</text>
+      <path d="M 840 162 V 164" style="stroke:var(--muted);stroke-width:1.4"/><polygon points="840,172 835.5,164 844.5,164" style="fill:var(--muted)"/>
+      <rect x="680" y="172" width="320" height="28" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="694" y="191" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">操作系统</text>
+      <text x="20" y="226" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">① = 出厂　② = 分区　③ = 高级格式化</text>
+    </svg>
+    <div class="figcap"><strong>看徽章就够</strong>：同样是「引导」，<b>MBR 里那个是①出厂就有的</b>，<b>分区引导扇区里那个是③高级格式化才写的</b>。</div>
+  </div>
+
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>低级格式化</th><th>分区</th><th>高级格式化</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>别名</b></td><td>物理格式化</td><td>—</td><td><b>逻辑格式化</b></td></tr>
+      <tr><td class="lv"><b>谁做</b></td><td><b>磁盘制造商</b></td><td>用户 / 安装程序</td><td><b>操作系统</b></td></tr>
+      <tr><td class="lv"><b>做什么</b></td><td>划<b>磁道、扇区</b>；给每个扇区写<b>头 + 尾</b>（扇区号、磁道号、校验码）</td><td>把磁盘按<b>柱面</b>切成若干分区，结果写进 <b>MBR 分区表</b></td><td>在分区里建<b>文件系统</b>（根目录、空闲块表）+ 写<b>分区引导扇区</b></td></tr>
+      <tr><td class="lv"><b>产出</b></td><td>可被寻址的物理扇区</td><td>分区表（C/D/E 的起止柱面）</td><td>文件系统 + <b>操作系统引导程序</b></td></tr>
+      <tr><td class="lv"><b>什么时候</b></td><td><b>出厂前</b></td><td>装机时</td><td>装系统前</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 输入输出 · 磁盘初始化与三种格式化</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

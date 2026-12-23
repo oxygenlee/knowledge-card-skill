@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>C/S 与 P2P：谁当服务器</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/app-layer.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill">应用层</span>
+      <span class="pill">6.1 网络应用模型</span>
+    </div>
+    <h1 class="title">C/S 与 P2P：谁当服务器</h1>
+    <p class="subtitle">C/S 里服务器常开、客户先知道地址；P2P 里每个节点下载时当客户、上传时当服务器</p>
+  </div>
+
+  <div class="strip"><span class="label">一句话</span><span class="item"><b>本质</b>P2P 仍是 C/S</span><span class="sep"></span><span class="item"><b>瓶颈</b>C/S 在服务器</span><span class="sep"></span><span class="item"><b>考场</b>看有没有常开的中心</span></div>
+
+
+  <div class="sec">① 两种模型长什么样</div>
+  <div class="figure">
+<svg viewBox="0 0 1040 318" width="100%" role="img" style="display:block;overflow:visible"><defs><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".05"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".015"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".17"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".05"/></linearGradient><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity=".17"/><stop offset="1" stop-color="var(--teal)" stop-opacity=".05"/></linearGradient><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity=".17"/><stop offset="1" stop-color="var(--amber)" stop-opacity=".05"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rose)" stop-opacity=".17"/><stop offset="1" stop-color="var(--rose)" stop-opacity=".05"/></linearGradient><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--muted)" stop-opacity=".17"/><stop offset="1" stop-color="var(--muted)" stop-opacity=".05"/></linearGradient><marker id="arwB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--brand)"/></marker><marker id="arwT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--teal)"/></marker><marker id="arwA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--amber)"/></marker><marker id="arwR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--rose)"/></marker><marker id="arwM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs><rect x="20" y="20" width="1000" height="278" rx="16" style="fill:url(#gP);stroke:var(--line);stroke-width:1.4"/><text x="265" y="50" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">C/S：一台常开的服务器</text><rect x="185" y="62" width="160" height="64" rx="10" style="fill:url(#gB);stroke:var(--brand);stroke-width:1.4"/><text x="265" y="92" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--brand-ink)">服务器</text><text x="265" y="111" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:600;fill:var(--ink-2)">一直开着、被动等</text><path d="M 60 176 H 470" style="fill:none;stroke:var(--brand);stroke-width:1.6;opacity:.55"/><line x1="265" y1="176" x2="265" y2="130" style="stroke:var(--brand);stroke-width:1.8;stroke-linecap:round" marker-end="url(#arwB)"/><rect x="40" y="218" width="96" height="50" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="88" y="249" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:900;fill:var(--ink)">客户 A</text><line x1="88" y1="216" x2="88" y2="178" style="stroke:var(--brand);stroke-width:1.5;stroke-linecap:round" marker-end="url(#arwB)"/><rect x="158" y="218" width="96" height="50" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="206" y="249" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:900;fill:var(--ink)">客户 B</text><line x1="206" y1="216" x2="206" y2="178" style="stroke:var(--brand);stroke-width:1.5;stroke-linecap:round" marker-end="url(#arwB)"/><rect x="276" y="218" width="96" height="50" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="324" y="249" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:900;fill:var(--ink)">客户 C</text><line x1="324" y1="216" x2="324" y2="178" style="stroke:var(--brand);stroke-width:1.5;stroke-linecap:round" marker-end="url(#arwB)"/><rect x="394" y="218" width="96" height="50" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="442" y="249" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:900;fill:var(--ink)">客户 D</text><line x1="442" y1="216" x2="442" y2="178" style="stroke:var(--brand);stroke-width:1.5;stroke-linecap:round" marker-end="url(#arwB)"/><text x="775" y="50" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--teal-ink)">P2P：谁都可以是服务器</text><rect x="549" y="150" width="76" height="58" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4"/><text x="587" y="185" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:900;fill:var(--teal-ink)">节点</text><rect x="643" y="150" width="76" height="58" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4"/><text x="681" y="185" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:900;fill:var(--teal-ink)">节点</text><rect x="737" y="150" width="76" height="58" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4"/><text x="775" y="185" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:900;fill:var(--teal-ink)">节点</text><rect x="831" y="150" width="76" height="58" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4"/><text x="869" y="185" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:900;fill:var(--teal-ink)">节点</text><rect x="925" y="150" width="76" height="58" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4"/><text x="963" y="185" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:900;fill:var(--teal-ink)">节点</text><line x1="626" y1="179" x2="642" y2="179" style="stroke:var(--teal);stroke-width:1.7" marker-start="url(#arwT)" marker-end="url(#arwT)"/><line x1="720" y1="179" x2="736" y2="179" style="stroke:var(--teal);stroke-width:1.7" marker-start="url(#arwT)" marker-end="url(#arwT)"/><line x1="814" y1="179" x2="830" y2="179" style="stroke:var(--teal);stroke-width:1.7" marker-start="url(#arwT)" marker-end="url(#arwT)"/><line x1="908" y1="179" x2="924" y2="179" style="stroke:var(--teal);stroke-width:1.7" marker-start="url(#arwT)" marker-end="url(#arwT)"/><text x="775" y="250" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:700;fill:var(--ink-2)">任意两点直连，没有中心节点</text><text x="775" y="276" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:600;fill:var(--muted)">下发文件时当客户，供文件时当服务器</text></svg>
+    <div class="figcap">左图每个客户都只跟服务器说话，客户之间不直接通信；右图节点之间两两直连，同一个节点既下载也上传。</div>
+  </div>
+
+  <div class="sec t">② 逐项对照</div>
+  <div class="cmp">
+    <div>维度</div><div class="hh">C/S 模型</div><div class="hh t">P2P 模型</div>
+    <div>角色</div><div>客户请求、服务器响应，位置固定不变</div><div>没有固定角色，一次传输里两种身份都用</div>
+    <div>地址</div><div>客户必须事先知道服务器地址</div><div>靠覆盖网发现对等方，谁都不用先知道</div>
+    <div>管理</div><div>集中在少数服务器，权限好控</div><div>完全分散，几乎没法统一管理</div>
+    <div>扩展性</div><div>差：性能取决于服务器，用户一多就成瓶颈</div><div>好：容量随节点数自然增长</div>
+    <div>可靠性</div><div>单点故障影响全局</div><div>单个节点退出，别人照常跑</div>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 应用层 · 网络应用模型</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

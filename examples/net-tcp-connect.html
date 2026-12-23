@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · TCP 三次握手</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.figkey{display:flex;align-items:baseline;gap:8px;font-size:var(--fs-body);line-height:1.6;color:var(--muted);
+  margin:0 0 10px;padding-left:11px;border-left:3px solid var(--line-strong);}
+.figkey b{color:var(--ink-2);font-weight:800;white-space:nowrap;}
+.three .who h4{display:flex;align-items:center;gap:8px;font-size:var(--fs-h3);}
+.three .who .num{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--brand);color:#fff;
+  font-size:var(--fs-cap);font-weight:900;display:inline-flex;align-items:center;justify-content:center;font-style:normal;}
+.three .who.t2 .num{background:var(--teal);}
+.three .who.t3 .num{background:var(--amber);}
+.three .who .src{font-size:var(--fs-cap);font-weight:800;letter-spacing:.03em;color:var(--muted);margin-bottom:8px;}
+.three .who p{margin:0;font-size:var(--fs-body);line-height:1.66;color:var(--ink-2);}
+.three .who p b{color:var(--brand-ink);}
+.three .who.t2 p b{color:var(--teal-ink);}
+.three .who.t3 p b{color:var(--amber-ink);}
+<style>
+.figure .lb{paint-order:stroke;stroke:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke-width:5px;stroke-linejoin:round}
+</style></head>
+<body>
+<div class="canvas core">
+
+<div class="head">
+<div class="pill-row">
+<span class="pill">计算机网络</span>
+<span class="pill teal">传输层</span>
+<span class="pill ghost">核心知识点 · 连接建立</span>
+</div>
+<h1 class="title">三次握手：每句话换来一个确认</h1>
+<p class="subtitle">箭头斜着走，因为它要走半个 RTT；旁边小字才是电文，两侧色块是双方的状态。</p>
+</div>
+
+<div class="essence">
+<span class="tag">一句话</span>
+<p>每条报文段只干一件事：让对方<em>多确认一个事实</em>；三个事实凑齐，<em class="g">两边才都敢发数据</em>。</p>
+</div>
+
+<div class="sec">时序：谁在什么时候说什么</div>
+<div class="figure">
+<div class="figkey"><b>读图</b>横着看：同一高度才算同一时刻。箭头是斜的，因为报文要走半个 RTT 才到对面；两侧色块是这一侧在那段时间里的状态，块越长持续越久。</div>
+<svg viewBox="0 0 1040 486" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三次握手时序：客户 A 与服务器 B 各有一列状态色块自上而下随时间推进；三个报文段斜穿中间，各耗时半个 RTT。客户在 1 RTT 时进入 ESTABLISHED，服务器要到 1.5 RTT。">
+<rect x="20" y="20" width="1000" height="446" rx="16" style="fill:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke:var(--line);stroke-width:1.4"/>
+<text x="155" y="54" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--ink)">客户 A</text>
+<text x="865" y="54" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--ink)">服务器 B</text>
+
+<rect x="60" y="70" width="190" height="80" rx="10" style="fill:color-mix(in srgb, var(--ink) 5%, var(--surface));stroke:var(--line-strong);stroke-width:1.5"/>
+<text x="155" y="106" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--muted)">CLOSED</text>
+<text x="155" y="126" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--muted)">连接关闭</text>
+<rect x="60" y="150" width="190" height="130" rx="10" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:color-mix(in srgb, var(--amber) 42%, transparent);stroke-width:1.5"/>
+<text x="155" y="211" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--amber-ink)">SYN-SENT</text>
+<text x="155" y="231" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--muted)">同步已发送</text>
+<rect x="60" y="280" width="190" height="170" rx="10" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:color-mix(in srgb, var(--teal) 42%, transparent);stroke-width:1.5"/>
+<text x="155" y="352" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--teal-ink)">ESTABLISHED</text>
+<text x="155" y="372" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--muted)">连接已建立</text>
+<text x="155" y="390" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--teal-ink)">1 RTT 起就能发数据</text>
+
+<rect x="770" y="70" width="190" height="145" rx="10" style="fill:color-mix(in srgb, var(--ink) 5%, var(--surface));stroke:var(--line-strong);stroke-width:1.5"/>
+<text x="865" y="138" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--muted)">LISTEN</text>
+<text x="865" y="158" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--muted)">监听，等待连接</text>
+<rect x="770" y="215" width="190" height="130" rx="10" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:color-mix(in srgb, var(--amber) 42%, transparent);stroke-width:1.5"/>
+<text x="865" y="276" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--amber-ink)">SYN-RCVD</text>
+<text x="865" y="296" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--muted)">同步已收到</text>
+<rect x="770" y="345" width="190" height="105" rx="10" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:color-mix(in srgb, var(--teal) 42%, transparent);stroke-width:1.5"/>
+<text x="865" y="383" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--teal-ink)">ESTABLISHED</text>
+<text x="865" y="401" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--muted)">连接已建立</text>
+<text x="865" y="419" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--teal-ink)">1.5 RTT 才连上</text>
+
+<path d="M 250 150 L 770 215" style="fill:none;stroke:var(--brand);stroke-width:2.4"/>
+<polygon points="770,215 756.9,207.2 755.3,219.5" style="fill:var(--brand)"/>
+<circle cx="600" cy="194" r="12" style="fill:var(--brand)"/>
+<text x="600" y="198" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:900;fill:#fff">1</text>
+<text class="lb" x="600" y="147" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink)">我想连你，我的起始序号是 x</text>
+<text class="lb" x="600" y="167" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--brand-ink)">SYN=1，ACK=0，FIN=0，seq=x</text>
+
+<path d="M 770 215 L 250 280" style="fill:none;stroke:var(--teal);stroke-width:2.4"/>
+<polygon points="250,280 263.1,272.1 264.7,284.4" style="fill:var(--teal)"/>
+<circle cx="430" cy="258" r="12" style="fill:var(--teal)"/>
+<text x="430" y="262" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:900;fill:#fff">2</text>
+<text class="lb" x="430" y="210" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink)">可以，我从 y 开始；你的 x 我收到了</text>
+<text class="lb" x="430" y="230" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--teal-ink)">SYN=1，ACK=1，FIN=0，seq=y，ack=x+1</text>
+
+<path d="M 250 280 L 770 345" style="fill:none;stroke:var(--brand);stroke-width:2.4"/>
+<polygon points="770,345 756.9,337.2 755.3,349.5" style="fill:var(--brand)"/>
+<circle cx="600" cy="324" r="12" style="fill:var(--brand)"/>
+<text x="600" y="328" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:900;fill:#fff">3</text>
+<text class="lb" x="600" y="267" text-anchor="middle" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink)">你那个 y 我也收到了</text>
+<text class="lb" x="600" y="287" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--brand-ink)">ACK=1，SYN=0，FIN=0，seq=x+1，ack=y+1</text>
+
+<path d="M 985 138 V 380" style="fill:none;stroke:var(--line-strong);stroke-width:1.2;stroke-dasharray:4 5"/>
+<polygon points="985,380 981,369 989,369" style="fill:var(--line-strong)"/>
+<text x="985" y="132" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:800;fill:var(--faint)">RTT</text>
+<text x="996" y="154" style="font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--muted)">0</text>
+<text x="996" y="219" style="font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--muted)">0.5</text>
+<text x="996" y="284" style="font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--muted)">1</text>
+<text x="996" y="349" style="font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--muted)">1.5</text>
+<path d="M 978 150 H 992" style="stroke:var(--line-strong);stroke-width:1.2"/>
+<path d="M 978 215 H 992" style="stroke:var(--line-strong);stroke-width:1.2"/>
+<path d="M 978 280 H 992" style="stroke:var(--line-strong);stroke-width:1.2"/>
+<path d="M 978 345 H 992" style="stroke:var(--line-strong);stroke-width:1.2"/>
+</svg>
+</div>
+
+<div class="sec t">三个报文段，各换来一次确认</div>
+<div class="three">
+<div class="who"><h4><i class="num">1</i>客户开口</h4>
+<div class="src">客户 → 服务器 · SYN=1，seq=x</div>
+<p>服务器由此确认：<b>客户发得出</b>，而且这次连接是真的要建 —— 在此之前它只是在监听。</p></div>
+<div class="who t2"><h4><i class="num">2</i>服务器回话</h4>
+<div class="src">服务器 → 客户 · SYN=1，ACK=1</div>
+<p>客户由此确认：<b>服务器收得到</b>，也发得出 —— 两个方向一次性都验通。</p></div>
+<div class="who t3"><h4><i class="num">3</i>客户补一句</h4>
+<div class="src">客户 → 服务器 · ACK=1</div>
+<p>服务器由此确认：<b>客户收到了我的序号</b>，这不是一条半路冒出来的旧请求。</p></div>
+</div>
+
+<div class="sec a">这一轮的序号账：谁 +1，加在哪</div>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th style="width:20%">报文段</th><th style="width:12%">能带数据</th><th style="width:20%">消耗序号</th><th style="width:26%">对方回的 ack</th><th style="width:22%">下一个 seq</th></tr></thead>
+<tbody>
+<tr><td class="lv">① SYN，seq=x</td><td>不能</td><td><b>1 个</b></td><td><b>x+1</b>（服务器填）</td><td>x+1</td></tr>
+<tr><td class="lv">② SYN+ACK，seq=y</td><td>不能</td><td><b>1 个</b></td><td><b>y+1</b>（客户填）</td><td>y+1</td></tr>
+<tr><td class="lv">③ ACK，seq=x+1</td><td><b>能</b></td><td>0；<b>带 N B 就是 N</b></td><td>不变；带数据 +N</td><td>不变；带数据 +N</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="foot">
+<span>计算机网络 · 传输层 · TCP 连接建立</span>
+<span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

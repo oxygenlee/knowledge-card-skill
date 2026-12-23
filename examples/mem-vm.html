@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>虚拟内存：不用一次全装进来</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 虚拟存储</span>
+      <span class="pill ghost">核心知识点 · 请求分页</span>
+    </div>
+    <h1 class="title">虚拟内存：不用一次全装进来</h1>
+    <p class="subtitle">靠「局部性」，只把正在用的几页放进内存，剩下的留在磁盘上。</p>
+  </div>
+
+  <div class="sec">① 页表里多了一个「状态位」，决定这一页在不在内存</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="请求分页的页表。四行分别对应页 0 到页 3。页 0 状态位是 1，块号 3，现在在内存的块 3 里，能直接访问；页 1 状态位是 0，外存地址是磁盘第 12 块，不在内存，一访问就缺页；页 2 状态位是 1，块号 7，在内存块 7；页 3 状态位是 0，在磁盘第 15 块。整张表用行内对齐代替箭头，在内存的行底是青色的，不在内存的行是虚线灰框">
+      <text x="20" y="26" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">页号</text>
+      <text x="110" y="26" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">状态位</text>
+      <text x="230" y="26" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">块号 / 外存地址</text>
+      <text x="450" y="26" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">这一页现在在哪</text>
+      <rect x="16" y="44" width="1008" height="42" rx="6" style="fill:color-mix(in srgb, var(--teal) 5%, var(--surface));stroke:var(--line)"/>
+      <text x="66" y="70" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">页 0</text>
+      <rect x="110" y="53" width="58" height="24" rx="12" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="139" y="70" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">1</text>
+      <text x="230" y="70" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:700">块 3</text>
+      <rect x="450" y="52" width="200" height="26" rx="6" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.5;"/>
+      <text x="550" y="70" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">内存 · 块 3</text>
+      <rect x="16" y="94" width="1008" height="42" rx="6" style="fill:color-mix(in srgb, var(--muted) 4%, var(--surface));stroke:var(--line)"/>
+      <text x="66" y="120" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">页 1</text>
+      <rect x="110" y="103" width="58" height="24" rx="12" style="fill:color-mix(in srgb, var(--rose) 18%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="139" y="120" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--rose-ink);font-weight:800">0</text>
+      <text x="230" y="120" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:700">磁盘第 12 块</text>
+      <rect x="450" y="102" width="200" height="26" rx="6" style="fill:var(--surface);stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3;"/>
+      <text x="550" y="120" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:800">磁盘 · 还没进来</text>
+      <rect x="16" y="144" width="1008" height="42" rx="6" style="fill:color-mix(in srgb, var(--teal) 5%, var(--surface));stroke:var(--line)"/>
+      <text x="66" y="170" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">页 2</text>
+      <rect x="110" y="153" width="58" height="24" rx="12" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="139" y="170" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">1</text>
+      <text x="230" y="170" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:700">块 7</text>
+      <rect x="450" y="152" width="200" height="26" rx="6" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.5;"/>
+      <text x="550" y="170" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">内存 · 块 7</text>
+      <rect x="16" y="194" width="1008" height="42" rx="6" style="fill:color-mix(in srgb, var(--muted) 4%, var(--surface));stroke:var(--line)"/>
+      <text x="66" y="220" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">页 3</text>
+      <rect x="110" y="203" width="58" height="24" rx="12" style="fill:color-mix(in srgb, var(--rose) 18%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="139" y="220" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--rose-ink);font-weight:800">0</text>
+      <text x="230" y="220" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:700">磁盘第 15 块</text>
+      <rect x="450" y="202" width="200" height="26" rx="6" style="fill:var(--surface);stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3;"/>
+      <text x="550" y="220" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:800">磁盘 · 还没进来</text>
+      <text x="680" y="68" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">← 能直接访问</text>
+      <text x="680" y="118" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">← 一访问就缺页</text>
+    </svg>
+    <div class="figcap"><strong>「在不在内存」由状态位回答</strong>：状态位 = 0 的页，内存里根本没有它的副本 —— 所以第一次访问它一定会触发<b>缺页中断</b>。</div>
+  </div>
+
+  <div class="sec a">② 缺页发生时，CPU 和 OS 各干什么</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>这一步</th><th>谁做</th><th>做什么</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>① 发现</b></td><td><b>硬件</b></td><td>查页表，状态位 = 0 → 触发<b>缺页中断</b></td></tr>
+      <tr><td class="lv"><b>② 保存</b></td><td><b>硬件</b></td><td>保存现场，陷入 OS（这条指令<b>没有完成</b>）</td></tr>
+      <tr><td class="lv"><b>③ 调入</b></td><td><b>OS</b></td><td>内存有空块就直接读入；没有就<b>挑一页换出去</b>（置换算法）</td></tr>
+      <tr><td class="lv"><b>④ 改表</b></td><td><b>OS</b></td><td>把状态位置 1、填上新块号；换出的页若被改过，先写回磁盘</td></tr>
+      <tr><td class="lv"><b>⑤ 返回</b></td><td><b>OS</b></td><td>恢复现场，<b>把刚才那条指令重新执行一遍</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 虚拟内存能成立，靠的是「局部性原理」</b>：程序在一段时间内只访问一小片地址 ✓<br><b>② 三个特征</b>：<b>多次性</b>（分多次装入）、<b>对换性</b>（换进换出）、<b>虚拟性</b>（看起来比实际大）✓<br><em><b>③ 缺页是「指令没执行完」</b>，不是中断后继续下一条 —— 处理完要<b>重执当前指令</b> ✓<br><b>④ 状态位、访问位、修改位、外存地址</b>，是请求分页比基本分页多出来的四位信息 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 虚拟存储</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

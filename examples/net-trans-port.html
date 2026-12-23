@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 端口与套接字</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.bcards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px;}
+.bcards>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px 17px;}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;}
+.bhead i{font-style:normal;font-size:16px;font-weight:900;color:var(--ink);line-height:1.35;}
+.bhead b{flex:0 0 auto;font-size:13px;font-weight:900;padding:3px 10px;border-radius:999px;line-height:1.35;}
+.bcards span{font-size:14px;color:var(--ink-2);line-height:1.6;}
+.p1 b{background:color-mix(in srgb, var(--teal) 14%, var(--surface));color:var(--teal-ink);border:1px solid var(--teal);}
+.p2 b{background:color-mix(in srgb, var(--rose) 12%, var(--surface));color:var(--rose-ink);border:1px solid var(--rose);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+<div class="head">
+<div class="pill-row">
+<span class="pill">计算机网络</span>
+<span class="pill teal">传输层</span>
+<span class="pill ghost">核心知识点 · 端口</span>
+</div>
+<h1 class="title">端口：16 位、本地有效、TCP/UDP 各一套</h1>
+<p class="subtitle">一个 IP 只找得到主机，配上端口才找得到那个进程。</p>
+</div>
+
+<div class="essence">
+<span class="tag">一句话</span>
+<p>端口是传输层给<em>进程</em>编的号 —— 只在<em class="g">这台机器内部</em>有效，出了这台机器就只是一串数字。</p>
+</div>
+
+<div class="sec">① 65536 个号，分三段用</div>
+<div class="figure">
+<svg viewBox="0 0 1040 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="端口号分成三段：熟知端口 0 到 1023 共 1024 个，登记端口 1024 到 49151 共 48128 个，客户端端口 49152 到 65535 共 16384 个，三段加起来 65536 个。">
+<defs>
+<linearGradient id="pg-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.05"/></linearGradient>
+<linearGradient id="pg-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.14"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.04"/></linearGradient>
+<linearGradient id="pg-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity="0.14"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0.04"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="210" rx="16" style="fill:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke:var(--line);stroke-width:1.4"/>
+<rect x="44" y="54" width="296" height="152" rx="14" style="fill:url(#pg-b);stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.4"/>
+<text x="68" y="94" text-anchor="start" style="font-family:var(--mono);font-size:26px;fill:,;font-weight:900">00</text>
+<text x="136" y="94" text-anchor="start" style="font-family:var(--font);font-size:16px;fill:,;font-weight:900">熟知端口</text>
+<text x="68" y="136" text-anchor="start" style="font-family:var(--mono);font-size:19px;fill:,;font-weight:900">0 – 1023</text>
+<text x="68" y="168" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">IANA 统一下发，只给最常用的服务</text>
+<text x="68" y="192" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">客户端和服务端都爱用这一段</text>
+<rect x="372" y="54" width="296" height="152" rx="14" style="fill:url(#pg-a);stroke:color-mix(in srgb, var(--amber) 42%, transparent);stroke-width:1.4"/>
+<text x="396" y="94" text-anchor="start" style="font-family:var(--mono);font-size:26px;fill:,;font-weight:900">01</text>
+<text x="464" y="94" text-anchor="start" style="font-family:var(--font);font-size:16px;fill:,;font-weight:900">登记端口</text>
+<text x="396" y="136" text-anchor="start" style="font-family:var(--mono);font-size:19px;fill:,;font-weight:900">1024 – 49151</text>
+<text x="396" y="168" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">服务自己挑，挑完要去 IANA 登记</text>
+<text x="396" y="192" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">避免和别人的端口撞号</text>
+<rect x="700" y="54" width="296" height="152" rx="14" style="fill:url(#pg-t);stroke:color-mix(in srgb, var(--teal) 42%, transparent);stroke-width:1.4"/>
+<text x="724" y="94" text-anchor="start" style="font-family:var(--mono);font-size:26px;fill:,;font-weight:900">02</text>
+<text x="792" y="94" text-anchor="start" style="font-family:var(--font);font-size:16px;fill:,;font-weight:900">客户端端口</text>
+<text x="724" y="136" text-anchor="start" style="font-family:var(--mono);font-size:19px;fill:,;font-weight:900">49152 – 65535</text>
+<text x="724" y="168" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">客户进程运行时临时分配的</text>
+<text x="724" y="192" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">通信完就收回，下个客户接着用</text>
+</svg>
+<div class="figcap">三段加起来正好 65536 个：<b>1024 + 48128 + 16384</b>。范围不用死记，记住<b>熟知端口到 1023 为止</b>就够了 —— 再往上是给服务自己申请和客户端临时用的。</div>
+</div>
+
+<div class="sec t">② 两个最容易错的点</div>
+<div class="bcards">
+<div class="p1"><div class="bhead"><i>端口号只在本机有意义</i><b>只管本机</b></div><span>同一台机器上端口号不重复；不同主机上的同一个号彼此毫无关系，谁也不认识谁。</span></div>
+<div class="p2"><div class="bhead"><i>TCP 和 UDP 各有一套</i><b>互不干扰</b></div><span>两套端口号完全独立，同一台主机可以同时开着 TCP 80 和 UDP 80，互不占位。</span></div>
+</div>
+
+<div class="sec a">③ 主机 + 端口 = 套接字</div>
+<div class="figure">
+<svg viewBox="0 0 1040 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="套接字由 IP 地址和端口号拼成。IP 地址 192.168.1.7 找到主机，端口 80 找到进程，中间用冒号拼接。">
+<rect x="20" y="20" width="1000" height="170" rx="16" style="fill:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke:var(--line);stroke-width:1.4"/>
+<rect x="60" y="56" width="300" height="72" rx="12" style="fill:url(#pg-b);stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.4"/>
+<text x="210" y="102" text-anchor="middle" style="font-family:var(--mono);font-size:24px;fill:var(--brand-ink);font-weight:900">192.168.1.7</text>
+<text x="384" y="102" text-anchor="middle" style="font-family:var(--mono);font-size:26px;fill:var(--ink);font-weight:900">:</text>
+<rect x="404" y="56" width="180" height="72" rx="12" style="fill:url(#pg-t);stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.4"/>
+<text x="494" y="102" text-anchor="middle" style="font-family:var(--mono);font-size:24px;fill:var(--teal-ink);font-weight:900">80</text>
+<path d="M 210 134 V 152" style="fill:none;stroke:var(--brand);stroke-width:1.4;stroke-dasharray:3 3"/>
+<text x="210" y="172" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--brand-ink);font-weight:800">网络层靠它找到主机</text>
+<path d="M 494 134 V 152" style="fill:none;stroke:var(--teal);stroke-width:1.4;stroke-dasharray:3 3"/>
+<text x="494" y="172" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">传输层靠它找到进程</text>
+<text x="624" y="94" text-anchor="start" style="font-family:var(--font);font-size:18px;fill:var(--ink);font-weight:900">= 套接字 Socket</text>
+<text x="624" y="122" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">互联网上唯一确定一个通信端点</text>
+</svg>
+<div class="figcap">IP 定主机、端口定进程，中间那个冒号是<b>拼接</b>的意思。所以「一个进程」在网络里的完整名字就是 <b>IP:端口</b> —— 端口号会重复，但拼上 IP 就不会重复了。</div>
+</div>
+
+<div class="strip">
+<span class="label">三个数</span>
+<span class="sep"></span>
+<span class="item">端口号长度 <b>16 位</b></span>
+<span class="sep"></span>
+<span class="item">一共 <b>65536</b> 个</span>
+<span class="sep"></span>
+<span class="item">熟知段 <b>0 – 1023</b></span>
+</div>
+
+<div class="foot">
+<span>计算机网络 · 传输层 · 端口与套接字</span>
+<span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

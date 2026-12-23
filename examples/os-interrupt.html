@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 中断处理全流程</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">操作系统概述 · 中断和异常</span>
+      <span class="pill ghost">核心知识点 · 中断处理全流程</span>
+    </div>
+    <h1 class="title">中断处理全流程：硬件三步打底，软件七步分三段</h1>
+    <p class="subtitle">十步走完一次中断 —— 前 <strong>3 步由硬件自动完成</strong>（俗称“中断隐指令”），后 <strong>7 步是中断服务程序</strong>，又分成 <strong>先行段 / 本体段 / 恢复阶段</strong>。</p>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">① 从头到尾一条流程</div>
+    <div class="figure">
+    <svg viewBox="0 0 500 784" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="中断处理流程图：箭头只在框内和框与框之间的缝里走，不穿过任何边框。上面是硬件自动完成的中断隐指令框，含关中断、保存断点即 PC 和 PSW、引出中断服务程序三步；下面是中断服务程序软件框，里面套三个虚线小框，段名骑在各自上边框上——先行段准备阶段含保存现场和旧屏蔽字、设置新屏蔽字、开中断；本体段含执行中断服务程序；恢复阶段含关中断、恢复现场和旧屏蔽字、开中断并中断返回">
+      <rect x="8" y="14" width="484" height="200" rx="16" style="fill:color-mix(in srgb, var(--brand) 5%, var(--surface));stroke:color-mix(in srgb, var(--brand) 42%, transparent);stroke-width:1.8"/>
+      <text class="zone-t" x="28" y="40">硬 件 自 动 完 成 · 中 断 隐 指 令</text>
+      <rect x="100" y="56" width="300" height="36" rx="10" style="fill:color-mix(in srgb, var(--brand) 15%, var(--surface));stroke:color-mix(in srgb, var(--brand) 55%, transparent);stroke-width:1.4"/>
+      <text class="bt" x="250" y="80" text-anchor="middle">① 关中断</text>
+      <rect x="100" y="108" width="300" height="36" rx="10" style="fill:color-mix(in srgb, var(--brand) 15%, var(--surface));stroke:color-mix(in srgb, var(--brand) 55%, transparent);stroke-width:1.4"/>
+      <text class="bt" x="250" y="132" text-anchor="middle">② 保存断点（PC、PSW）</text>
+      <rect x="100" y="160" width="300" height="36" rx="10" style="fill:color-mix(in srgb, var(--brand) 15%, var(--surface));stroke:color-mix(in srgb, var(--brand) 55%, transparent);stroke-width:1.4"/>
+      <text class="bt" x="250" y="184" text-anchor="middle">③ 引出中断服务程序</text>
+      <path d="M 250 92 V 102" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="250,108 244,98 256,98" style="fill:var(--muted)"/>
+      <path d="M 250 144 V 154" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="250,160 244,150 256,150" style="fill:var(--muted)"/>
+      <path d="M 250 214 V 224" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="250,230 244,220 256,220" style="fill:var(--muted)"/>
+      <rect x="8" y="230" width="484" height="538" rx="16" style="fill:color-mix(in srgb, var(--teal) 5%, var(--surface));stroke:color-mix(in srgb, var(--teal) 42%, transparent);stroke-width:1.8"/>
+      <text class="zone-t" x="28" y="256">中 断 服 务 程 序 · 软 件</text>
+      <rect x="24" y="272" width="452" height="184" rx="12" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 48%, transparent);stroke-width:1.6;stroke-dasharray:6 4"/>
+      <rect x="36" y="262" width="142" height="20" rx="5" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface))"/>
+      <text class="mid" x="44" y="277" style="fill:var(--teal-ink)">先行段（准备阶段）</text>
+      <rect x="100" y="296" width="300" height="36" rx="10" style="fill:color-mix(in srgb, var(--teal) 15%, var(--surface));stroke:color-mix(in srgb, var(--teal) 55%, transparent);stroke-width:1.4"/>
+      <text class="bt" x="250" y="320" text-anchor="middle">④ 保存现场和旧屏蔽字</text>
+      <rect x="100" y="348" width="300" height="36" rx="10" style="fill:color-mix(in srgb, var(--teal) 15%, var(--surface));stroke:color-mix(in srgb, var(--teal) 55%, transparent);stroke-width:1.4"/>
+      <text class="bt" x="250" y="372" text-anchor="middle">⑤ 设置新屏蔽字</text>
+      <rect x="100" y="400" width="300" height="36" rx="10" style="fill:color-mix(in srgb, var(--teal) 15%, var(--surface));stroke:color-mix(in srgb, var(--teal) 55%, transparent);stroke-width:1.4"/>
+      <text class="bt" x="250" y="424" text-anchor="middle">⑥ 开中断</text>
+      <path d="M 250 332 V 342" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="250,348 244,338 256,338" style="fill:var(--muted)"/>
+      <path d="M 250 384 V 394" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="250,400 244,390 256,390" style="fill:var(--muted)"/>
+      <path d="M 250 456 V 466" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="250,472 244,462 256,462" style="fill:var(--muted)"/>
+      <rect x="24" y="472" width="452" height="80" rx="12" style="fill:color-mix(in srgb, var(--amber) 4%, var(--surface));stroke:color-mix(in srgb, var(--amber) 48%, transparent);stroke-width:1.6;stroke-dasharray:6 4"/>
+      <rect x="36" y="462" width="60" height="20" rx="5" style="fill:color-mix(in srgb, var(--amber) 4%, var(--surface))"/>
+      <text class="mid" x="44" y="477" style="fill:var(--amber-ink)">本体段</text>
+      <rect x="100" y="494" width="300" height="36" rx="10" style="fill:color-mix(in srgb, var(--teal) 15%, var(--surface));stroke:color-mix(in srgb, var(--teal) 55%, transparent);stroke-width:1.4"/>
+      <text class="bt" x="250" y="518" text-anchor="middle">⑦ 执行中断服务程序</text>
+      <path d="M 250 552 V 562" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="250,568 244,558 256,558" style="fill:var(--muted)"/>
+      <rect x="24" y="568" width="452" height="184" rx="12" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 48%, transparent);stroke-width:1.6;stroke-dasharray:6 4"/>
+      <rect x="36" y="558" width="74" height="20" rx="5" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface))"/>
+      <text class="mid" x="44" y="573" style="fill:var(--teal-ink)">恢复阶段</text>
+      <rect x="100" y="592" width="300" height="36" rx="10" style="fill:color-mix(in srgb, var(--teal) 15%, var(--surface));stroke:color-mix(in srgb, var(--teal) 55%, transparent);stroke-width:1.4"/>
+      <text class="bt" x="250" y="616" text-anchor="middle">⑧ 关中断</text>
+      <rect x="100" y="644" width="300" height="36" rx="10" style="fill:color-mix(in srgb, var(--teal) 15%, var(--surface));stroke:color-mix(in srgb, var(--teal) 55%, transparent);stroke-width:1.4"/>
+      <text class="bt" x="250" y="668" text-anchor="middle">⑨ 恢复现场和旧屏蔽字</text>
+      <rect x="100" y="696" width="300" height="36" rx="10" style="fill:color-mix(in srgb, var(--teal) 15%, var(--surface));stroke:color-mix(in srgb, var(--teal) 55%, transparent);stroke-width:1.4"/>
+      <text class="bt" x="250" y="720" text-anchor="middle">⑩ 开中断、中断返回</text>
+      <path d="M 250 628 V 638" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="250,644 244,634 256,634" style="fill:var(--muted)"/>
+      <path d="M 250 680 V 690" style="fill:none;stroke:var(--muted);stroke-width:2"/>
+      <polygon points="250,696 244,686 256,686" style="fill:var(--muted)"/>
+    </svg>
+    <div class="figcap">大写框分<strong>硬件 / 软件</strong>两段，软件里再用虚线小框切成<strong>先行段 → 本体段 → 恢复阶段</strong>；段名骑在框边上，框内只放节点。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">② 这条链被切成两段</div>
+    <div class="three stack">
+      <div class="who tag">
+        <h4>硬件三步：中断隐指令</h4>
+        <div class="src">① ② ③</div>
+        <p>关中断 · <strong>保存断点和 PSW</strong> · 引出中断服务程序 —— 由 CPU 在<strong>中断响应周期</strong>里自动做完，不占任何一条指令。</p>
+        <p>为什么 PSW 必须硬件存：硬件马上就要<strong>改写</strong>它（切内核态、关中断），不先存下来，用户态的信息当场就丢了。</p>
+      </div>
+      <div class="who idx">
+        <h4>软件七步：又分三段</h4>
+        <div class="src">④ ~ ⑩</div>
+        <p><strong>先行段</strong>：保存现场和旧屏蔽字 → 设置新屏蔽字 → 开中断。<br><strong>本体段</strong>：真正干活。<br><strong>恢复阶段</strong>：关中断 → 恢复现场和旧屏蔽字 → 开中断、中断返回。</p>
+        <p>服务程序存的是<strong>通用寄存器和旧屏蔽字</strong> —— 硬件不管这些。</p>
+      </div>
+    </div>
+    <div class="sec a">③ 另外两处容易错</div>
+    <div class="vflow">
+      <div class="vstep b"><span class="n">1</span><div class="bd"><span class="h">“中断隐指令”不是一条指令</span><span class="d">它是<strong>中断响应周期里由硬件顺手做完的一串操作</strong> —— 程序员写不出它，指令系统里也查不到它。</span><span class="left">所以“执行了中断隐指令”只是习惯说法，别去翻它的机器码。</span></div></div>
+      <div class="vstep t"><span class="n">2</span><div class="bd"><span class="h">先设新屏蔽字，再开中断</span><span class="d">先<strong>设置新屏蔽字</strong>、改变优先级次序，然后再<strong>开中断</strong> —— 这两句的先后不能反，反了就等于用旧优先级去处理新中断。</span><span class="left">它是实现<strong>多重中断</strong>的必要环节：开中断之后，更高优先级的中断才能打断当前服务。</span></div></div>
+    </div>
+    <div class="tip"><span class="b">顺带一句 · 谁把它送回去</span><span>第 ⑩ 步用 <strong>IRET</strong> 返回，它把 <strong>PSW 和 PC 一起恢复</strong> —— 所以“回内核态还是用户态”也跟着一并复原了。</span></div>
+  </div>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 操作系统概述 · 中断和异常</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 进程间通信</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 进程间通信</span>
+      <span class="pill ghost">核心知识点 · IPC</span>
+    </div>
+    <h1 class="title">进程间通信：三条路走得通，全局变量走不通</h1>
+    <p class="subtitle">进程之间地址空间互相独立，全局变量帮不上忙；只能走共享内存 · 消息传递 · 管道这三条路。</p>
+  </div>
+
+  <div class="sec">① 四条路，一条是死路</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 418" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="进程间通信的四条路对比。第一条共享内存：进程 A 和进程 B 各自用双向箭头连到中间同一块共享存储区，最快。第二条消息传递：进程 A 用 send 把消息送进内核信箱，进程 B 用 receive 取走，最通用。第三条管道：进程 A 写进管道缓冲区，进程 B 从里面读，管道本质是文件。第四条全局变量：进程 A 的全局 x 和进程 B 的全局 x 之间被一条打叉的红线隔开，物理上是两块不同的内存，走不通">
+      <rect x="10" y="10" width="150" height="92" rx="12" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="85" y="62" text-anchor="middle" style="font-size:14px">共享内存 · 最快</text>
+      <rect x="190" y="28" width="140" height="56" rx="10" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="260" y="62" text-anchor="middle" style="font-size:14px">进程 A</text>
+      <rect x="470" y="28" width="270" height="56" rx="10" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="605" y="62" text-anchor="middle" style="font-size:14px">共享存储区</text>
+      <path d="M 336 56 H 462" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="462,56 453,50 453,62" style="fill:var(--muted)"/>
+      <polygon points="336,56 345,50 345,62" style="fill:var(--muted)"/>
+      <path d="M 748 56 H 874" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="874,56 865,50 865,62" style="fill:var(--muted)"/>
+      <polygon points="748,56 757,50 757,62" style="fill:var(--muted)"/>
+      <rect x="880" y="28" width="140" height="56" rx="10" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="950" y="62" text-anchor="middle" style="font-size:14px">进程 B</text>
+      <rect x="10" y="112" width="150" height="92" rx="12" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="85" y="164" text-anchor="middle" style="font-size:14px">消息传递 · 最通用</text>
+      <rect x="190" y="130" width="140" height="56" rx="10" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="260" y="164" text-anchor="middle" style="font-size:14px">进程 A</text>
+      <rect x="470" y="130" width="270" height="56" rx="10" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="605" y="164" text-anchor="middle" style="font-size:14px">内核 · 信箱</text>
+      <path d="M 336 158 H 462" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="462,158 453,152 453,164" style="fill:var(--muted)"/>
+      <path d="M 748 158 H 874" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="874,158 865,152 865,164" style="fill:var(--muted)"/>
+      <rect x="880" y="130" width="140" height="56" rx="10" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="950" y="164" text-anchor="middle" style="font-size:14px">进程 B</text>
+      <rect x="10" y="214" width="150" height="92" rx="12" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="85" y="266" text-anchor="middle" style="font-size:14px">管道 · 本质是文件</text>
+      <rect x="190" y="232" width="140" height="56" rx="10" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="260" y="266" text-anchor="middle" style="font-size:14px">进程 A</text>
+      <rect x="470" y="232" width="270" height="56" rx="10" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="605" y="266" text-anchor="middle" style="font-size:14px">管道缓冲区</text>
+      <path d="M 336 260 H 462" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="462,260 453,254 453,266" style="fill:var(--muted)"/>
+      <path d="M 748 260 H 874" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="874,260 865,254 865,266" style="fill:var(--muted)"/>
+      <rect x="880" y="232" width="140" height="56" rx="10" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="950" y="266" text-anchor="middle" style="font-size:14px">进程 B</text>
+      <rect x="10" y="316" width="150" height="92" rx="12" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="85" y="368" text-anchor="middle" style="font-size:14px">全局变量 · 走不通</text>
+      <rect x="190" y="334" width="140" height="56" rx="10" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="260" y="368" text-anchor="middle" style="font-size:14px">进程 A · 全局 x</text>
+      <path d="M 336 362 H 874" style="fill:none;stroke:var(--rose);stroke-width:2.2"/>
+      <polygon points="874,362 865,356 865,368" style="fill:var(--rose)"/>
+      <path d="M 595 351 L 617 373 M 617 351 L 595 373" style="fill:none;stroke:var(--rose);stroke-width:3.4"/>
+      <rect x="880" y="334" width="140" height="56" rx="10" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="950" y="368" text-anchor="middle" style="font-size:14px">进程 B · 全局 x</text>
+    </svg>
+    <div class="figcap">前三条都<strong>要经过内核</strong>（建立连接、发消息、读写管道都得系统调用）；只有<strong>共享内存</strong>建好之后，数据<strong>不再经过内核</strong>，所以它最快。</div>
+  </div>
+
+  <div class="sec a">② 三种正经方式对比</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>方式</th><th>怎么走</th><th>优点</th><th>缺点</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">共享内存</td><td>两个进程各自把<b>同一块存储区</b>挂到自己地址空间，直接读写</td><td><b>最快</b> —— 数据不经过内核</td><td>要<b>自己处理互斥同步</b></td></tr>
+        <tr><td class="lv">消息传递</td><td><code>send()</code> / <code>receive()</code>，数据<b>经过内核</b>（直接通信或信箱）</td><td><b>不用共享地址空间</b>，适合<b>分布式</b></td><td>每次都要<b>系统调用 + 数据拷贝</b>，慢</td></tr>
+        <tr><td class="lv">管道通信</td><td>写进程往<b>管道缓冲区</b>写，读进程从里面读</td><td><b>自动同步</b>（写满 / 读空自动阻塞）；<b>本质是文件</b></td><td><b>半双工</b>（双向得建两条）；匿名管道只给<b>有亲缘关系</b>的进程</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec r">③ 一条判据挑方式</div>
+  <div class="strip">
+    <span class="label">看需求挑</span>
+    <span class="sep"></span>
+    <span class="item">要<b>最快</b>、数据不经过内核 → <b>共享内存</b></span>
+    <span class="sep"></span>
+    <span class="item">要<b>跨机器 / 不想共享空间</b> → <b>消息传递</b></span>
+    <span class="sep"></span>
+    <span class="item">要<b>自动阻塞同步</b> → <b>管道</b>（本质是文件）</span>
+  </div>
+
+  <div class="tip rose"><span class="b">为什么全局变量不行</span><span>每个进程有<strong>独立的地址空间</strong>（独立的代码段、数据段）—— 两个进程里<strong>同名同类型的全局变量</strong>，在物理上是<strong>两块完全不同的内存</strong>，彼此没有任何联系。<br><strong>但要注意</strong>：<strong>同一个进程内的多个线程之间</strong>，全局变量<strong>是可以直接共享</strong>的（线程共享地址空间）。所以「全局变量」只在<strong>单进程内</strong>有效，<strong>跨进程就不成立</strong>。</span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 进程间通信</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 页面置换算法</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 虚拟存储</span>
+      <span class="pill ghost">核心知识点 · 置换算法</span>
+    </div>
+    <h1 class="title">页面置换算法：踢谁出去</h1>
+    <p class="subtitle">重点看 CLOCK —— 它是工程上真在用的那个，还带一个进化体 NRU。</p>
+  </div>
+
+  <div class="sec">① CLOCK：一根指针转圈扫，扫到谁就是谁</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 222" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CLOCK 算法的完整过程。左边是扫描结束后的环：新页 X 占在正上方、访问位 1，正右方页 B 访问位 0，正下方页 C 访问位 0，正左方页 D 访问位 0，一支指针指着页 B。右边是五步过程：一开始四页的访问位都是 1，第一步指针在 A、访问位清成 0、走向下一格；第二到第四步对 B、C、D 做同样的事；第五步回到 A，此时 A 是 0，于是淘汰 A、装入新页、访问位置 1、指针停到 B。最坏情况是四页全是 1，得扫完一整圈全部清 0。图下方注明指针永远往前转不回头">
+      <text x="20" y="20" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">扫完之后的样子</text>
+      <circle cx="186" cy="120" r="58" style="fill:none;stroke:var(--line-strong);stroke-width:1.6;stroke-dasharray:5 4"/>
+      <rect x="152" y="46" width="68" height="32" rx="7" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="186" y="61" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">X（新页）</text>
+      <text x="186" y="74" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--brand-ink);font-weight:800">访问位 1</text>
+      <rect x="210" y="104" width="68" height="32" rx="7" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="244" y="119" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">页 B</text>
+      <text x="244" y="132" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--teal-ink);font-weight:800">访问位 0</text>
+      <rect x="152" y="162" width="68" height="32" rx="7" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="186" y="177" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">页 C</text>
+      <text x="186" y="190" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--teal-ink);font-weight:800">访问位 0</text>
+      <rect x="94" y="104" width="68" height="32" rx="7" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="128" y="119" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">页 D</text>
+      <text x="128" y="132" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--teal-ink);font-weight:800">访问位 0</text>
+      <path d="M 300 78 L 279.5 93.7" style="fill:none;stroke:var(--rose);stroke-width:2"/><polygon points="270,101 276.5,89.7 282.6,97.7" style="fill:var(--rose)"/>
+      <text x="308" y="72" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">指针停在这</text>
+      <text x="20" y="212" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">指针只往前转、不回头 —— 这就是「时钟」这名字的来历</text>
+      <text x="424" y="20" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">假设四页的访问位一开始都是 1，现在要换进新页 X</text>
+      <text x="430" y="42" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">步</text>
+      <text x="472" y="42" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">指针</text>
+      <text x="540" y="42" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">访问位</text>
+      <text x="600" y="42" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">动作</text>
+      <rect x="424" y="52" width="596" height="24" rx="4" style="fill:transparent"/>
+      <text x="430" y="68" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:800">1</text>
+      <text x="472" y="68" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:800">A</text>
+      <text x="540" y="68" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:800">1 → 0</text>
+      <text x="600" y="68" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">访问位是 1，先清成 0，指针走下一格</text>
+      <rect x="424" y="80" width="596" height="24" rx="4" style="fill:transparent"/>
+      <text x="430" y="96" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:800">2</text>
+      <text x="472" y="96" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:800">B</text>
+      <text x="540" y="96" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:800">1 → 0</text>
+      <text x="600" y="96" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">同上，清 0 走人</text>
+      <rect x="424" y="108" width="596" height="24" rx="4" style="fill:transparent"/>
+      <text x="430" y="124" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:800">3</text>
+      <text x="472" y="124" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:800">C</text>
+      <text x="540" y="124" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:800">1 → 0</text>
+      <text x="600" y="124" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">同上，清 0 走人</text>
+      <rect x="424" y="136" width="596" height="24" rx="4" style="fill:transparent"/>
+      <text x="430" y="152" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:800">4</text>
+      <text x="472" y="152" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:800">D</text>
+      <text x="540" y="152" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:800">1 → 0</text>
+      <text x="600" y="152" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">同上，清 0 走人</text>
+      <rect x="424" y="164" width="596" height="24" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface))"/>
+      <text x="430" y="180" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--muted);font-weight:800">5</text>
+      <text x="472" y="180" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:800">A</text>
+      <text x="540" y="180" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9.5px;fill:var(--rose-ink);font-weight:800">0</text>
+      <text x="600" y="180" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">回到 A 是 0 → 淘汰 A 装入新页，访问位置 1，指针停到 B</text>
+      <text x="424" y="200" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">★ 最坏情况：四页全访问过 —— 得扫一整圈把它们全清 0，才轮得到淘汰</text>
+    </svg>
+    <div class="figcap"><strong>三件套</strong>：环形队列 + 每页一个<b>访问位</b> + 一根<b>指针</b>。它不记「什么时候用过」，只记「<b>自上次扫过之后有没有用过</b>」。</div>
+  </div>
+
+  <div class="sec a">② 进化体：改进型 CLOCK（NRU）</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 192" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="改进型 CLOCK 也叫 NRU，把修改位也算进来，四类页按优先级排成两行两列。第一行访问位等于 1：修改位 0 是刚访问过但没改，先置 0 再看；修改位 1 是刚访问过而且改过，最后才动。第二行访问位等于 0：修改位 0 是没访问也没改，最优先淘汰，踢它不用写磁盘；修改位 1 是没访问但改过，次优先淘汰，踢它要写回磁盘。右侧是扫描规则，最多扫四轮：第一轮找两个 0 的，路上遇到访问位 1 的顺手清 0；第二轮找没访问但脏的；第三第四轮才回到访问位 1 的那两类">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">改进型 CLOCK（也叫 NRU）：把「改没改过」也算上</text>
+      <text x="150" y="44" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">修改位 = 0（干净）</text>
+      <text x="424" y="44" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">修改位 = 1（脏）</text>
+      <text x="72" y="86" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">访问位 = 1</text>
+      <text x="72" y="156" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:800">访问位 = 0</text>
+      <rect x="150" y="54" width="248" height="58" rx="7" style="fill:color-mix(in srgb, var(--muted) 8%, var(--surface));stroke:var(--muted);stroke-width:1"/>
+      <text x="162" y="73" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--muted);font-weight:800">(1, 0)</text>
+      <text x="386" y="73" text-anchor="end" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:800">先置 0，再看一圈</text>
+      <text x="162" y="91" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">刚访问过、没改 —— 还有用，别急踢</text>
+      <text x="162" y="105" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--faint);font-weight:700">→ 这一轮不动它</text>
+      <rect x="424" y="54" width="248" height="58" rx="7" style="fill:color-mix(in srgb, var(--muted) 8%, var(--surface));stroke:var(--muted);stroke-width:1"/>
+      <text x="436" y="73" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--muted);font-weight:800">(1, 1)</text>
+      <text x="660" y="73" text-anchor="end" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:800">先置 0，最后才动</text>
+      <text x="436" y="91" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">刚访问过、而且改过 —— 踢它最亏</text>
+      <text x="436" y="105" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--faint);font-weight:700">→ 这一轮不动它</text>
+      <rect x="150" y="128" width="248" height="58" rx="7" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="162" y="147" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--teal-ink);font-weight:800">(0, 0)</text>
+      <text x="386" y="147" text-anchor="end" style="font-family:var(--font);font-size:8.5px;fill:var(--teal-ink);font-weight:800">★ 最优先淘汰</text>
+      <text x="162" y="165" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">没访问、没改 —— 踢它不用写磁盘</text>
+      <text x="162" y="179" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--faint);font-weight:700">→ 优先从这两格里挑</text>
+      <rect x="424" y="128" width="248" height="58" rx="7" style="fill:color-mix(in srgb, var(--amber) 8%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+      <text x="436" y="147" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--amber-ink);font-weight:800">(0, 1)</text>
+      <text x="660" y="147" text-anchor="end" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">★ 次优先淘汰</text>
+      <text x="436" y="165" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">没访问但改过 —— 踢它要写回磁盘</text>
+      <text x="436" y="179" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--faint);font-weight:700">→ 优先从这两格里挑</text>
+      <rect x="700" y="54" width="320" height="132" rx="8" style="fill:color-mix(in srgb, var(--brand) 6%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="716" y="74" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">扫描规则：最多扫 4 轮</text>
+      <text x="716" y="96" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:700">第 1 轮：找 (0,0)，见到就淘汰；</text>
+      <text x="716" y="113" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:700">　　　　路上遇到 (1,·) 顺手把访问位清 0</text>
+      <text x="716" y="130" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:700">第 2 轮：找 (0,1) —— 此时 (1,·) 已变 (0,·)</text>
+      <text x="716" y="147" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--ink-2);font-weight:700">第 3、4 轮：才回到 (1,0) → (1,1)</text>
+      <text x="716" y="164" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">好处：尽量挑干净页踢，少写磁盘</text>
+    </svg>
+    <div class="figcap"><strong>为什么只加一位就这么值</strong>：踢<b>脏页</b>要先把整块写回磁盘（毫秒级），踢<b>干净页</b>直接覆盖 —— NRU 就是优先挑干净的踢。</div>
+  </div>
+
+  <div class="sec t">③ 五种算法靠什么实现</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>算法</th><th>用什么数据结构</th><th>淘汰谁</th><th>开销</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>OPT</b></td><td>无（要<b>预知未来</b>）</td><td>未来最久不用的那页</td><td><b>实现不了</b>，只当理论下界</td></tr>
+      <tr><td class="lv"><b>FIFO</b></td><td><b>队列</b>：新的入队尾</td><td><b>队头</b>（最先进来的）</td><td><b>最低</b></td></tr>
+      <tr><td class="lv"><b>LRU</b></td><td><b>栈 / 双向链表</b>：访问就挪到栈顶</td><td><b>栈底</b>（最久没访问的）</td><td><b>最高</b></td></tr>
+      <tr><td class="lv"><b>CLOCK</b></td><td><b>环形队列 + 访问位 + 指针</b></td><td>指针扫到的第一个 <code>0</code></td><td><b>低</b></td></tr>
+      <tr><td class="lv"><b>改进型 CLOCK</b></td><td><b>环形队列 + 访问位 + 修改位</b></td><td>先 (0,0)，再 (0,1)</td><td>低（略高于 CLOCK）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">三个必须记住的点</span><span><b>① CLOCK = 环形队列 + 访问位 + 指针</b>，用一位近似 LRU；淘汰后指针停在下一格、新页访问位置 1 ✓<br><b>② 最坏要扫一整圈</b>（全都访问过，先全清 0 才轮得到淘汰）✓<br><em><b>③ 改进型 CLOCK（NRU）= 访问位 + 修改位</b>，优先踢 (0,0)，最多扫 4 轮；另外 <b>Belady 异常只有 FIFO 有</b> ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 虚拟存储</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

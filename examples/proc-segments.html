@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 进程的四段存储</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 进程与线程</span>
+      <span class="pill ghost">核心知识点 · 进程的组成</span>
+    </div>
+    <h1 class="title">进程的四段存储：PCB、正文段、堆段、栈段</h1>
+    <p class="subtitle">PCB 记进程是谁；正文段放定死的代码和常量；堆放 malloc；栈放用完就没的。</p>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">① 一个进程到底占了哪些地方</div>
+    <div class="figure">
+    <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="进程的存储布局。上半部分是内核区，里面是操作系统维护的 PCB 进程控制块，装着 PID、优先级、状态、程序计数器、寄存器现场和打开文件表。下半部分是用户地址空间，从高地址到低地址依次是数据栈段，向低地址方向长，放局部变量、实参和返回地址；数据堆段，向高地址方向长，放 malloc 动态分配的存储区；正文段，放二进制机器代码、常量和全局赋值变量">
+      <rect x="20" y="14" width="460" height="112" rx="12" style="fill:color-mix(in srgb, var(--brand) 5%, var(--surface));stroke:color-mix(in srgb, var(--brand) 36%, transparent);stroke-width:1.4"/>
+      <text class="zone-t" x="38" y="36">内 核 区 · 由操作系统维护</text>
+      <rect x="40" y="46" width="420" height="70" rx="10" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:color-mix(in srgb, var(--brand) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="72" text-anchor="middle" style="font-size:15px">PCB（进程控制块）</text>
+      <text class="bd" x="250" y="98" text-anchor="middle">PID · 优先级 · 状态 · PC · 寄存器现场 · 打开文件表</text>
+      <rect x="20" y="144" width="460" height="340" rx="12" style="fill:color-mix(in srgb, var(--teal) 5%, var(--surface));stroke:color-mix(in srgb, var(--teal) 36%, transparent);stroke-width:1.4"/>
+      <text class="zone-t" x="38" y="166">用 户 地 址 空 间 · 进程自己的</text>
+      <text class="bd" x="68" y="198" text-anchor="end" style="fill:var(--muted)">高地址</text>
+      <rect x="76" y="206" width="348" height="86" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:color-mix(in srgb, var(--teal) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="232" text-anchor="middle" style="font-size:15px">数据栈段 stack</text>
+      <text class="bd" x="250" y="254" text-anchor="middle">局部变量（含未赋值）· 实参 · 返回地址</text>
+      <text class="bd" x="250" y="274" text-anchor="middle" style="fill:var(--muted)">↓ 自动分配释放，向低地址方向长</text>
+      <rect x="76" y="302" width="348" height="80" rx="10" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:color-mix(in srgb, var(--amber) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="328" text-anchor="middle" style="font-size:15px">数据堆段 heap</text>
+      <text class="bd" x="250" y="350" text-anchor="middle">malloc / new 动态分配的存储区</text>
+      <text class="bd" x="250" y="370" text-anchor="middle" style="fill:var(--muted)">↑ 手动申请释放，向高地址方向长</text>
+      <rect x="76" y="392" width="348" height="86" rx="10" style="fill:color-mix(in srgb, var(--rose) 14%, var(--surface));stroke:color-mix(in srgb, var(--rose) 52%, transparent);stroke-width:1.6"/>
+      <text class="bt" x="250" y="418" text-anchor="middle" style="font-size:15px">正文段 text（代码 + 赋值数据段）</text>
+      <text class="bd" x="250" y="440" text-anchor="middle">二进制机器代码 · 常量（1995、"string"）</text>
+      <text class="bd" x="250" y="460" text-anchor="middle" style="fill:var(--muted)">全局赋值变量 · 编译时定死、只读、可共享</text>
+      <text class="bd" x="68" y="478" text-anchor="end" style="fill:var(--muted)">低地址</text>
+    </svg>
+    <div class="figcap">判据一句话：<strong>编译时就定死的进正文段，进函数出函数就没的进栈，自己 malloc 的进堆，描述进程本身的进 PCB。</strong></div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">② 四段分别是什么</div>
+    <div class="three stack">
+      <div class="who tag"><h4>PCB：进程的"户口本"</h4><div class="src">描述"这个进程是谁"</div>
+        <p>进程存在的<strong>唯一标志</strong>。装的是<strong>管理信息</strong>：<strong>PID</strong>、<strong>优先级</strong>、状态、PC、寄存器现场、内存指针、打开文件表 —— 在<strong>内核区</strong>，不属于进程的地址空间。</p></div>
+      <div class="who idx"><h4>正文段：定死的那些</h4><div class="src">编译时就确定，只读</div>
+        <p>放<strong>二进制机器代码</strong>、<strong>常量</strong>、<strong>全局赋值变量</strong>（代码 + 赋值数据段）。加载时装好，<strong>只读</strong>，多个进程跑同一程序可<strong>共享一份</strong>。</p></div>
+      <div class="who idx"><h4>数据堆段：自己 malloc 的</h4><div class="src">运行时才分配</div>
+        <p>放 <code>malloc()</code> / <code>new</code> <strong>动态申请</strong>的存储区。<strong>手动申请、手动释放</strong>，不释放就内存泄漏；向<strong>高地址</strong>方向长。</p></div>
+      <div class="who idx"><h4>数据栈段：用完就没的</h4><div class="src">函数一进一出就没了</div>
+        <p>放<strong>函数调用</strong>要的一切：<strong>局部变量（含未赋值的）</strong>、<strong>实参</strong>、<strong>返回地址</strong>、寄存器现场。<strong>自动分配释放</strong>，向<strong>低地址</strong>方向长。</p></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="sec a">③ 判据表：看到一个东西，往哪段放</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>内容</th><th>在哪一段</th><th>为什么</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">机器代码 · 常量（<code>1995</code>、<code>"string"</code>）</td><td class="cat rose">正文段</td><td>程序本体，编译时就定死、只读</td></tr>
+        <tr><td class="lv">全局<b>赋值</b>变量</td><td class="cat rose">正文段（赋值数据段）</td><td>编译时定死，加载即存在</td></tr>
+        <tr><td class="lv"><b>未赋值</b>的局部变量</td><td class="cat teal">栈段</td><td>函数被调用时才产生</td></tr>
+        <tr><td class="lv">函数<b>实参</b> · <b>返回地址</b></td><td class="cat teal">栈段</td><td>调用时压栈，返回时弹出</td></tr>
+        <tr><td class="lv"><code>malloc()</code> / <code>new</code> 要的</td><td class="cat amber">堆段</td><td>运行时手工申请，用完手工释放</td></tr>
+        <tr><td class="lv">进程的<b>优先级 / PID / 状态</b></td><td class="cat brand">PCB</td><td>描述进程本身，不是程序的数据</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 进程与线程</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 一个进程顺序，两个进程交错</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 同步互斥</span>
+      <span class="pill ghost">疑点补充 · 单行线</span>
+    </div>
+    <h1 class="title">一个进程顺序，两个进程交错</h1>
+    <p class="subtitle">单个 P1 内部确实是顺序的；但系统里有好几个 P1，各自停在不同行。</p>
+  </div>
+
+  <div class="tip teal"><span class="b">先承认：你的推理对了一半</span><span>在<b>一个</b> P1 实例内部，确实不会乱序 —— <b>「<code>++c1</code> 完就 <code>computer</code>，<code>computer</code> 完就 <code>--c1</code>」</b> ✓<br><b>所以如果系统里只有一个 P1，这台桥上确实永远只有一辆车</b> ✓ —— 你的结论在你那个前提下是<b>对的</b>。<br><em>问题只出在前提：<b>P1 不止一个实例</b>。</em></span></div>
+
+  <div class="sec">① 但 c1 这个变量的存在，本身就证明了不止一个 P1</div>
+  <p style="font-size:var(--fs-body);line-height:1.8;color:var(--ink-2);margin:0 0 10px"><code>c1</code> 只干一件事：<b>记「此刻有几个 P1 在 <code>computer(A)</code> 里」</b>。</p>
+  <p style="font-size:var(--fs-body);line-height:1.8;color:var(--ink-2);margin:0 0 10px">假如真的<b>只有一个</b> P1 实例 → <code>c1</code> 永远只在 <b>0 和 1</b> 之间跳 → 那 <code>if(++c1==1)</code> <b>每次都成立</b>、<code>if(--c1==0)</code> <b>每次也都成立</b> → <b>这三个 <code>if</code> 全是废的</b> ✗</p>
+  <p style="font-size:var(--fs-body);line-height:1.8;color:var(--ink-2);margin:0 0 16px">→ 所以 <code>P1()</code> 是<b>一类进程</b>的代码，有<b>多份副本</b>同时跑（和读者-写者里的 <code>reader()</code> 被 N 个读者执行是一样的）。</p>
+
+  <div class="sec a">② 真正发生的事：不是「一个走完另一个才来」，是「交错」</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两条时间线交错的示意图：上面一行是 P1-甲，依次执行进入阶段把 c1 加到 1 并抢到闸门 y、然后在 computer(A) 上开；下面一行是 P1-乙，它在甲还在 computer 里的时候就执行进入阶段，把 c1 加到 2，因为不是 1 所以不抢 y，然后也开上桥。所以桥上同时有两辆车，c1 等于 2。虚线标出乙进入的那一刻">
+      <path d="M 118 24 H 1006" style="fill:none;stroke:var(--ink-2);stroke-width:2"/><polygon points="1018,24 1006,18 1006,30" style="fill:var(--ink-2)"/>
+      <text x="20" y="29" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">时间</text>
+      <text x="20" y="80" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:800">P1-甲</text>
+      <rect x="130" y="56" width="210" height="40" rx="7" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="235" y="82" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">进入：++c1 → 1，抢到 y</text>
+      <rect x="360" y="56" width="350" height="40" rx="7" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="535" y="82" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--brand-ink);font-weight:800">computer(A)  甲在桥上……</text>
+      <rect x="730" y="56" width="190" height="40" rx="7" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="825" y="82" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">出去：--c1 → 1</text>
+      <text x="20" y="180" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:800">P1-乙</text>
+      <rect x="400" y="156" width="230" height="40" rx="7" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="515" y="182" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">进入：++c1 → 2，不抢 y</text>
+      <rect x="650" y="156" width="330" height="40" rx="7" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="815" y="182" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--brand-ink);font-weight:800">computer(A)  乙也上桥了</text>
+      <path d="M 400 46 V 210" style="fill:none;stroke:var(--rose);stroke-width:1.6;stroke-dasharray:5 4"/>
+      <text x="520" y="232" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">乙在「甲还没出来」的时候就把 ++c1 做完了 → c1 = 2 → 桥上是两辆车</text>
+    </svg>
+    <div class="figcap"><strong><code>y</code> 锁的是「方向」，不是「一辆车」</strong>：甲拿到 <code>y</code> 代表 <b>A 方向</b>拿到了通行权 —— 只要 A 方向还有人（<code>c1 &gt; 0</code>），闸门就不放。</div>
+  </div>
+
+  <div class="tip rose"><span class="b">所以「刚 ++ 完就 --」为什么不会发生</span><span><b><code>computer(A)</code> 要占一段时间</b>（车在桥上开），这段时间里 CPU 会去跑别的实例 —— <b>乙正是趁这段时间进来的</b> ✓<br><b><code>--c1</code> 是「每个人自己出桥时」才做的</b>：甲出 → 2 变 1（<b>不还</b> <code>y</code>）；乙出 → 1 变 0（<b>这时才 <code>V(y)</code></b>）✓<br><em>一句话：<b>「同一个进程顺序执行」和「多个进程交错执行」同时成立，不矛盾。</b></em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 同步互斥 · 疑点补充</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

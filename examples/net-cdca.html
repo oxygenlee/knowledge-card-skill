@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · CSMA/CD 与 CSMA/CA 的对比</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层</span>
+      <span class="pill ghost">核心知识点 · CD 与 CA 对比</span>
+    </div>
+    <h1 class="title">CSMA/CD 与 CSMA/CA 的对比</h1>
+    <p class="subtitle">同一个 CSMA 骨架，<b>有线能边发边听所以敢「检测」，无线听不见自己只能「避免」</b>。</p>
+  </div>
+
+  <div class="sec">① 五个维度，一眼对照</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>CSMA/CD（有线）</th><th>CSMA/CA（无线）</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>用在哪</b></td><td>以太网，共用一条总线</td><td>802.11，无线共享同一频段</td></tr>
+      <tr><td class="lv"><b>怎么知道撞了</b></td><td><b>边发边听</b>，当场听到就停</td><td><b>听不到</b>，只能靠<b>超时没 ACK</b></td></tr>
+      <tr><td class="lv"><b>要不要 ACK</b></td><td><b>不要</b>，没检测到冲突就算成功</td><td><b>必须</b>，每帧都要回 ACK</td></tr>
+      <tr><td class="lv"><b>撞了之后</b></td><td>停发 + 补 32~48 bit 干扰信号 + 退避</td><td>退避（目的是<b>事先别撞</b>）</td></tr>
+      <tr><td class="lv"><b>核心手段</b></td><td>冲突<b>检测</b> Detection</td><td>冲突<b>避免</b> Avoidance</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec a">② 为什么无线只能「避免」</div>
+  <div class="tip"><span class="b">听筒里全是自己的声音</span>无线发射的功率比要接收的信号<b>强好几个数量级</b>，一边发一边听的话，根本分不出有没有别人在撞。硬件做不到，才退而求其次：<b>发前先避开 + 事后用 ACK 确认</b>。</div>
+  <div class="tip amber"><span class="b">代价是什么</span>CA 要 <b>DIFS + 退避 + ACK</b> 三样开销，所以同样的带宽，<b>无线实际能跑到的速率比有线低</b>；换来的是在听不见彼此的环境里还能用。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · CSMA/CD 与 CSMA/CA 对比</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

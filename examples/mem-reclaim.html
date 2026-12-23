@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 动态分区的回收</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 动态分区</span>
+      <span class="pill ghost">核心知识点 · 回收与数据结构</span>
+    </div>
+    <h1 class="title">动态分区：回收时看邻居是谁</h1>
+    <p class="subtitle">回收一块内存时要看它上、下邻居是不是空闲 —— 四种情况，三种要合并。</p>
+  </div>
+
+  <div class="sec">① 回收的四种情况：只看上下邻居</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="动态分区回收内存的四种情况：第一种上邻空闲，回收区和上面的空闲块合并成一块；第二种下邻空闲，回收区和下面的空闲块合并；第三种上下都空闲，三块合并成一大块；第四种上下都不空闲，回收区自己单独成为一个新的空闲块，不合并">
+      <text x="24" y="24" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">① 上邻空闲</text>
+      <rect x="24" y="36" width="60" height="34" rx="4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <rect x="84" y="36" width="80" height="34" rx="4" style="fill:color-mix(in srgb, var(--rose) 20%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <path d="M 172 53 H 198" style="stroke:var(--ink-2);stroke-width:2"/><polygon points="208,53 198,47 198,59" style="fill:var(--ink-2)"/>
+      <rect x="214" y="36" width="120" height="34" rx="4" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="274" y="58" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">合成一块</text>
+      <text x="540" y="24" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">② 下邻空闲</text>
+      <rect x="540" y="36" width="80" height="34" rx="4" style="fill:color-mix(in srgb, var(--rose) 20%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <rect x="620" y="36" width="60" height="34" rx="4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 688 53 H 714" style="stroke:var(--ink-2);stroke-width:2"/><polygon points="724,53 714,47 714,59" style="fill:var(--ink-2)"/>
+      <rect x="730" y="36" width="120" height="34" rx="4" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="790" y="58" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">合成一块</text>
+      <text x="24" y="142" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">③ 上下都空闲</text>
+      <rect x="24" y="154" width="50" height="34" rx="4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <rect x="74" y="154" width="70" height="34" rx="4" style="fill:color-mix(in srgb, var(--rose) 20%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <rect x="144" y="154" width="55" height="34" rx="4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <path d="M 207 171 H 233" style="stroke:var(--ink-2);stroke-width:2"/><polygon points="243,171 233,165 233,177" style="fill:var(--ink-2)"/>
+      <rect x="249" y="154" width="120" height="34" rx="4" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="309" y="176" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">三块合一</text>
+      <text x="540" y="142" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">④ 上下都不空闲</text>
+      <rect x="540" y="154" width="50" height="34" rx="4" style="fill:color-mix(in srgb, var(--brand) 20%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <rect x="590" y="154" width="70" height="34" rx="4" style="fill:color-mix(in srgb, var(--rose) 20%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <rect x="660" y="154" width="50" height="34" rx="4" style="fill:color-mix(in srgb, var(--brand) 20%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <path d="M 718 171 H 744" style="stroke:var(--ink-2);stroke-width:2"/><polygon points="754,171 744,165 744,177" style="fill:var(--ink-2)"/>
+      <rect x="760" y="154" width="120" height="34" rx="4" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="820" y="176" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">单独成块</text>
+    </svg>
+    <div class="figcap"><strong>记一条规则就够了</strong>：回收时<b>先看上面、再看下面</b>，谁空闲就跟谁合并 —— 上下都空闲就<b>三块并成一块</b>，都不空闲就<b>自己单独成块</b>。</div>
+  </div>
+
+  <div class="sec a">② 空闲分区怎么管：两种数据结构</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>结构</th><th>存什么</th><th>怎么找</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>空闲分区表</b></td><td>每个空闲区的<b>起始地址</b>和<b>大小</b>，一行一个</td><td>按表<b>顺序查</b></td></tr>
+      <tr><td class="lv"><b>空闲分区链</b></td><td>把空闲区用<b>指针串起来</b>，每个节点带起止地址和大小</td><td><b>顺着链走</b>，插入删除方便</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="figcap" style="margin:-6px 0 16px">两种结构存的东西<b>一样</b>，区别只是<b>数组还是链表</b> —— 后面的四种分配算法，就是在这张表（或这条链）上<b>用不同规则挑一块</b>。</div>
+
+  <div class="tip rose"><span class="b">三个容易错的点</span><span><b>① 合并只和「空闲」邻居做</b> —— 上下邻居只要有一个是<b>已被占用</b>的，就不能合。<br><b>② 「上下都空闲」不是合成两块，是合成一块</b>：回收区本身也变成空闲了，三块并成一大块 ✓<br><em><b>③ 回收的本质是「把回收区标记为空闲」+「尽量合并」</b> —— 合并是为了<b>减少外部碎片</b>。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 动态分区</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

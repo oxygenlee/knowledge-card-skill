@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>点一个链接，八步走完</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/app-layer.css">
+<style>
+.tlx{position:relative;margin:0;padding-left:52px;}
+.tlx::before{content:"";position:absolute;left:17px;top:14px;bottom:26px;width:2px;
+  background:linear-gradient(180deg,var(--brand),var(--teal) 55%,var(--rose));opacity:.32;}
+.tlx .item{position:relative;padding:7px 0 11px;}
+.tlx .item em{position:absolute;left:-52px;top:5px;width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--mono);
+  font-size:14px;font-weight:900;background:var(--surface);border:1.4px solid var(--line-strong);color:var(--ink);}
+.tlx .item b{display:block;font-size:16px;font-weight:900;color:var(--ink);line-height:1.4;}
+.tlx .item span{display:block;font-size:14.5px;color:var(--ink-2);margin-top:1px;}
+.tlx .item.b em{border-color:var(--brand);color:var(--brand-ink);background:var(--brand-soft);}
+.tlx .item.t em{border-color:var(--teal);color:var(--teal-ink);background:var(--teal-soft);}
+.tlx .item.a em{border-color:var(--amber);color:var(--amber-ink);background:var(--amber-soft);}
+.tlx .item.c em{border-color:var(--rose);color:var(--rose-ink);background:var(--rose-soft);}
+.stack{display:flex;flex-direction:column;gap:10px;}
+.stack .ly{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brand);
+  border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;font-size:14.5px;color:var(--ink-2);line-height:1.45;}
+.stack .ly b{display:block;font-size:15.5px;font-weight:900;color:var(--ink);margin-bottom:2px;}
+.stack .ly.tra{border-left-color:var(--teal);} .stack .ly.tra b{color:var(--teal-ink);}
+.stack .ly.net{border-left-color:var(--amber);} .stack .ly.net b{color:var(--amber-ink);}
+.stack .ly.lnk{border-left-color:var(--rose);} .stack .ly.lnk b{color:var(--rose-ink);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill">应用层</span>
+      <span class="pill">6.5 万维网</span>
+    </div>
+    <h1 class="title">点一个链接，八步走完</h1>
+    <p class="subtitle">先解析域名、再建 TCP 连接、然后一问一答取文档，最后断开连接并渲染页面</p>
+  </div>
+
+  <div class="strip"><span class="label">一句话</span><span class="item"><b>8 步</b>从 DNS 到渲染</span><span class="sep"></span><span class="item"><b>80</b>默认端口</span><span class="sep"></span><span class="item"><b>1 次</b>每资源一次请求</span></div>
+
+
+  <div class="sec">① 从敲网址到看见页面</div>
+  <div class="cols w64">
+    <div class="tlx">
+    <div class="item b"><b>在地址栏敲下网址</b><span>用户动作</span><em>1</em></div>
+    <div class="item t"><b>把域名解析成 IP</b><span>DNS · UDP 53</span><em>2</em></div>
+    <div class="item b"><b>和服务器建 TCP 连接</b><span>TCP 三次握手 · 80</span><em>3</em></div>
+    <div class="item a"><b>发出 HTTP 请求</b><span>GET /index.html</span><em>4</em></div>
+    <div class="item a"><b>服务器回 HTTP 响应</b><span>200 OK + 网页内容</span><em>5</em></div>
+    <div class="item t"><b>释放 TCP 连接</b><span>四次挥手</span><em>6</em></div>
+    <div class="item c"><b>解析 HTML，再取引用的图片等</b><span>每个资源再来一轮</span><em>7</em></div>
+    <div class="item b"><b>把页面渲染给用户</b><span>浏览器自己的活</span><em>8</em></div>
+    </div>
+    <div class="stack">
+      <div class="ly app"><b>应用层</b>DHCP · DNS · HTTP</div>
+      <div class="ly tra"><b>传输层</b>UDP 53 · TCP 80</div>
+      <div class="ly net"><b>网络层</b>IP · ARP</div>
+      <div class="ly lnk"><b>链路层</b>以太网 MAC 帧</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 应用层 · HTTP 的操作过程</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

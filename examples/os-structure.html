@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 操作系统的四种结构</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">操作系统概述 · 操作系统结构</span>
+      <span class="pill ghost">核心知识点 · 四种体系结构</span>
+    </div>
+    <h1 class="title">OS 的四种结构：分层、模块化、宏内核、微内核</h1>
+    <p class="subtitle">前两种是<strong>怎么组织</strong>，后两种是<strong>功能放哪</strong> —— 一条主线：<strong>放进内核态 = 快但脆，放到用户态 = 稳但慢</strong>。</p>
+  </div>
+
+  <div class="sec">① 四种结构长什么样</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="操作系统四种结构的示意图，从左到右四格：分层结构四层叠起来、只允许往下调，左侧一条向下箭头；模块化四个方框互相双向连接，可以任意互相调用；宏内核一个大框里塞满进程、内存、文件、驱动，全在内核态；微内核上面用户态放文件、驱动、网络，下面内核态只留调度、进程间通信和中断处理">
+      <rect x="8" y="8" width="240" height="300" rx="12" style="fill:color-mix(in srgb, var(--brand) 4%, var(--surface));stroke:color-mix(in srgb, var(--brand) 32%, transparent);stroke-width:1.4"/>
+      <text class="mid" x="128" y="38" text-anchor="middle">分层结构</text>
+      <rect x="52" y="65" width="152" height="42" rx="7" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.2"/>
+      <rect x="52" y="125" width="152" height="42" rx="7" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.2"/>
+      <rect x="52" y="185" width="152" height="42" rx="7" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.2"/>
+      <rect x="52" y="245" width="152" height="42" rx="7" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.2"/>
+      <path d="M 34 79 V 273" style="fill:none;stroke:var(--muted);stroke-width:2.4"/>
+      <polygon points="34,283 27,269 41,269" style="fill:var(--muted)"/>
+      <rect x="268" y="8" width="240" height="300" rx="12" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 32%, transparent);stroke-width:1.4"/>
+      <text class="mid" x="388" y="38" text-anchor="middle">模块化</text>
+      <rect x="280" y="76" width="96" height="84" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.2"/>
+      <rect x="400" y="76" width="96" height="84" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.2"/>
+      <rect x="280" y="192" width="96" height="84" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.2"/>
+      <rect x="400" y="192" width="96" height="84" rx="9" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.2"/>
+      <path d="M 379 118 H 397 M 379 234 H 397 M 328 163 V 189 M 448 163 V 189" style="fill:none;stroke:var(--muted);stroke-width:1.8"/>
+      <polygon points="387,118 379,112 379,124" style="fill:var(--muted)"/>
+      <polygon points="389,118 397,124 397,112" style="fill:var(--muted)"/>
+      <polygon points="387,234 379,228 379,240" style="fill:var(--muted)"/>
+      <polygon points="389,234 397,240 397,228" style="fill:var(--muted)"/>
+      <polygon points="328,171 322,163 334,163" style="fill:var(--muted)"/>
+      <polygon points="328,181 334,189 322,189" style="fill:var(--muted)"/>
+      <polygon points="448,171 442,163 454,163" style="fill:var(--muted)"/>
+      <polygon points="448,181 454,189 442,189" style="fill:var(--muted)"/>
+      <rect x="528" y="8" width="240" height="300" rx="12" style="fill:color-mix(in srgb, var(--brand) 4%, var(--surface));stroke:color-mix(in srgb, var(--brand) 32%, transparent);stroke-width:1.4"/>
+      <text class="mid" x="648" y="38" text-anchor="middle">宏内核（大内核）</text>
+      <rect x="560" y="76" width="176" height="200" rx="12" style="fill:color-mix(in srgb, var(--brand) 13%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+      <rect x="567" y="111" width="74" height="52" rx="9" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:color-mix(in srgb, var(--brand) 50%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="604" y="142" text-anchor="middle" style="font-size:14px;fill:var(--ink-2);font-weight:800">进程</text>
+      <rect x="655" y="111" width="74" height="52" rx="9" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:color-mix(in srgb, var(--brand) 50%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="692" y="142" text-anchor="middle" style="font-size:14px;fill:var(--ink-2);font-weight:800">内存</text>
+      <rect x="567" y="189" width="74" height="52" rx="9" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:color-mix(in srgb, var(--brand) 50%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="604" y="220" text-anchor="middle" style="font-size:14px;fill:var(--ink-2);font-weight:800">文件</text>
+      <rect x="655" y="189" width="74" height="52" rx="9" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:color-mix(in srgb, var(--brand) 50%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="692" y="220" text-anchor="middle" style="font-size:14px;fill:var(--ink-2);font-weight:800">驱动</text>
+      <rect x="788" y="8" width="240" height="300" rx="12" style="fill:color-mix(in srgb, var(--teal) 4%, var(--surface));stroke:color-mix(in srgb, var(--teal) 32%, transparent);stroke-width:1.4"/>
+      <text class="mid" x="908" y="38" text-anchor="middle">微内核</text>
+      <rect x="806" y="75" width="204" height="94" rx="10" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text class="zone-t" x="818" y="95">用 户 态</text>
+      <rect x="813" y="119" width="58" height="34" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:color-mix(in srgb, var(--teal) 50%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="842" y="141" text-anchor="middle" style="font-size:13px;fill:var(--ink-2);font-weight:800">文件</text>
+      <rect x="879" y="119" width="58" height="34" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:color-mix(in srgb, var(--teal) 50%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="908" y="141" text-anchor="middle" style="font-size:13px;fill:var(--ink-2);font-weight:800">驱动</text>
+      <rect x="945" y="119" width="58" height="34" rx="9" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:color-mix(in srgb, var(--teal) 50%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="974" y="141" text-anchor="middle" style="font-size:13px;fill:var(--ink-2);font-weight:800">网络</text>
+      <rect x="806" y="183" width="204" height="94" rx="10" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+      <text class="zone-t" x="818" y="203">内 核 态</text>
+      <rect x="813" y="227" width="58" height="34" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:color-mix(in srgb, var(--amber) 50%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="842" y="249" text-anchor="middle" style="font-size:13px;fill:var(--ink-2);font-weight:800">调度</text>
+      <rect x="879" y="227" width="58" height="34" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:color-mix(in srgb, var(--amber) 50%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="908" y="249" text-anchor="middle" style="font-size:13px;fill:var(--ink-2);font-weight:800">IPC</text>
+      <rect x="945" y="227" width="58" height="34" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:color-mix(in srgb, var(--amber) 50%, transparent);stroke-width:1.2"/>
+      <text class="bd" x="974" y="249" text-anchor="middle" style="font-size:13px;fill:var(--ink-2);font-weight:800">中断</text>
+    </svg>
+    <div class="figcap">微内核那张最关键 —— <strong>上半截的功能全在用户态跑</strong>，内核里只剩三样。</div>
+  </div>
+
+  <div class="sec a">② 四种结构逐个比：特点 · 优点 · 缺点</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>结构</th><th>特点（怎么组织的）</th><th>优点</th><th>缺点</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">分层结构</td><td>分成若干层，第 n 层<b>只能调第 n−1 层</b>，不能跨层</td><td>结构清晰、便于<b>自底向上</b>逐层调试与验证</td><td><b>层层传递、效率低</b>；层次怎么划很难定</td></tr>
+        <tr><td class="lv">模块化</td><td>按功能切模块，模块之间<b>可互相调用</b>，不分上下级</td><td>便于<b>增删改</b>、灵活性高，模块可并行开发</td><td>接口约束不严，<b>可靠性难保证</b>、难查错</td></tr>
+        <tr><td class="lv">宏内核（大内核）</td><td>进程 / 内存 / 文件 / 驱动<b>全在内核态</b>，拧成一个整体</td><td>模块间<b>直接函数调用</b>，不用来回切态，<b>性能好</b></td><td>内核庞大<b>难维护</b>；一个模块崩了<b>全系统崩</b></td></tr>
+        <tr><td class="lv">微内核</td><td>内核只留最必需的，其余<b>全搬去用户态</b>当服务器进程</td><td><b>可靠、可扩展、可移植</b>；一个服务崩了不牵连内核</td><td>频繁切态 + 消息传递，<b>性能差</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec r">③ 一条判据：题目在说哪一种</div>
+  <div class="strip">
+    <span class="label">看功能放哪</span>
+    <span class="sep"></span>
+    <span class="item"><b>全在内核态</b> → 宏内核（快但脆）</span>
+    <span class="sep"></span>
+    <span class="item">只留最小集、其余搬<b>用户态</b> → 微内核（稳但慢）</span>
+    <span class="sep"></span>
+    <span class="item"><b>严格上下级</b> = 分层；<b>随便互调</b> = 模块化</span>
+  </div>
+
+  <div class="tip amber"><span class="b">考试最爱问的那一句</span><span><b>微内核</b>里，操作系统的<b>大部分功能都在用户态</b>跑，内核只剩<b>进程调度 · 进程间通信 IPC · 中断处理 · 低级存储管理</b>这几样；它的<b>缺点就是性能</b>（态切换 + 消息传递的开销）。<br><em>另有更冷门的「外核」结构：只负责资源保护，把管理权下放给用户程序自己，配合库 OS 使用，考得很少。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 操作系统概述 · 操作系统结构</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

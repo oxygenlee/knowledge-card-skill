@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 连续分配的三种方式</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 连续分配</span>
+      <span class="pill ghost">核心知识点 · 三种连续分配</span>
+    </div>
+    <h1 class="title">连续分配：三种方式，两种碎片</h1>
+    <p class="subtitle">内部碎片看「块里剩多少」，外部碎片看「块之间剩多少」。</p>
+  </div>
+
+  <div class="sec">① 三条内存条：橙色粗框就是一个「块」</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 292" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三条内存条对比，统一用橙色粗框表示一个已经分出去的块。第一条单一连续：系统区之后是一整块，块里程序 A 占橙色那格，淡青那格表示没装满，属于内部碎片。第二条固定分区：用户区切成两个块，各自两格，每块里淡蓝的那格是没装满的内部碎片。第三条动态分区：三块都正好装满（全橙），块与块之间夹着两块红色小空闲，都太小谁都要不起，属于外部碎片。图例：橙色粗框代表一个块，橙是程序占用，淡蓝是块内没装满（内部碎片），红色是块间太小（外部碎片）">
+      <text x="20" y="62" text-anchor="start" style="font-family:var(--font);font-size:13.5px;fill:var(--ink-2);font-weight:800">① 单一连续</text>
+      <rect x="200" y="30" width="104" height="52" rx="6" style="fill:color-mix(in srgb, var(--muted) 14%, var(--surface));stroke:var(--muted);stroke-width:1.5"/>
+      <text x="252" y="62" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--muted);font-weight:800">系统区</text>
+      <rect x="316" y="30" width="644" height="52" rx="6" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.4"/>
+      <text x="428" y="62" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">A 60K</text>
+      <rect x="706" y="32" width="254" height="48" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface))"/>
+      <text x="833" y="62" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">空 40K</text>
+      <text x="20" y="140" text-anchor="start" style="font-family:var(--font);font-size:13.5px;fill:var(--ink-2);font-weight:800">② 固定分区</text>
+      <rect x="200" y="108" width="250" height="52" rx="6" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.4"/>
+      <text x="265" y="140" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">A 4K</text>
+      <rect x="330" y="110" width="120" height="48" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface))"/>
+      <text x="390" y="140" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">空 4K</text>
+      <rect x="462" y="108" width="498" height="52" rx="6" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.4"/>
+      <text x="577" y="140" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">B 8K</text>
+      <rect x="692" y="110" width="268" height="48" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface))"/>
+      <text x="826" y="140" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">空 8K</text>
+      <text x="20" y="218" text-anchor="start" style="font-family:var(--font);font-size:13.5px;fill:var(--ink-2);font-weight:800">③ 动态分区</text>
+      <rect x="200" y="186" width="143" height="52" rx="6" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.4"/>
+      <text x="275" y="218" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">A 3K</text>
+      <rect x="343" y="186" width="95" height="52" rx="6" style="fill:color-mix(in srgb, var(--rose) 34%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text x="390.5" y="218" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">2K</text>
+      <rect x="438" y="186" width="237" height="52" rx="6" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.4"/>
+      <text x="556.5" y="218" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">B 5K</text>
+      <rect x="675" y="186" width="95" height="52" rx="6" style="fill:color-mix(in srgb, var(--rose) 34%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text x="722.5" y="218" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">2K</text>
+      <rect x="770" y="186" width="190" height="52" rx="6" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.4"/>
+      <text x="865" y="218" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">C 4K</text>
+      <rect x="200" y="256" width="28" height="15" rx="3" style="fill:var(--surface);stroke:var(--amber);stroke-width:2.4"/>
+      <text x="236" y="268" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">粗框 = 一个块</text>
+      <rect x="380" y="256" width="28" height="15" rx="3" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <text x="416" y="268" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">橙 = 程序占用</text>
+      <rect x="590" y="256" width="28" height="15" rx="3" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="626" y="268" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">青 = 块内没装满（内部碎片）</text>
+      <rect x="850" y="256" width="28" height="15" rx="3" style="fill:color-mix(in srgb, var(--rose) 34%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="886" y="268" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">红 = 块间太小（外部碎片）</text>
+    </svg>
+    <div class="figcap"><strong>先看橙色粗框</strong>：框起来的就是「已经分出去的块」—— <b>青在框里 = 内部碎片</b>（块没装满），<b>红在框外 = 外部碎片</b>（块与块之间太小）。</div>
+  </div>
+
+  <div class="sec a">② 三者对比</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>单一连续</th><th>固定分区</th><th>动态分区</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">怎么分</td><td>内存分<b>系统区 + 用户区</b>，一次只放<b>一个</b>程序</td><td>用户区切成<b>固定大小</b>的若干块，大小可相等也可不等</td><td><b>按进程大小</b>现切，用完回收</td></tr>
+      <tr><td class="lv">内部碎片</td><td><b>有</b></td><td><b>有</b></td><td><b>无</b></td></tr>
+      <tr><td class="lv">外部碎片</td><td><b>无</b></td><td><b>无</b></td><td><b>有</b> —— 靠<b>紧凑</b>解决</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ 两种碎片：定义 · 类比 · 怎么消</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>内部碎片</th><th>外部碎片</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">一句话</td><td><b>分给你的块没装满</b></td><td><b>没分出去的块都太小</b></td></tr>
+      <tr><td class="lv">别人能要来用吗</td><td><b>不能</b> —— 整块已归这个进程</td><td><b>能</b> —— 它们本来就空着</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="font-size:var(--fs-body);line-height:1.8;color:var(--ink-2);margin:0 0 12px"><b>为什么会产生</b>：单一连续和固定分区<b>先有块、后有程序</b>，块比程序大，多的在块内部 → <b>内部碎片</b>；动态分区<b>先有程序、后切块</b>，块里不浪费，但进程来来走走，留下的洞会碎 → <b>外部碎片</b>。<br><b>记住这句就不会混</b>：<b>「空闲」不等于「能用」</b> —— 内部的空<b>已经分给别人了</b>，外部的空<b>确实没人占、但片得太碎</b> ✓</p>
+  <div class="tip amber"><span class="b">两个类比 + 三个考点</span><span><b>内部碎片 = 食堂的固定餐盘</b>：格子空着，但盘子<b>已经是你的了</b>，别人不能放菜进来 ✗　<b>外部碎片 = 路边零碎车位</b>：空位好几个、加起来够长，可<b>每个都太短</b> ✗<br><b>① 碎片方向相反</b>：<b>固定分区 = 有内部无外部</b>；<b>动态分区 = 无内部有外部</b>。<b>② 单一连续只跑一个程序</b>，连「多道」都不支持。<b>③ 紧凑必须靠动态重定位</b> —— 要挪进程，地址就不能写死。</span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 连续分配</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

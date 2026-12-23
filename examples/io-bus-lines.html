@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · I/O 总线三组线</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">总线 · I/O 总线</span>
+      <span class="pill ghost">核心知识点 · 三组线各传什么</span>
+    </div>
+    <h1 class="title">I/O 总线：凡是“内容”都走数据线</h1>
+    <p class="subtitle">数据线上跑的不只是数据 —— <strong>命令字、状态字、中断类型号</strong> 也全从它上面过。地址线只管“去哪个端口”，控制线只管“读还是写”。</p>
+  </div>
+
+  <div class="sec">① 三组线摆在一起，数据线那一栏最挤</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="I/O 总线的三组线：数据线是双向的，上面跑数据、命令字、状态字和中断类型号四种内容；地址线是单向的，只跑端口地址；控制线每根单向，跑读写信号、中断响应、总线响应等控制信号">
+      <text class="bt" x="16" y="86">数据线 · 双向</text>
+      <text class="bt" x="16" y="206">地址线 · 单向</text>
+      <text class="bt" x="16" y="312">控制线 · 每根单向</text>
+      <rect x="200" y="30" width="800" height="100" rx="12" style="fill:color-mix(in srgb, var(--brand) 6%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.6"/>
+      <rect x="216" y="52" width="180" height="54" rx="10" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="306" y="86" text-anchor="middle">数据</text>
+      <rect x="408" y="52" width="180" height="54" rx="10" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="498" y="86" text-anchor="middle">命令字</text>
+      <rect x="600" y="52" width="180" height="54" rx="10" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="690" y="86" text-anchor="middle">状态字</text>
+      <rect x="792" y="52" width="180" height="54" rx="10" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="882" y="86" text-anchor="middle">中断类型号</text>
+      <rect x="200" y="160" width="800" height="76" rx="12" style="fill:color-mix(in srgb, var(--teal) 6%, var(--surface));stroke:color-mix(in srgb, var(--teal) 45%, transparent);stroke-width:1.6"/>
+      <rect x="216" y="171" width="180" height="54" rx="10" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="306" y="205" text-anchor="middle">端口地址</text>
+      <rect x="200" y="266" width="800" height="76" rx="12" style="fill:color-mix(in srgb, var(--amber) 6%, var(--surface));stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.6"/>
+      <rect x="216" y="277" width="180" height="54" rx="10" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="306" y="311" text-anchor="middle">读 / 写信号</text>
+      <rect x="408" y="277" width="180" height="54" rx="10" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="498" y="311" text-anchor="middle">中断响应</text>
+      <rect x="600" y="277" width="180" height="54" rx="10" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="690" y="311" text-anchor="middle">总线响应</text>
+    </svg>
+    <div class="figcap">数据线上东西最多 —— 因为<strong>命令字、状态字、中断类型号</strong>和真正的数据一样，都是 CPU 与接口之间要交换的“内容”。</div>
+  </div>
+
+  <div class="sec a">② 三组线各传什么</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>线组</th><th>它传的是哪一类东西</th><th>具体有哪些</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">数据线</td><td><b>“内容”</b> —— CPU 和接口之间要交换的东西</td><td><b>数据</b> · <b>命令字</b> · <b>状态字</b> · <b>中断类型号</b></td></tr>
+        <tr><td class="lv">地址线</td><td><b>“去哪儿”</b> —— 这次访问的是哪个接口、哪个寄存器</td><td><b>端口地址</b></td></tr>
+        <tr><td class="lv">控制线</td><td><b>“怎么干”</b> —— 这次是读还是写、什么时候生效</td><td>读 / 写信号、中断响应、总线响应、时钟</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec r">③ 一条判据：某个东西该走哪根线</div>
+  <div class="strip">
+    <span class="label">问自己</span>
+    <span class="sep"></span>
+    <span class="item">它是<b>要传的内容</b> → 数据线</span>
+    <span class="sep"></span>
+    <span class="item">它指<b>去哪个端口</b> → 地址线</span>
+    <span class="sep"></span>
+    <span class="item">它说<b>怎么干</b> → 控制线</span>
+  </div>
+
+  <div class="tip teal"><span class="b">为什么命令字、状态字、中断类型号也走数据线</span><span>接口里它们同样是<b>寄存器</b>（控制寄存器 CR、状态寄存器 SR）—— 读写它们和读写数据缓冲寄存器没有区别，都是“把一段内容搬进搬出”。<b>中断类型号</b>也一样：CPU 响应中断后，正是从<b>数据线</b>上把它取回来，再拿去算中断向量表里的位置。</span></div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 总线 · I/O 总线</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

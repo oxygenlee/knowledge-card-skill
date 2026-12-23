@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 基本分页：页、页框、页表</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 分页</span>
+      <span class="pill ghost">核心知识点 · 基本分页</span>
+    </div>
+    <h1 class="title">基本分页：页、页框、页表</h1>
+    <p class="subtitle">进程切成「页」、内存切成「页框」—— 一样大，所以可以随便放。</p>
+  </div>
+
+  <div class="sec">① 思想：把进程分页，离散地放进各个页框</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="左边是进程的地址空间，被切成大小相等的四页；中间是物理内存，同样切成四个页框，页可以装进任意一个页框，图上页 0 在页框 1、页 1 在页框 3、页 3 在页框 0、页 2 没装、页框 2 空闲；右边是这个进程的页表，记录每个页号对应的块号">
+      <text x="20" y="24" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">进程的地址空间</text>
+      <rect x="20" y="34" width="120" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="80" y="54" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">页 0</text>
+      <rect x="20" y="68" width="120" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="80" y="88" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">页 1</text>
+      <rect x="20" y="102" width="120" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="80" y="122" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">页 2</text>
+      <rect x="20" y="136" width="120" height="30" rx="4" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="80" y="156" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">页 3</text>
+      <text x="300" y="24" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">物理内存（同样切成 4 个页框）</text>
+      <rect x="300" y="34" width="104" height="130" rx="5" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.4"/>
+      <text x="352" y="124" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">页框 0</text>
+      <text x="352" y="86" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:800">页 3</text>
+      <rect x="410" y="34" width="104" height="130" rx="5" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.4"/>
+      <text x="462" y="124" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">页框 1</text>
+      <text x="462" y="86" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:800">页 0</text>
+      <rect x="520" y="34" width="104" height="130" rx="5" style="fill:color-mix(in srgb, var(--muted) 8%, var(--surface));stroke:var(--muted);stroke-width:1.2"/>
+      <text x="572" y="124" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">页框 2</text>
+      <text x="572" y="86" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:700">空闲</text>
+      <rect x="630" y="34" width="104" height="130" rx="5" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.4"/>
+      <text x="682" y="124" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">页框 3</text>
+      <text x="682" y="86" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:800">页 1</text>
+      <text x="760" y="24" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">页表（每个进程一张）</text>
+      <rect x="760" y="34" width="230" height="130" rx="6" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="790" y="54" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">页号</text>
+      <text x="900" y="54" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">块号</text>
+      <text x="790" y="76" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">0</text>
+      <text x="900" y="76" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">1</text>
+      <text x="790" y="98" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">1</text>
+      <text x="900" y="98" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">3</text>
+      <text x="790" y="120" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">2</text>
+      <text x="900" y="120" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">—</text>
+      <text x="790" y="142" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">3</text>
+      <text x="900" y="142" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">0</text>
+    </svg>
+    <div class="figcap"><strong>操作系统以「页框」为单位给进程分内存</strong>，进程的每一页各占一个页框 —— <b>页与页框一一对应，但页框号不连续</b>，这就是「离散」。</div>
+  </div>
+
+  <div class="sec a">② 两组最容易混的名字</div>
+  <p style="font-size:var(--fs-body);line-height:1.8;color:var(--ink-2);margin:0 0 12px"><b>页框</b>（也叫页帧 / 内存块 / 物理块 / 物理页）= 把<b>物理内存</b>切成大小相等的分区；<b>页面</b>（也叫页 / 逻辑页）= 把<b>进程的逻辑地址空间</b>切成同样大的部分。<br><b>记法：带「框」的、带「物理」的，都是内存一侧；只说「页」的，是进程一侧。</b>所以「页框号 = 物理块号」，而「页号 = 页面号」—— 别把两边混着叫 ✗</p>
+  <div class="sec t">③ 页表：页号是「隐含」的，不用存</div>
+  <p style="font-size:var(--fs-body);line-height:1.8;color:var(--ink-2);margin:0 0 10px"><b>一个进程一张页表</b>，进程的每一页对应一个<b>页表项</b>；页表项由「页号」和「块号」组成，但——<b>页号其实不用存</b>，因为页表项是<b>按页号顺序连续排列</b>的。</p>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>要知道</th><th>怎么算</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">i 号页表项的地址</td><td><code>页表始址 + i × 页表项大小</code></td></tr>
+      <tr><td class="lv">页表项多大</td><td>由<b>物理内存的块数</b>决定 —— 块号要几位，页表项就至少几位</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec r">④ 逻辑地址怎么拆 · 地址怎么变</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 198" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="逻辑地址拆成高位的页号 P 和低位的页内偏移 W。三步变换：第一步算出页号 P 和页内偏移 W，第二步查页表得到块号 b，第三步物理地址等于页面始址加上页内偏移量。页内偏移在变换过程中始终不变">
+      <rect x="20" y="14" width="420" height="42" rx="5" style="fill:color-mix(in srgb, var(--brand) 14%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <rect x="444" y="14" width="360" height="42" rx="5" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="230" y="41" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--brand-ink);font-weight:800">页号 P</text>
+      <text x="624" y="41" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--teal-ink);font-weight:800">页内偏移 W</text>
+      <text x="20" y="76" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">页号 = 逻辑地址 ÷ 页面大小　　偏移 = 逻辑地址 mod 页面大小</text>
+      <text x="20" y="98" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:700">页面大小 = 2^k 时，取高位就是页号、取低 k 位就是偏移，连除法都不用 ✓</text>
+      <circle cx="32" cy="128" r="12" style="fill:var(--brand)"/>
+      <text x="32" y="133" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:#fff;font-weight:800">1</text>
+      <text x="54" y="133" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">算出逻辑地址对应的【页号，页内偏移量】</text>
+      <circle cx="32" cy="156" r="12" style="fill:var(--brand)"/>
+      <text x="32" y="161" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:#fff;font-weight:800">2</text>
+      <text x="54" y="161" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">查页表，找到这一页放在哪个页框</text>
+      <circle cx="32" cy="184" r="12" style="fill:var(--brand)"/>
+      <text x="32" y="189" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:#fff;font-weight:800">3</text>
+      <text x="54" y="189" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">物理地址 = 页面始址（页框号 × 页面大小）+ 页内偏移量</text>
+    </svg>
+  </div>
+
+  <div class="tip rose"><span class="b">五个必须记住的点</span><span><b>① 页和页框一样大</b> —— 不一样就放不进去 ✗<br><b>② 页框号可以不连续</b>，这正是「离散分配」的意义 ✓<br><b>③ 页面大小一定是 2 的整数次幂</b> —— 这样拆地址只要取高低位，不用真的做除法和取模 ✓<br><b>④ 页表项里的「页号」是隐含的</b>：按顺序排，第 i 项就是第 i 页 ✓<br><em><b>⑤ 分页没有外部碎片，但有页内碎片</b> —— 进程最后一页装不满，那部分浪费在页框里面 ✗</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 分页</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

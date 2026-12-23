@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 共享段</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 分段</span>
+      <span class="pill ghost">核心知识点 · 共享段</span>
+    </div>
+    <h1 class="title">共享段：一份内容，两个进程指过去</h1>
+    <p class="subtitle">标志位说明「这段共享」，存的是共享段表项的编号 —— 这就是两张表的挂钩点。</p>
+  </div>
+
+  <div class="sec">① 从段表项一路查到物理内存</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="共享段的完整查询链路。左上 P1 的段表有两项：段 0 标志位 0，直接存段始址 3000 和段长 2KB；段 2 标志位 1，存的是共享段表第 0 项的编号。左下 P2 的段表同样两项：段 0 标志位 0 直接存地址；段 1 标志位 1，也指向共享段表第 0 项。中间是唯一的共享段表，第 0 项记着段长 4KB、段始址 8000、共享计数 2。右边是物理内存，段 S 的内容只有一份。两个进程的段号不同，但都落到同一块物理内存">
+      <text x="20" y="20" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--brand-ink);font-weight:800">P₁ 的段表</text>
+      <rect x="20" y="30" width="310" height="90" rx="6" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.5"/>
+      <text x="58" y="50" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">段号</text>
+      <text x="158" y="50" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">标志位</text>
+      <text x="258" y="50" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">存什么</text>
+      <rect x="30" y="60" width="290" height="26" rx="3" style="fill:color-mix(in srgb, var(--muted) 7%, var(--surface))"/>
+      <text x="50" y="78" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink-2);font-weight:800">段 0</text>
+      <text x="158" y="78" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--muted);font-weight:800">0</text>
+      <text x="238" y="78" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">3000 · 2 KB</text>
+      <rect x="30" y="90" width="290" height="26" rx="3" style="fill:color-mix(in srgb, var(--rose) 14%, var(--surface))"/>
+      <text x="50" y="108" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">段 2</text>
+      <text x="158" y="108" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">1</text>
+      <text x="238" y="108" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">共享段表 第 0 项</text>
+      <text x="20" y="160" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--brand-ink);font-weight:800">P₂ 的段表</text>
+      <rect x="20" y="170" width="310" height="90" rx="6" style="fill:var(--surface);stroke:var(--brand);stroke-width:1.5"/>
+      <text x="58" y="190" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">段号</text>
+      <text x="158" y="190" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">标志位</text>
+      <text x="258" y="190" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">存什么</text>
+      <rect x="30" y="200" width="290" height="26" rx="3" style="fill:color-mix(in srgb, var(--muted) 7%, var(--surface))"/>
+      <text x="50" y="218" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink-2);font-weight:800">段 0</text>
+      <text x="158" y="218" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--muted);font-weight:800">0</text>
+      <text x="238" y="218" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">5000 · 1 KB</text>
+      <rect x="30" y="230" width="290" height="26" rx="3" style="fill:color-mix(in srgb, var(--rose) 14%, var(--surface))"/>
+      <text x="50" y="248" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">段 1</text>
+      <text x="158" y="248" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">1</text>
+      <text x="238" y="248" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">共享段表 第 0 项</text>
+      <text x="400" y="76" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">共享段表（只此一张）</text>
+      <rect x="400" y="86" width="250" height="120" rx="7" style="fill:color-mix(in srgb, var(--rose) 9%, var(--surface));stroke:var(--rose);stroke-width:1.8"/>
+      <text x="525" y="110" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">第 0 项</text>
+      <text x="525" y="136" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">段长 4 KB</text>
+      <text x="525" y="158" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">段始址 8000</text>
+      <text x="525" y="180" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">共享计数 2</text>
+      <text x="700" y="76" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">物理内存</text>
+      <rect x="700" y="86" width="320" height="120" rx="7" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="860" y="138" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">段 S 的内容</text>
+      <text x="860" y="162" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">只有这一份</text>
+      <path d="M 324 104 L 388 104" style="fill:none;stroke:var(--rose);stroke-width:2"/><polygon points="396,104 386,99 386,109" style="fill:var(--rose)"/>
+      <path d="M 324 244 L 360 244 L 360 190 L 388 190" style="fill:none;stroke:var(--rose);stroke-width:2;stroke-dasharray:5 3"/><polygon points="396,190 386,185 386,195" style="fill:var(--rose)"/>
+      <path d="M 654 146 L 692 146" style="fill:none;stroke:var(--teal);stroke-width:2.2"/><polygon points="700,146 690,141 690,151" style="fill:var(--teal)"/>
+      <text x="20" y="286" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">★ 段号不同（P₁ 是段 2、P₂ 是段 1），标志位都是 1，都存「共享段表第 0 项」—— 于是落到同一块物理内存</text>
+    </svg>
+    <div class="figcap"><strong>程序从来不查别人的段表，也不先猜「这段是不是共享」</strong> —— 它照常查自己的段表，<b>读到标志位就知道这一项该怎么解释</b>：0 当普通地址用、1 当共享段表下标用。</div>
+  </div>
+
+  <div class="sec a">② 两种段表项，读法不同</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>不共享的段</th><th>被共享的段</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">标志位</td><td><b>0</b></td><td><b>1</b></td></tr>
+      <tr><td class="lv">段表项里存</td><td><b>段始址 + 段长</b></td><td><b>共享段表项的编号（下标）</b></td></tr>
+      <tr><td class="lv">查几次表</td><td><b>1 次</b></td><td><b>2 次</b>（段表 → 共享段表）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">③ 共享段表里到底记了什么</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>字段</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">段长 · 段始址</td><td>物理位置的唯一副本 —— <b>所有进程看到的都是同一处</b></td></tr>
+      <tr><td class="lv">共享计数 count</td><td>有几个进程正在用它；<b>归零才回收</b>内存</td></tr>
+      <tr><td class="lv">存取控制</td><td>共享的通常只给<b>只读</b>，防止一个进程改坏、全部遭殃</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">五个必须记住的点</span><span><b>① 为什么非得有这张表</b>：只让各段表写同一地址也能共享，但<b>没人记账</b> —— 计数只能集中在一处做 ✓<br><b>② 物理内存里只有一份</b> —— 多个段表项指向同一个物理副本 ✓<br><b>③ 各进程的段号可以不同</b> —— 逻辑段号是每个进程自己的编号，不需要统一 ✗<br><em><b>④ 共享段表项只有一份，两个进程共用</b> —— 这正是「共享段表」存在的意义 ✓<br><b>⑤ 计数归零才回收</b> —— 只要还有一个进程在用，就不能释放 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 共享段</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

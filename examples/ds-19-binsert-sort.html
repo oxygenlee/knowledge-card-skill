@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 折半插入排序</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">数据结构</span>
+    <span class="pill">第8章 排序</span>
+    <span class="pill">8.2.2 折半插入排序</span>
+  </div>
+  <h1 class="title">折半插入排序：比较省了，移动没省</h1>
+  <p class="subtitle">比的次数降了，挪的次数一点没变，总时间还是 O(n²)</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>O(nlog₂n)</b>比较</span><span class="sep"></span><span class="item"><b>n(n−1)/2</b>移动没变</span><span class="sep"></span><span class="item"><b>O(n²)</b>总时间</span></div>
+
+<div class="sec">① 只有「比较」那一半被压下来了</div>
+<div class="figure"><svg viewBox="0 0 1040 412" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="372" rx="16" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>
+<text x="48" y="50" text-anchor="start" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--muted)">把一次插入的代价拆成两半：找位置靠比较，腾位置靠移动</text>
+<line x1="340" y1="88" x2="340" y2="352" style="stroke:var(--line-strong);stroke-width:1.4;color:var(--line-strong)"/>
+<rect x="340" y="104" width="600" height="36" rx="8" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+<rect x="340" y="172" width="38" height="36" rx="8" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+<rect x="340" y="240" width="600" height="36" rx="8" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+<rect x="340" y="308" width="600" height="36" rx="8" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+<text x="56" y="127" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink)">直接插入 · 比较</text>
+<text x="954" y="128" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:15px;font-weight:900;fill:var(--amber-ink)">32640</text>
+<text x="56" y="195" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink)">折半插入 · 比较</text>
+<text x="392" y="196" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:15px;font-weight:900;fill:var(--teal-ink)">约 2048</text>
+<text x="56" y="263" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink)">直接插入 · 移动</text>
+<text x="954" y="264" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:15px;font-weight:900;fill:var(--amber-ink)">32640</text>
+<text x="56" y="331" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink)">折半插入 · 移动</text>
+<text x="954" y="332" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:15px;font-weight:900;fill:var(--amber-ink)">32640</text></svg><div class="figcap">n = 256 时把整个排序要做的次数分开记：折半插入的比较（青条）约 2048 次，直接插入最坏要 32640 次；可两条移动都是 32640 次，一根没短。总时间由长条决定，所以还是 O(n²)。</div></div>
+
+<div class="sec t">② 改的到底是哪一步</div>
+<div class="kvs">
+  <div class="k">和直接插入的唯一区别</div><div class="v">趟数、移动次数、辅助空间全都一样，只有「找位置」这一步从顺序查找换成了<b>折半查找</b></div>
+  <div class="k">改进思路</div><div class="v">直接插入边比较边移动；折半插入把两件事拆开 —— 先用<b>折半查找</b>定出插入位置，再把这些元素一次性后移，空出位置</div>
+  <div class="k">比较次数</div><div class="v">第 i 个待插元素在长度为 <b>i−1</b> 的有序子表里折半，总比较次数约 <b>O(nlog₂n)</b>，只与元素个数 n 有关，<b>与初态无关</b></div>
+  <div class="k">移动次数</div><div class="v">位置定好后仍要把 L[k..i−1] 整体后移一位，移动次数与直接插入<b>完全相同</b>，取决于初始序列的有序程度</div>
+  <div class="k">时间复杂度</div><div class="v">比较降了、移动没降，n 大时移动占主导，总时间仍为 <b>O(n²)</b>；O(nlog₂n) 只是其中比较那半项的量级</div>
+  <div class="k">空间与稳定性</div><div class="v">仅用常数个辅助单元，空间复杂度 <b>O(1)</b>；插入时不会越过相等元素，排序<b>稳定</b></div>
+  <div class="k">比较与初态无关的后果</div><div class="v">输入已经基本有序时，直接插入的比较次数能掉到 <b>O(n)</b>，折半插入一次也省不下来</div>
+  <div class="k">适用性</div><div class="v">折半必须能按下标随机访问中间元素，所以只能用于<b>顺序存储</b>的线性表，链表上做不了</div>
+</div>
+
+<div class="sec a">③ 三句话都错在哪</div>
+<div class="cols3">
+  <div class="px p4"><div class="bhead"><i>「比较少了就更快」</i><b>不一定</b></div><span>移动仍占 O(n²) 的大头，n 一大，省下的比较就被移动淹没，整体加速有限。</span></div>
+  <div class="px p4"><div class="bhead"><i>「总趟数变少了」</i><b>一样 n−1 趟</b></div><span>它和直接插入都是 n−1 趟，变的只是「找位置」这一步用的方法。</span></div>
+  <div class="px p1"><div class="bhead"><i>「和初态完全无关」</i><b>只有比较</b></div><span>比较次数只看 n；移动次数、以及要不要移动，仍然看初始序列是否已基本有序。</span></div>
+</div>
+
+<div class="foot">
+  <span>数据结构 · 排序 · 折半插入排序</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

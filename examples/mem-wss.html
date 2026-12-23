@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 驻留集与工作集</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">内存管理 · 虚拟存储</span>
+      <span class="pill ghost">核心知识点 · 驻留集 / 工作集</span>
+    </div>
+    <h1 class="title">驻留集 vs 工作集：装着的 和 要用的</h1>
+    <p class="subtitle">工作集是「需求」，驻留集是「结果」—— 一步一步推下来，只需要比一个大小。</p>
+  </div>
+
+  <div class="sec">① 一条链：访问序列 → 工作集 → 驻留集</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从访问序列推到驻留集的三段竖直推导。第一段是时间轴，依次访问页 1、7、1、2、1、3、1、2 共八次，最后五次被工作集窗口括住，窗口外两次是灰色。第二段窗口内去重得到工作集 W 等于 1、2、3，访问了 5 次但只碰到 3 个不同的页，所以大小是 3 页，这是需求。第三段是此刻真正装在内存里的驻留集 R 等于 1、2、3、7，共 4 块，其中 7 是已经滑出窗口的死页，白占一块，这是结果。最下面一条结论：驻留集大小大于等于工作集就装得下不抖，小于就装不下会抖动">
+      <text x="20" y="24" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">① 一段时间里，进程依次访问了这些页</text>
+      <rect x="20" y="32" width="1000" height="64" rx="7" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <path d="M 120 76 H 900" style="fill:none;stroke:var(--line);stroke-width:1.4"/>
+      <circle cx="150" cy="76" r="9" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="150" y="81" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--muted);font-weight:800">1</text>
+      <circle cx="245" cy="76" r="9" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="245" y="81" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--muted);font-weight:800">7</text>
+      <circle cx="340" cy="76" r="9" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="340" y="81" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--muted);font-weight:800">1</text>
+      <circle cx="435" cy="76" r="13" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="435" y="81" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">2</text>
+      <circle cx="530" cy="76" r="13" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="530" y="81" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">1</text>
+      <circle cx="625" cy="76" r="13" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="625" y="81" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">3</text>
+      <circle cx="720" cy="76" r="13" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="720" y="81" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">1</text>
+      <circle cx="815" cy="76" r="13" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="815" y="81" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">2</text>
+      <path d="M 408 44 H 842" style="stroke:var(--teal);stroke-width:1.4"/><path d="M 408 44 V 50 M 842 44 V 50" style="stroke:var(--teal);stroke-width:1.4"/>
+      <text x="625" y="39" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">工作集窗口 Δ（一段时间）</text>
+      <text x="1002" y="39" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">灰色 = 已滑出窗口</text>
+      <path d="M 520 96 L 520 103" style="fill:none;stroke:var(--teal);stroke-width:2"/><polygon points="520,112 515,103 525,103" style="fill:var(--teal)"/>
+      <text x="20" y="126" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">② 窗口内去重，得到工作集 —— 这是「需求」</text>
+      <rect x="20" y="134" width="1000" height="40" rx="7" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text x="44" y="159" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12.5px;fill:var(--teal-ink);font-weight:800">W = { 1 , 2 , 3 }</text>
+      <text x="380" y="159" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">窗口内访问了 5 次，但只碰到 3 个不同的页</text>
+      <text x="1002" y="159" text-anchor="end" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">|W| = 3 页</text>
+      <path d="M 520 174 L 520 181" style="fill:none;stroke:var(--brand);stroke-width:2"/><polygon points="520,190 515,181 525,181" style="fill:var(--brand)"/>
+      <text x="20" y="204" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">③ 此刻真正装在内存里的 —— 这是「结果」</text>
+      <rect x="20" y="212" width="1000" height="40" rx="7" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text x="44" y="237" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12.5px;fill:var(--brand-ink);font-weight:800">R = { 1 , 2 , 3 , 7 }</text>
+      <text x="380" y="237" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">7 是死页：早用过、早滑出窗口，白占一块</text>
+      <text x="1002" y="237" text-anchor="end" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--brand-ink);font-weight:800">|R| = 4 块</text>
+      <path d="M 520 252 L 520 259" style="fill:none;stroke:var(--rose);stroke-width:2"/><polygon points="520,268 515,259 525,259" style="fill:var(--rose)"/>
+      <rect x="20" y="274" width="1000" height="28" rx="6" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:var(--rose);stroke-width:1"/>
+      <text x="520" y="293" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">|R| ≥ |W| → 装得下，不抖　　　　|R| < |W| → 装不下，抖动</text>
+    </svg>
+    <div class="figcap"><strong>三段同宽、首尾相接</strong>：① 只负责「访问了谁」，② 负责「去重算出需求」，③ 负责「实际装了谁」—— 最后只比 <b>|R| 和 |W|</b> 两个数。</div>
+  </div>
+
+  <div class="sec a">② 两种结果：装得下 / 装不下</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 136" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两种情形左右同构对比。情形 A 驻留集 4 块，装着页 1、2、3 和一个死页 7，工作集三页全在，不缺页。情形 B 驻留集只有 2 块，装着页 1 和 2，工作集还要页 3 但内存里没有，用红色虚线框标出，于是换出去又马上要，形成抖动">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">情形 A：|R| = 4  ≥  |W| = 3</text>
+      <rect x="20" y="24" width="480" height="62" rx="8" style="fill:color-mix(in srgb, var(--brand) 5%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="34" y="41" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">驻留集 R（4 块）</text>
+      <rect x="180" y="48" width="54" height="30" rx="6" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.6;"/>
+      <text x="207" y="68" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">1</text>
+      <rect x="246" y="48" width="54" height="30" rx="6" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.6;"/>
+      <text x="273" y="68" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">2</text>
+      <rect x="312" y="48" width="54" height="30" rx="6" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.6;"/>
+      <text x="339" y="68" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">3</text>
+      <rect x="378" y="48" width="54" height="30" rx="6" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.4;stroke-dasharray:4 3;"/>
+      <text x="405" y="68" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--rose-ink);font-weight:800">7</text>
+      <text x="34" y="78" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">1 2 3 是工作集；7 是死页</text>
+      <text x="34" y="104" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">✓ 工作集三页全在 → 不缺页，7 白占一块但无害</text>
+      <text x="540" y="16" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">情形 B：|R| = 2  <  |W| = 3</text>
+      <rect x="540" y="24" width="480" height="62" rx="8" style="fill:color-mix(in srgb, var(--brand) 5%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="554" y="41" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">驻留集 R（2 块）</text>
+      <rect x="700" y="48" width="54" height="30" rx="6" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.6;"/>
+      <text x="727" y="68" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">1</text>
+      <rect x="766" y="48" width="54" height="30" rx="6" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.6;"/>
+      <text x="793" y="68" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--teal-ink);font-weight:800">2</text>
+      <rect x="832" y="48" width="54" height="30" rx="6" style="fill:var(--surface);stroke:var(--rose);stroke-width:1.4;stroke-dasharray:4 3;"/>
+      <text x="859" y="68" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--rose-ink);font-weight:800">3</text>
+      <text x="554" y="78" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">只装得下 1 和 2</text>
+      <text x="554" y="104" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">✗ 少一页 → 换出去又马上要 → 抖动</text>
+      <text x="540" y="126" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:700">「3」虚线框 = 工作集要它，但内存里没有</text>
+    </svg>
+    <div class="figcap"><strong>抖动的判据就一行</strong>：不是「内存总量不够」，而是<b>|R| &lt; |W|</b> —— 分给这个进程的块数装不下它最近要用的页数。</div>
+  </div>
+
+  <div class="sec t">③ 两个词，四个区别</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>驻留集 R</th><th>工作集 W</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">是什么</td><td>此刻<b>在内存里</b>的页</td><td>窗口内<b>被访问过</b>的页</td></tr>
+      <tr><td class="lv">由谁决定</td><td><b>OS 分给它几块</b></td><td><b>程序怎么访问</b>（OS 管不了）</td></tr>
+      <tr><td class="lv">大小</td><td>= 分到的物理块数</td><td>= 窗口内<b>不同页的个数</b></td></tr>
+      <tr><td class="lv">作用</td><td>决定<b>会不会抖动</b></td><td>决定<b>该分给它多少块</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">三个必须记住的点</span><span><b>① 只比两个数：|R| ≥ |W| 就不抖</b>；理想是「略大于」，留点余量给预取 ✓<br><b>② 工作集窗口 Δ 是「时间」，不是「块数」</b> —— 最容易被偷换的概念；Δ 太小覆盖不了局部性，太大塞进没用的页 ✓<br><em><b>③ 工作集大小 WSS 是波动的</b>，不是单调增长；所有进程 WSS 之和超过可用内存 → 抖动 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 内存管理 · 虚拟存储</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

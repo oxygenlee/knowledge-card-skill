@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 设备独立性软件</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">输入输出</span>
+      <span class="pill ghost">核心知识点 · 设备独立性</span>
+    </div>
+    <h1 class="title">设备独立性软件：管「与硬件无关」的那一半</h1>
+    <p class="subtitle">I/O 软件分四层，<b>它在第二层</b> —— 正好站在「碰硬件」和「不碰硬件」的分界上。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这几条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> 四层 I/O 软件的<b>第二层</b>：用户层 → <b>设备独立性</b> → 驱动 → 中断</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> 核心是 <b>逻辑设备名 → 物理设备名</b>（靠 LUT），<b>换设备程序不改</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> 六件事：<b>统一接口 · 设备保护 · 差错处理 · 分配回收 · 缓冲 · LUT</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> 共同判据：<b>凡是「不碰具体硬件」的活，都归它</b></div>
+    </div>
+  </div>
+
+  <div class="sec">① 它在四层里的位置</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一次 read 从上往下穿过四层。用户程序调用 read，第一层用户层输入输出软件做库函数封装，第二层设备独立性软件查表分配缓冲，第三层设备驱动程序写寄存器发命令，第四层中断处理响应完成中断，最后到硬件设备。只有第二层这一圈是与硬件无关的，下面两层要直接摸端口接中断，依赖具体硬件，所以不归设备独立性软件管。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">一次 read，从上往下穿过四层 —— 越往下越贴着硬件</text>
+      <rect x="20" y="34" width="128" height="62" rx="7" style="fill:color-mix(in srgb, var(--line-strong) 9%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="84" y="56" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">用户程序</text>
+      <text x="84" y="78" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">read(…)</text>
+      <path d="M 150 65 H 183" style="fill:none;stroke:var(--muted);stroke-width:2"/><polygon points="192,65 183,59.5 183,70.5" style="fill:var(--muted)"/>
+      <rect x="196" y="34" width="128" height="62" rx="7" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="260" y="56" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">① 用户层 I/O</text>
+      <text x="260" y="78" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">库函数封装</text>
+      <path d="M 326 65 H 359" style="fill:none;stroke:var(--muted);stroke-width:2"/><polygon points="368,65 359,59.5 359,70.5" style="fill:var(--muted)"/>
+      <rect x="372" y="34" width="128" height="62" rx="7" style="fill:color-mix(in srgb, var(--amber) 9%, var(--surface));stroke:var(--amber);stroke-width:2"/>
+      <text x="436" y="56" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">② 设备独立性</text>
+      <text x="436" y="78" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">查表 · 分配 · 缓冲</text>
+      <path d="M 502 65 H 535" style="fill:none;stroke:var(--muted);stroke-width:2"/><polygon points="544,65 535,59.5 535,70.5" style="fill:var(--muted)"/>
+      <rect x="548" y="34" width="128" height="62" rx="7" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="612" y="56" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">③ 设备驱动程序</text>
+      <text x="612" y="78" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">写寄存器 · 发命令</text>
+      <path d="M 678 65 H 711" style="fill:none;stroke:var(--muted);stroke-width:2"/><polygon points="720,65 711,59.5 711,70.5" style="fill:var(--muted)"/>
+      <rect x="724" y="34" width="128" height="62" rx="7" style="fill:color-mix(in srgb, var(--rose) 9%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="788" y="56" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">④ 中断处理</text>
+      <text x="788" y="78" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">响应完成中断</text>
+      <path d="M 854 65 H 887" style="fill:none;stroke:var(--muted);stroke-width:2"/><polygon points="896,65 887,59.5 887,70.5" style="fill:var(--muted)"/>
+      <rect x="900" y="34" width="128" height="62" rx="7" style="fill:color-mix(in srgb, var(--line-strong) 9%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="964" y="56" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">硬件设备</text>
+      <text x="964" y="78" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">键盘 / 磁盘</text>
+      <text x="20" y="118" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--amber-ink);font-weight:800">↑ 只有这一圈是「与硬件无关」的：② 设备独立性软件</text>
+      <path d="M 368 104 H 504" style="stroke:var(--amber);stroke-width:2"/>
+      <path d="M 368 104 L 364 100 M 368 104 L 364 108" style="stroke:var(--amber);stroke-width:2"/>
+      <text x="20" y="144" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">下面两层（③ ④）要直接摸端口、接中断 —— 它们「依赖具体硬件」，所以不归它管。</text>
+    </svg>
+    <div class="figcap"><strong>分界线就在它下面</strong>：再往下的<b>驱动程序要摸端口、中断处理要接中断</b>，都和具体硬件绑死；<b>它以上和它自己，只用「逻辑设备名」说话</b>。</div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:7px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>别把它和驱动程序混成一层</b> —— 驱动是「某一台硬件的私人翻译」，它是「所有设备共用的服务台」。</div>
+  </div>
+
+  <div class="sec a">② 「设备独立」独立在哪</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 228" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="设备独立独立在哪。程序里始终写 read 打印机 buf。今天打印机这台机器空闲，LUT 里打印机映射到 lp1，于是打到 lp1；明天 lp1 被别人占了，LUT 里打印机映射到 lp3，于是打到 lp3。程序一行都没改，实际打出来的机器却换了，这就是设备独立性。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">「设备独立」独立在哪：程序只写逻辑名，换机器不用改一行</text>
+      <rect x="330" y="30" width="380" height="40" rx="7" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="520" y="55" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11.5px;fill:var(--brand-ink);font-weight:800">程序里始终写：read(「打印机」, buf)</text>
+      <path d="M 260 72 V 92" style="fill:none;stroke:var(--muted);stroke-width:1.6"/><polygon points="260,100 255,92 265,92" style="fill:var(--muted)"/>
+      <rect x="20" y="104" width="480" height="42" rx="7" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="36" y="122" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">今天</text>
+      <text x="36" y="140" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10.5px;fill:var(--teal-ink);font-weight:800">LUT：打印机 → lp1</text>
+      <text x="484" y="133" text-anchor="end" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">空闲</text>
+      <path d="M 260 148 V 158" style="fill:none;stroke:var(--teal);stroke-width:1.6"/><polygon points="260,166 255,158 265,158" style="fill:var(--teal)"/>
+      <rect x="160" y="168" width="200" height="28" rx="6" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="260" y="187" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">打到 lp1</text>
+      <path d="M 780 72 V 92" style="fill:none;stroke:var(--muted);stroke-width:1.6"/><polygon points="780,100 775,92 785,92" style="fill:var(--muted)"/>
+      <rect x="540" y="104" width="480" height="42" rx="7" style="fill:color-mix(in srgb, var(--rose) 8%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="556" y="122" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:800">明天</text>
+      <text x="556" y="140" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10.5px;fill:var(--rose-ink);font-weight:800">LUT：打印机 → lp3</text>
+      <text x="1004" y="133" text-anchor="end" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">lp1 被别人占了</text>
+      <path d="M 780 148 V 158" style="fill:none;stroke:var(--rose);stroke-width:1.6"/><polygon points="780,166 775,158 785,158" style="fill:var(--rose)"/>
+      <rect x="680" y="168" width="200" height="28" rx="6" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="780" y="187" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">打到 lp3</text>
+      <text x="20" y="216" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink);font-weight:800">程序一行没改，实际打出来的机器换了 —— 这就是「设备独立性」。</text>
+    </svg>
+    <div class="figcap"><strong>独立性 = 程序只认「种类」，不认「哪一台」</strong>：同一句 <b>read(「打印机」)</b>，今天落到 lp1、明天落到 lp3，<b>程序一行不用改</b>。</div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:7px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>这个名字不是程序「查」出来的</b> —— 是它把这句请求接过去，<b>自己翻 LUT</b> 换成物理设备号，再交给驱动。程序从头到尾没见过 lp1。</div>
+  </div>
+
+  <div class="sec t">③ 它到底管哪六件事</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>职责</th><th>做什么</th><th>为什么落在这一层</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>统一接口</b></td><td>给上层一套 <b>read / write / open / close</b>，不管底下是什么设备</td><td>驱动只管自己那台机器，没法统管</td></tr>
+      <tr><td class="lv"><b>设备保护</b></td><td>检查这个进程<b>有没有权限</b>用这台设备</td><td>权限跟「哪台硬件」无关</td></tr>
+      <tr><td class="lv"><b>差错处理</b></td><td>设备出错时<b>重试 / 上报 / 隔离</b>（中断那层只负责「报告发生了」）</td><td>处理策略与具体硬件无关</td></tr>
+      <tr><td class="lv"><b>分配与回收</b></td><td>谁占着哪台设备、谁在排队（<b>设备 + 控制器 + 通道</b>三样）</td><td>要全局视角，驱动看不到别的设备</td></tr>
+      <tr><td class="lv"><b>缓冲管理</b></td><td>单缓冲 / 双缓冲 / 循环缓冲 / 缓冲池，<b>全在内存</b></td><td>与具体硬件无关</td></tr>
+      <tr><td class="lv"><b>逻辑→物理映射</b></td><td>维护 <b>LUT</b>：逻辑设备名 → 物理设备名 + 驱动入口</td><td>这正是「独立性」的实现</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec t">④ 「设备的独立性」到底是谁独立于谁</div>
+  <div style="font-size:12.5px;line-height:1.75;color:var(--ink);background:color-mix(in srgb, var(--amber) 9%, var(--surface));border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:13px 20px;margin:14px 0 16px">
+    <b>不是「设备很独立」，也不是「设备管理很独立」</b> —— 而是<b>「用户程序」独立于「物理设备」</b>。
+    <br>换个说法：<b>独立性 = 透明性</b>。<b>程序对设备透明</b>：它看不见、也不需要知道底下是哪一台。
+  </div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>四种说法</th><th>对 / 错</th><th>错在哪</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>设备独立于计算机系统</b></td><td style="color:var(--rose-ink);font-weight:800">✗</td><td>设备<b>就是</b>计算机系统的组成部分，怎么可能独立于它</td></tr>
+      <tr><td class="lv"><b>系统对设备的管理是独立的</b></td><td style="color:var(--rose-ink);font-weight:800">✗</td><td>恰恰相反 —— 这一层干的正是<b>集中统一管理</b>（分配、排队、保护都在它手里）</td></tr>
+      <tr><td class="lv"><b>用户编程用的设备 ≠ 实际用的设备</b></td><td style="color:var(--teal-ink);font-weight:800">✓</td><td><b>这就是「独立性」本身</b>：程序写「打印机」，实际落到 lp1 还是 lp3 由 OS 定</td></tr>
+      <tr><td class="lv"><b>每台设备都有唯一编号</b></td><td style="color:var(--rose-ink);font-weight:800">✗</td><td>那叫<b>设备标识符</b>（物理地址）—— 它恰恰是「独立性」要<b>对上层屏蔽掉</b>的东西</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:10px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>别把「独立性」和「标识符」搞反</b> —— 唯一编号是<b>问题的来源</b>（程序不该依赖它），独立性是<b>解决手段</b>（让它消失在上层视野里）。</div>
+  <div class="foot">
+    <span>操作系统 · 输入输出 · 设备独立性软件</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

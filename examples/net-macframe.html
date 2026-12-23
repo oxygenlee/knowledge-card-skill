@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 以太网 MAC 帧</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层</span>
+      <span class="pill ghost">核心知识点 · 以太网 MAC 帧</span>
+    </div>
+    <h1 class="title">以太网 MAC 帧</h1>
+    <p class="subtitle">两个标准只差<b>第 3 格</b>：V2 在那里写<b>类型</b>，802.3 写<b>长度</b>。</p>
+  </div>
+
+  <div class="sec">① 一条帧长什么样</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="以太网 V2 的 MAC 帧格式：最前面是物理层加的 8 字节前导码，不计入帧长；帧本身依次是 6 字节目的地址、6 字节源地址、2 字节类型、46 到 1500 字节数据、4 字节 FCS 校验。目的地址全 1 表示广播，数据不足 46 字节要填充，整条帧最短 64 字节、最长 1518 字节。"><rect x="40" y="36" width="100" height="74" rx="8" style="fill:var(--surface-2);stroke:var(--muted);stroke-width:1.6;stroke-dasharray:6 5"/><text x="90" y="68" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:900">前导码</text><text x="90" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--muted);font-weight:700">8 B</text><text x="90" y="132" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">物理层加的</text><text x="90" y="150" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">不算帧长</text><rect x="154" y="36" width="150" height="74" rx="8" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.5"/><text x="229" y="80" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--brand-ink);font-weight:900">目的地址</text><text x="229" y="62" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--brand-ink);font-weight:700">6 B</text><text x="229" y="132" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">全 1 = 广播</text><rect x="308" y="36" width="150" height="74" rx="8" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.5"/><text x="383" y="80" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--brand-ink);font-weight:900">源地址</text><text x="383" y="62" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--brand-ink);font-weight:700">6 B</text><rect x="462" y="36" width="78" height="74" rx="8" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.5"/><text x="501" y="80" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--amber-ink);font-weight:900">类型</text><text x="501" y="62" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--amber-ink);font-weight:700">2 B</text><rect x="544" y="36" width="330" height="74" rx="8" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:color-mix(in srgb, var(--teal) 40%, transparent);stroke-width:1.5"/><text x="709" y="80" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--teal-ink);font-weight:900">数据</text><text x="709" y="62" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--teal-ink);font-weight:700">46 ~ 1500 B</text><text x="709" y="132" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">不够 46 就填充</text><rect x="878" y="36" width="96" height="74" rx="8" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:color-mix(in srgb, var(--rose) 40%, transparent);stroke-width:1.5"/><text x="926" y="80" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--rose-ink);font-weight:900">FCS</text><text x="926" y="62" text-anchor="middle" style="font-family:var(--mono);font-size:12px;fill:var(--rose-ink);font-weight:700">4 B</text><text x="926" y="132" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">CRC 校验</text><path d="M 154 162 V 170 H 974 V 162" style="fill:none;stroke:var(--ink-2);stroke-width:1.4"/><text x="564" y="192" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:900">一条帧 = 64 ~ 1518 B</text></svg>
+    <div class="figcap">前导码是物理层加上去的、<b>不算帧</b> —— 帧长从「目的地址」那格量起。</div>
+  </div>
+
+  <div class="tip amber"><span class="b">目的地址全 1 = 广播帧</span>收到这种帧，<b>交换机照转</b>（发给所有口），<b>路由器不转发</b> —— 广播不出本网段。</div>
+
+  <div class="sec a">② 两个标准只差第 3 格</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>对着哪一格</th><th>以太网 V2（DIX）</th><th>IEEE 802.3</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">第 3 格写什么</td><td><b>类型</b>：写「里面装的是哪种上层协议」</td><td><b>长度</b>：写「后面的数据一共几个字节」</td></tr>
+      <tr><td class="lv">怎么分清是哪种</td><td>这一格里的数 <b>&gt; 1500</b> → 当类型看</td><td>这一格里的数 <b>≤ 1500</b> → 当长度看</td></tr>
+      <tr><td class="lv">为什么卡在 1500</td><td colspan="2">数据字段最长就是 1500 字节 —— 比 1500 大的数当不了长度，只可能是协议编号。</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip">
+    <div style="font-family:var(--font);font-size:25px;font-weight:900;color:var(--brand-ink);letter-spacing:.04em;line-height:1.25">662N4　·　收发协数验</div>
+    <div style="font-family:var(--font);font-size:12px;font-weight:600;color:var(--ink-2);margin-top:9px;line-height:1.65"><b>662N4</b> = 图上五格的字节数（6 · 6 · 2 · N · 4）；<b>收发协数验</b> = 五格分别是什么：收方 · 发方 · 协议 · 数据 · 校验。</div>
+  </div>
+
+  <div class="sec t">③ 三个最容易记混的数</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三个必须记住的数：最短帧 64 字节，数据不足 46 字节时填充；最长帧 1518 字节，等于 6 加 6 加 2 加 1500 加 4；前导码 8 字节，7 字节同步加 1 字节定界，物理层加的，不算帧长。"><rect x="40" y="8" width="300" height="150" rx="14" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.3"/><text x="190" y="54" text-anchor="middle" style="font-family:var(--font);font-size:24px;fill:var(--brand-ink);font-weight:900">64 B</text><text x="190" y="80" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">最短帧</text><text x="190" y="112" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">数据少于 46 B 就填充</text><text x="190" y="134" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">太短，撞了都听不见</text><rect x="370" y="8" width="300" height="150" rx="14" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:color-mix(in srgb, var(--brand) 45%, transparent);stroke-width:1.3"/><text x="520" y="54" text-anchor="middle" style="font-family:var(--font);font-size:24px;fill:var(--brand-ink);font-weight:900">1518 B</text><text x="520" y="80" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">最长帧</text><text x="520" y="112" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">6 + 6 + 2 + 1500 + 4</text><text x="520" y="134" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">超了让 IP 层分片</text><rect x="700" y="8" width="300" height="150" rx="14" style="fill:color-mix(in srgb, var(--amber) 9%, var(--surface));stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.3"/><text x="850" y="54" text-anchor="middle" style="font-family:var(--font);font-size:24px;fill:var(--amber-ink);font-weight:900">8 B</text><text x="850" y="80" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">前导码</text><text x="850" y="112" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">7 B 同步 + 1 B 定界</text><text x="850" y="134" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:700">物理层加的，不算帧长</text><text x="520" y="182" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--muted);font-weight:800">另外：两帧之间还要空 96 个比特时间</text></svg>
+    <div class="figcap">64 防「太短听不到撞」，1518 防「太长占太久」，8 B 根本不算帧。</div>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · 以太网 MAC 帧</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

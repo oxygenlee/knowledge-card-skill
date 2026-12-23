@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 组帧方法</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层</span>
+      <span class="pill ghost">核心知识点 · 组帧</span>
+    </div>
+    <h1 class="title">组帧：怎么让接收方知道「帧从哪开始、到哪结束」</h1>
+    <p class="subtitle">链路层要做的第一件事就是<b>划边界</b> —— 四种划法，本质都是在回答「<b>数据里出现定界符怎么办</b>」。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这几条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> <b>字符计数</b>：帧头写「本帧有几个字符」—— <b>数错就全乱</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>字符填充</b>：数据里有 FLAG 就<b>前面加 ESC</b> 转义</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> <b>零比特填充</b>：<b>5 个连续 1 就插一个 0</b>（HDLC 用）</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> <b>违规编码</b>：用「编码里不该出现的电平」当定界符（以太网）</div>
+    </div>
+  </div>
+
+  <div class="sec">① 零比特填充：最常考的一种</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 376" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="零比特填充的完整流程。第一行原始数据是八个连续的一，直接发出去会和 FLAG 撞。第二行每满五个连续的一就插一个零，插完之后数据里最多只剩五个连续的一。第三行是完整的一帧，首尾各套一个 FLAG 也就是 01111110，中间是填充后的数据。第四行接收方剥掉两个 FLAG，拿到中间那段数据，这时还带着刚才插的零。第五行删掉插入的零，复原成和第一行一模一样的八个一，一个比特都没丢。">
+      <text x="20" y="48" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">① 原始数据</text>
+      <text x="20" y="64" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">8 个连续 1 —— 直接发出去会和 FLAG 撞</text>
+      <rect x="330" y="30" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="345" y="52" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="364" y="30" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="379" y="52" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="398" y="30" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="413" y="52" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="432" y="30" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="447" y="52" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="466" y="30" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="481" y="52" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="500" y="30" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="515" y="52" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="534" y="30" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="549" y="52" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="568" y="30" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="583" y="52" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <text x="20" y="122" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">② 每满 5 个 1，插一个 0</text>
+      <text x="20" y="138" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">插完之后，数据里最多只剩 5 个连续 1</text>
+      <rect x="330" y="104" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="345" y="126" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="364" y="104" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="379" y="126" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="398" y="104" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="413" y="126" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="432" y="104" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="447" y="126" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="466" y="104" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="481" y="126" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="500" y="104" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--rose) 26%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="515" y="126" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--rose-ink);font-weight:800">0</text>
+      <rect x="534" y="104" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="549" y="126" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="568" y="104" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="583" y="126" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="602" y="104" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="617" y="126" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <text x="20" y="196" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">③ 完整的一帧</text>
+      <text x="20" y="212" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">首尾各套一个 FLAG = 01111110</text>
+      <rect x="330" y="178" width="78" height="34" rx="4" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="369" y="200" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">01111110</text>
+      <rect x="412" y="178" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="427" y="200" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="446" y="178" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="461" y="200" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="480" y="178" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="495" y="200" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="514" y="178" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="529" y="200" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="548" y="178" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="563" y="200" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="582" y="178" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--rose) 26%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="597" y="200" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--rose-ink);font-weight:800">0</text>
+      <rect x="616" y="178" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="631" y="200" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="650" y="178" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="665" y="200" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="684" y="178" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="699" y="200" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="718" y="178" width="78" height="34" rx="4" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="757" y="200" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">01111110</text>
+      <text x="20" y="270" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:800">④ 接收方剥掉两个 FLAG</text>
+      <text x="20" y="286" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">拿到中间那段数据（还带着刚才插的 0）</text>
+      <rect x="330" y="252" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="345" y="274" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="364" y="252" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="379" y="274" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="398" y="252" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="413" y="274" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="432" y="252" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="447" y="274" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="466" y="252" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="481" y="274" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="500" y="252" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--rose) 26%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="515" y="274" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--rose-ink);font-weight:800">0</text>
+      <rect x="534" y="252" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="549" y="274" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="568" y="252" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="583" y="274" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="602" y="252" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="617" y="274" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <text x="20" y="344" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">⑤ 删掉插入的 0 → 复原</text>
+      <text x="20" y="360" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">和 ① 一模一样，一个比特都没丢</text>
+      <rect x="330" y="326" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="345" y="348" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="364" y="326" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="379" y="348" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="398" y="326" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="413" y="348" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="432" y="326" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="447" y="348" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="466" y="326" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="481" y="348" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="500" y="326" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="515" y="348" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="534" y="326" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="549" y="348" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+      <rect x="568" y="326" width="30" height="34" rx="4" style="fill:color-mix(in srgb, var(--line-strong) 7%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="583" y="348" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--ink-2);font-weight:800">1</text>
+    </svg>
+    <div class="figcap"><strong>为什么非要插这个 0</strong>：FLAG 中间是 <b>6 个连续 1</b>，如果数据里也出现 6 个连续 1，接收方就分不清那是数据还是帧尾。<b>插一个 0 之后，数据里最多只剩 5 个连续 1</b>，就永远不会撞上 FLAG。</div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:8px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>插入的 0 不是数据</b>，接收方必须删掉；<b>HDLC 用的就是这一种</b>。它比字符填充强的点在于：<b>不依赖 8 位字符编码，任意二进制数据都能传</b>。</div>
+  </div>
+
+  <div class="sec a">② 另外三种：先说问题，再说做法</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 448" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="另外三种组帧方法，每种先说问题再说做法。字符计数：问题是接收方怎么知道这一帧到哪结束，做法是帧头放个计数，读到 5 就往后数 5 个字符算一帧，但 5 万一写错成 6，就会多读一格导致后面全部错位而且无法恢复。字符填充：问题是数据里本来就有 FLAG 会被误认成帧结束，做法是在数据里的 FLAG 前面塞一个 ESC，发出去的帧头帧尾是 FLAG 中间那个 ESC 加 FLAG 表示这是数据，接收方看到 ESC 就把后面的 FLAG 当普通数据。违规编码：问题是不想额外占用数据也能划边界，做法是用编码禁止出现的信号当边界，比如曼彻斯特里高到高这种不该出现的组合，正常数据永远造不出它所以天然不会撞。">
+      <text x="20" y="20" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">另外三种：每种都是「先遇到一个问题，再想一个办法」</text>
+      <rect x="20" y="32" width="1000" height="112" rx="8" style="fill:color-mix(in srgb, var(--amber) 5%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="34" y="54" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--amber-ink);font-weight:800">① 字符计数</text>
+      <text x="150" y="54" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">问题：接收方怎么知道「这一帧到哪结束」？</text>
+      <text x="34" y="80" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">做法</text>
+      <text x="34" y="96" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">帧头放个计数</text>
+      <text x="520" y="80" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">读到 5，就往后数 5 个字符，一帧到此结束</text>
+      <rect x="200" y="66" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="217" y="87" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--amber-ink);font-weight:800">5</text>
+      <rect x="238" y="66" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="255" y="87" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">D</text>
+      <rect x="276" y="66" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="293" y="87" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">D</text>
+      <rect x="314" y="66" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="331" y="87" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">D</text>
+      <rect x="352" y="66" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="369" y="87" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">D</text>
+      <rect x="390" y="66" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="407" y="87" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">D</text>
+      <text x="470" y="110" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">✗ 万一 5 写错成 6：</text>
+      <rect x="200" y="100" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 18%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="217" y="121" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--rose-ink);font-weight:800">6</text>
+      <rect x="238" y="100" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="255" y="121" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">D</text>
+      <rect x="276" y="100" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="293" y="121" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">D</text>
+      <rect x="314" y="100" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="331" y="121" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">D</text>
+      <rect x="352" y="100" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="369" y="121" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">D</text>
+      <rect x="390" y="100" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="407" y="121" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">D</text>
+      <text x="470" y="122" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">多读一格，后面所有帧全部错位，而且没法恢复</text>
+      
+      <rect x="20" y="154" width="1000" height="162" rx="8" style="fill:color-mix(in srgb, var(--teal) 5%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="34" y="176" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">② 字符填充</text>
+      <text x="150" y="176" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">问题：数据里本来就有 FLAG 或 ESC，会被误认成「帧尾」或「转义符」</text>
+      <text x="34" y="214" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">原始数据</text>
+      <rect x="200" y="194" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 16%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="217" y="215" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">A</text>
+      <rect x="238" y="194" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="269" y="215" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--rose-ink);font-weight:800">FLAG</text>
+      <rect x="304" y="194" width="50" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="329" y="215" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--rose-ink);font-weight:800">ESC</text>
+      <rect x="358" y="194" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 16%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="375" y="215" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">B</text>
+      <text x="412" y="214" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">这两个都是数据，不是帧尾也不是转义符</text>
+      <text x="34" y="272" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">填充后发出</text>
+      <rect x="200" y="252" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="231" y="273" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--teal-ink);font-weight:800">FLAG</text>
+      <rect x="266" y="252" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 16%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="283" y="273" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">A</text>
+      <rect x="304" y="252" width="50" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 26%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="329" y="273" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--rose-ink);font-weight:800">ESC</text>
+      <rect x="358" y="252" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 26%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="389" y="273" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--rose-ink);font-weight:800">FLAG</text>
+      <rect x="424" y="252" width="50" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 26%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="449" y="273" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--rose-ink);font-weight:800">ESC</text>
+      <rect x="478" y="252" width="50" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 26%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="503" y="273" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--rose-ink);font-weight:800">ESC</text>
+      <rect x="532" y="252" width="34" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 16%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="549" y="273" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--ink-2);font-weight:800">B</text>
+      <rect x="570" y="252" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="601" y="273" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--teal-ink);font-weight:800">FLAG</text>
+      <text x="34" y="302" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">规矩：数据里的 FLAG → 写成 ESC + FLAG；数据里的 ESC → 写成 ESC + ESC</text>
+      <rect x="20" y="320" width="1000" height="114" rx="8" style="fill:color-mix(in srgb, var(--brand) 5%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="34" y="344" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--brand-ink);font-weight:800">③ 违规编码</text>
+      <text x="150" y="344" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">问题：不想额外占用数据也能划边界</text>
+      <text x="34" y="384" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">做法</text>
+      <text x="34" y="400" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">用「编码禁止的信号」</text>
+      <rect x="200" y="364" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 18%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="231" y="385" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">✗</text>
+      <rect x="266" y="364" width="190" height="32" rx="4" style="fill:color-mix(in srgb, var(--muted) 18%, var(--surface));stroke:var(--line-strong);stroke-width:1.3"/>
+      <text x="361" y="385" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--ink-2);font-weight:800">数　　据</text>
+      <rect x="460" y="364" width="62" height="32" rx="4" style="fill:color-mix(in srgb, var(--rose) 18%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="491" y="385" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">✗</text>
+      <text x="530" y="384" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">✗ = 曼彻斯特里「高—高」「低—低」这种不该出现的组合</text>
+      <text x="530" y="402" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">正常数据永远造不出它，天然不会撞</text>
+    </svg>
+    <div class="figcap"><strong>三种方法都在回答同一个问题：「怎么让边界和数据不打架」</strong> —— <b>字符计数</b>干脆不设边界符、只数长度（所以不怕撞，但错了恢复不了）；<b>字符填充</b>设边界符、撞了就转义；<b>违规编码</b>用「根本不该出现的信号」，天然不会撞。</div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:8px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>「字符计数」和另外三种不是一类</b> —— 它不设定界符，靠「数长度」；所以它没有「数据里出现 FLAG」的问题，但也<b>没有自恢复能力</b>，一处错、满盘错。</div>
+  </div>
+
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · 组帧方法</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

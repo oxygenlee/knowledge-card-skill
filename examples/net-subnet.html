@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 子网划分</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.bcards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
+.bcards>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:15px 18px;}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
+.bhead i{font-style:normal;font-size:15px;font-weight:900;color:var(--ink);}
+.bhead b{flex:0 0 auto;font-size:13px;font-weight:900;padding:4px 12px;border-radius:999px;}
+.bcards span{font-size:13.5px;color:var(--ink-2);line-height:1.6;}
+.p1 b{background:color-mix(in srgb, var(--teal) 14%, var(--surface));color:var(--teal-ink);border:1px solid var(--teal);}
+.p2 b{background:color-mix(in srgb, var(--rose) 12%, var(--surface));color:var(--rose-ink);border:1px solid var(--rose);}
+.p3 b{background:color-mix(in srgb, var(--brand) 12%, var(--surface));color:var(--brand-ink);border:1px solid var(--brand);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · 子网划分</span>
+    </div>
+    <h1 class="title">子网划分</h1>
+    <p class="subtitle">拿 192.168.1.0/24 开刀：掏 2 位，一个 C 类网变 4 个子网。</p>
+  </div>
+  <div class="sec t">① 一个地址，掏两位变四个</div>
+  <div class="figure">
+<svg viewBox="0 0 1040 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="把 192.168.1.0/24 掏两位当子网号，切成 192.168.1.0/26、.64/26、.128/26、.192/26 四个子网。">
+<defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.05"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.015"/></linearGradient></defs>
+<rect x="20" y="20" width="1000" height="340" rx="16" style="fill:url(#s1);stroke:var(--line);stroke-width:1.4"/>
+<text x="520" y="82" text-anchor="middle" style="font-family:var(--font);font-size:30px;fill:var(--ink);font-weight:900;letter-spacing:.02em">192.168.1.0 <tspan fill="var(--brand)">/ 24</tspan></text>
+<text x="520" y="108" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--muted);font-weight:800">前 24 位是网络号，后 8 位是主机号</text>
+<rect x="110" y="122" width="622.5" height="44" rx="7" style="fill:color-mix(in srgb, var(--brand) 30%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+<text x="421.25" y="150" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">网络号 24 位</text>
+<rect x="732.5" y="122" width="207.5" height="44" rx="7" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4;stroke-dasharray:6 4"/>
+<text x="836.25" y="150" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:900">主机号 8 位</text>
+<rect x="110" y="186" width="622.5" height="44" rx="7" style="fill:color-mix(in srgb, var(--brand) 30%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+<text x="421.25" y="214" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">网络号 24 位</text>
+<rect x="732.5" y="186" width="51.875" height="44" rx="7" style="fill:color-mix(in srgb, var(--teal) 30%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+<text x="758.4375" y="214" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:900">子网 2</text>
+<rect x="784.375" y="186" width="155.625" height="44" rx="7" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4;stroke-dasharray:6 4"/>
+<text x="862.1875" y="214" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:900">主机号 6 位</text>
+<text x="952" y="152" text-anchor="start" style="font-family:var(--font);font-size:18px;fill:var(--brand);font-weight:900">/ 24</text><text x="952" y="216" text-anchor="start" style="font-family:var(--font);font-size:18px;fill:var(--teal);font-weight:900">/ 26</text><line x1="732.5" y1="114" x2="732.5" y2="238" style="stroke:var(--rose);stroke-width:2;stroke-dasharray:5 4"/>
+<text x="520" y="264" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--rose-ink);font-weight:900">掏出 2 位 → 斜线后面从 <tspan fill="var(--brand)" font-weight="900">/24</tspan> <tspan fill="var(--rose)" font-weight="900">涨到</tspan> <tspan fill="var(--teal)" font-weight="900">/26</tspan>，划出 2² = 4 个子网</text>
+<rect x="110" y="284" width="200" height="46" rx="9" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.6"/><text x="210" y="313" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:900">192.168.1.0/26</text><rect x="320" y="284" width="200" height="46" rx="9" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.6"/><text x="420" y="313" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:900">192.168.1.64/26</text><rect x="530" y="284" width="200" height="46" rx="9" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.6"/><text x="630" y="313" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:900">192.168.1.128/26</text><rect x="740" y="284" width="200" height="46" rx="9" style="fill:var(--surface);stroke:var(--teal);stroke-width:1.6"/><text x="840" y="313" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:900">192.168.1.192/26</text>
+</svg>
+    <div class="figcap">掏 k 位就是 <b>2^k 个子网</b>；每个子网里主机号<b>全 0 是子网本身、全 1 是子网广播</b>，都不能给主机。</div>
+  </div>
+  <div class="sec a">② 两个地址同不同子网，先算前缀</div>
+  <div class="figure">
+<svg viewBox="0 0 1040 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="本机 192.168.1.5 和目的 192.168.1.70 掩码都是 /26，算出来的前缀一个 .0 一个 .64，不同子网，所以要交给网关。">
+<defs><linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.045"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.015"/></linearGradient></defs>
+<rect x="20" y="20" width="1000" height="210" rx="16" style="fill:url(#s2);stroke:var(--line);stroke-width:1.4"/>
+<rect x="46" y="52" width="264" height="46" rx="8" style="fill:color-mix(in srgb, var(--muted) 14%, var(--surface));stroke:var(--muted);stroke-width:1.6"/><text x="178" y="80" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted-ink);font-weight:900">本机 192.168.1.5/26</text>
+<text x="178" y="114" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">&amp; 掩码 → 192.168.1.0</text>
+<rect x="46" y="130" width="264" height="46" rx="8" style="fill:color-mix(in srgb, var(--muted) 14%, var(--surface));stroke:var(--muted);stroke-width:1.6"/><text x="178" y="158" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted-ink);font-weight:900">目的 192.168.1.70/26</text>
+<text x="178" y="192" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:800">&amp; 掩码 → 192.168.1.64</text>
+<path d="M 314 75 H 386 V 108 H 402" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<path d="M 314 153 H 386 V 120 H 402" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<rect x="406" y="82" width="150" height="64" rx="8" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.6"/><text x="481" y="119" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">前缀相同？</text>
+<path d="M 560 100 H 598" style="fill:none;stroke:var(--teal);stroke-width:2.2"/><polygon points="610,100 598,94 598,106" style="fill:var(--teal)"/>
+<text x="584" y="92" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:900">是</text>
+<rect x="616" y="56" width="374" height="56" rx="8" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.6"/><text x="803" y="89" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:900">ARP 问目的 IP，直接发</text>
+<path d="M 560 128 H 598" style="fill:none;stroke:var(--rose);stroke-width:2.2"/><polygon points="610,128 598,122 598,134" style="fill:var(--rose)"/>
+<text x="584" y="146" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:900">否</text>
+<rect x="616" y="146" width="374" height="56" rx="8" style="fill:color-mix(in srgb, var(--rose) 14%, var(--surface));stroke:var(--rose);stroke-width:1.6"/><text x="803" y="179" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--rose-ink);font-weight:900">ARP 问网关，交给网关</text>
+<text x="803" y="216" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">.0 和 .64 是两个子网 → 走这条</text>
+</svg>
+    <div class="figcap">同一前缀 = 同一网络，直接 ARP 对方；前缀不同就得把帧交给<b>默认网关</b>。</div>
+  </div>
+  <div class="sec">③ 路由器查表：一个分叉，三种结果</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="路由器查表：从转发表取出一行，用目的 IP 和掩码逐位与算出前缀，对上了按出口决定转发还是丢弃，全都没对上就走默认路由。">
+<defs><linearGradient id="s3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.045"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.015"/></linearGradient></defs>
+<rect x="20" y="20" width="1000" height="270" rx="16" style="fill:url(#s3);stroke:var(--line);stroke-width:1.4"/>
+<text x="250" y="45" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">转发表里的一行（举例）</text>
+<rect x="250" y="52" width="200" height="48" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/><text x="350" y="72" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:800">目的网络号</text><text x="350" y="92" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:900">192.168.1.0</text>
+<rect x="454" y="52" width="220" height="48" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/><text x="564" y="72" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:800">子网掩码</text><text x="564" y="92" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:900">255.255.255.0</text>
+<rect x="678" y="52" width="110" height="48" rx="8" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/><text x="733" y="72" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:800">转发接口</text><text x="733" y="92" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:900">接口 2</text>
+<path d="M 519 100 V 114" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<rect x="200" y="116" width="640" height="56" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.3"/>
+<text x="520" y="139" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:800">目的 IP 192.168.1.37　AND　掩码 255.255.255.0　=　192.168.1.0</text>
+<text x="520" y="158" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;fill:var(--muted);font-weight:700">前缀 = 目的网络号 → 对上，按「接口 2」转发；不等就换下一行</text>
+<path d="M 519 172 V 182" style="fill:none;stroke:var(--line-strong);stroke-width:2"/>
+<path d="M 519 182 H 204 V 184" style="fill:none;stroke:var(--line-strong);stroke-width:2"/><polygon points="204,196 198,184 210,184" style="fill:var(--line-strong)"/>
+<path d="M 519 182 V 184" style="fill:none;stroke:var(--line-strong);stroke-width:2"/><polygon points="519,196 513,184 525,184" style="fill:var(--line-strong)"/>
+<path d="M 519 182 H 836 V 184" style="fill:none;stroke:var(--line-strong);stroke-width:2"/><polygon points="836,196 830,184 842,184" style="fill:var(--line-strong)"/>
+<rect x="60" y="196" width="288" height="76" rx="12" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.8"/><text x="204" y="226" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--teal-ink);font-weight:900">对上了 · 出口 ≠ 入口</text><text x="204" y="252" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">从那个接口转发</text>
+<rect x="376" y="196" width="288" height="76" rx="12" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.8"/><text x="520" y="226" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--rose-ink);font-weight:900">对上了 · 出口 = 入口</text><text x="520" y="252" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">丢弃，别再发回去</text>
+<rect x="692" y="196" width="288" height="76" rx="12" style="fill:color-mix(in srgb, var(--brand) 10%, var(--surface));stroke:var(--brand);stroke-width:1.8"/><text x="836" y="226" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--brand-ink);font-weight:900">一条都没对上</text><text x="836" y="252" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:700">走默认路由 0.0.0.0/0</text>
+</svg>
+    <div class="figcap">查表是<b>一行一行往下比</b>，比到对上为止；要是整张表都比完还没对上，才轮到默认路由。</div>
+  </div>
+  <div class="figcap" style="margin:0 0 16px;">不划分子网时用<b>默认掩码</b>：A 类 255.0.0.0 · B 类 255.255.0.0 · C 类 255.255.255.0。</div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · 子网划分</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+</div>
+</body>
+</html>

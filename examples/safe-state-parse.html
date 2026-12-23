@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 安全状态判断</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 死锁</span>
+      <span class="pill ghost">真题解析 · 安全状态</span>
+    </div>
+    <h1 class="title">安全状态判断：一个瓶颈，两条死路</h1>
+    <p class="subtitle">Need 一算完，这道题只剩两问 —— 谁能把 B 凑到 7，谁凑不到。</p>
+  </div>
+
+  <div class="sec">① 先算 Need = Max − Allocation，瓶颈自己就浮出来了</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>进程</th><th>Allocation</th><th>Max</th><th>Need</th><th>它在等谁</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">P0</td><td>0 0 3</td><td>0 0 4</td><td>0 0 1</td><td>随时能跑</td></tr>
+      <tr><td class="lv">P1</td><td>1 0 0</td><td>1 7 5</td><td><b>0 7 5</b></td><td><b>等 B，要 7</b></td></tr>
+      <tr><td class="lv">P2</td><td>1 3 5</td><td>2 3 5</td><td><b>1 0 0</b></td><td><b>等 A，要 1</b></td></tr>
+      <tr><td class="lv">P3</td><td>0 0 2</td><td>0 6 4</td><td><b>0 6 2</b></td><td><b>等 B，要 6</b></td></tr>
+      <tr><td class="lv">P4</td><td>0 0 1</td><td>0 6 5</td><td><b>0 6 4</b></td><td><b>等 B，要 6</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sec a">② 第一个问题：谁能把 B 凑到 7（Ⅰ 为什么行）</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四个候选的 B 资源账目条形图：P1 需要 7 个 B，P3 和 P4 各需要 6 个。候选 I 一开始有 4 个 B，P2 跑完还回 3 个，正好到 7，够了；候选 II 一开始有 6 个 B，但 A 为 0 导致 P2 起不来，B 停在 6，不够；候选 III 一开始只有 1 个 B，P2 还回 3 个也才到 4，不够；候选 IV 一开始 4 个 B，但 A 为 0 导致 P2 起不来，B 停在 4，不够">
+      <text x="838" y="14" style="font-family:var(--font);font-size:11.5px;fill:var(--ink-2);font-weight:800">7 = P1 的门槛</text>
+      <text x="112" y="41" text-anchor="end" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">I</text>
+      <rect x="130" y="26" width="400" height="20" rx="4" style="fill:color-mix(in srgb, var(--teal) 52%, var(--surface))"/>
+      <rect x="530" y="26" width="300" height="20" rx="4" style="fill:color-mix(in srgb, var(--teal) 18%, var(--surface));stroke:var(--teal);stroke-width:1.4;stroke-dasharray:4 3"/>
+      <text x="840" y="41" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">7 ✓</text>
+      <text x="112" y="75" text-anchor="end" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">II</text>
+      <rect x="130" y="60" width="600" height="20" rx="4" style="fill:color-mix(in srgb, var(--amber) 52%, var(--surface))"/>
+      <text x="740" y="75" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">6 ✗</text>
+      <text x="112" y="109" text-anchor="end" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">III</text>
+      <rect x="130" y="94" width="100" height="20" rx="4" style="fill:color-mix(in srgb, var(--rose) 52%, var(--surface))"/>
+      <rect x="230" y="94" width="300" height="20" rx="4" style="fill:color-mix(in srgb, var(--rose) 18%, var(--surface));stroke:var(--rose);stroke-width:1.4;stroke-dasharray:4 3"/>
+      <text x="540" y="109" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">4 ✗</text>
+      <text x="112" y="143" text-anchor="end" style="font-family:var(--font);font-size:12.5px;fill:var(--ink-2);font-weight:800">IV</text>
+      <rect x="130" y="128" width="400" height="20" rx="4" style="fill:color-mix(in srgb, var(--rose) 52%, var(--surface))"/>
+      <text x="540" y="143" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">4 ✗</text>
+      <path d="M 830 22 V 160" style="fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:5 4"/>
+    </svg>
+    <div class="figcap">实色 = <b>一开始就有</b>；虚线框 = <b>P2 跑完还回来的 3 个</b>。全场只有 <b>Ⅰ</b> 摸到了门槛线。</div>
+  </div>
+
+  <div class="sec t">③ 第二个问题：Ⅱ / Ⅳ 为什么连凑的机会都没有</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="互锁闭环示意图：第一步 A 等于 0，P2 起不来，因为它需要 A 等于 1；第二步 P2 没跑，B 就加不上去；第三步 B 小于 7，P1 起不来；第四步 P1 没跑，A 补不上来还是 0；回到第一步形成闭环。所以这两个进程谁都在等对方">
+      <rect x="40" y="16" width="380" height="54" rx="10" style="fill:color-mix(in srgb, var(--rose) 8%, var(--surface));stroke:color-mix(in srgb, var(--rose) 45%, transparent);stroke-width:1.6"/>
+      <text x="230" y="49" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--rose-ink);font-weight:800">① A = 0 → P2 起不来</text>
+      <rect x="620" y="16" width="380" height="54" rx="10" style="fill:color-mix(in srgb, var(--amber) 8%, var(--surface));stroke:color-mix(in srgb, var(--amber) 45%, transparent);stroke-width:1.6"/>
+      <text x="810" y="49" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--amber-ink);font-weight:800">② P2 没跑 → B 加不上</text>
+      <rect x="620" y="140" width="380" height="54" rx="10" style="fill:color-mix(in srgb, var(--rose) 8%, var(--surface));stroke:color-mix(in srgb, var(--rose) 45%, transparent);stroke-width:1.6"/>
+      <text x="810" y="173" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--rose-ink);font-weight:800">③ B < 7 → P1 起不来</text>
+      <rect x="40" y="140" width="380" height="54" rx="10" style="fill:color-mix(in srgb, var(--rose) 8%, var(--surface));stroke:color-mix(in srgb, var(--rose) 45%, transparent);stroke-width:1.6"/>
+      <text x="230" y="173" text-anchor="middle" style="font-family:var(--font);font-size:13.5px;fill:var(--rose-ink);font-weight:800">④ P1 没跑 → A 补不上</text>
+      <path d="M 426 43 H 604" style="fill:none;stroke:var(--ink-2);stroke-width:2"/>
+      <polygon points="620,43 604,37 604,49" style="fill:var(--ink-2)"/>
+      <path d="M 810 76 V 124" style="fill:none;stroke:var(--ink-2);stroke-width:2"/>
+      <polygon points="810,140 804,124 816,124" style="fill:var(--ink-2)"/>
+      <path d="M 614 167 H 436" style="fill:none;stroke:var(--ink-2);stroke-width:2"/>
+      <polygon points="420,167 436,161 436,173" style="fill:var(--ink-2)"/>
+      <path d="M 230 134 V 86" style="fill:none;stroke:var(--ink-2);stroke-width:2"/>
+      <polygon points="230,70 224,86 236,86" style="fill:var(--ink-2)"/>
+    </svg>
+    <div class="figcap"><strong>Ⅱ / Ⅳ 都是 <code>A=0</code></strong> → P2 起不来；<strong>Ⅲ 是 P2 跑得动、但只补到 4</strong> —— 单纯短缺。</div>
+  </div>
+
+  <div class="tip rose"><span class="b">答案 C（仅 Ⅰ），方法就两句</span><span><b>① 找瓶颈</b>：把 <code>Need</code> 那一列竖着看，<b>谁都需要、却只有一个人能补</b>的那个资源就是瓶颈（这题是 <b>B</b>：只有 P2 会还 3 个 B）。<br><b>② 问两件事</b>：补它的那个人<b>起不起得来</b>（P2 的 Need 是 <code>1 0 0</code>，要 <code>A≥1</code>）；起来后<b>够不够</b>（它还 3 个 B，要 <code>B≥4</code>，4+3=7）。<br><em>四个候选里<b>只有 Ⅰ 同时满足</b> → <b>C</b>。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 死锁 · 真题解析</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

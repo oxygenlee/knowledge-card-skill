@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 四体低位交叉的时间计算</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统 · 交叉存储器</span>
+      <span class="pill ghost">核心知识点 · 真题 24</span>
+    </div>
+    <h1 class="title">四体低位交叉：一轮最少 = 占用最多的那个体 × T</h1>
+    <p class="subtitle"><strong>判据</strong>：一轮要多久，就看这轮里<strong>哪个体被占用次数最多</strong> —— 它才是卡时间的那个人。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">排布规则</span>
+    <span class="sep"></span>
+    <span class="item">连续地址<b>依次</b>进 M0、M1、M2、M3</span>
+    <span class="sep"></span>
+    <span class="item">每个体占用 <b>T</b></span>
+    <span class="sep"></span>
+    <span class="item">每隔 <b>T/4</b> 启动下一个体</span>
+  </div>
+
+  <div class="sec">① 一轮到底多久：把 4 个体的占用画出来</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两种情况的四体占用甘特图：情况一每轮 6 个字，M0 和 M1 各被占用两次，一轮 2T；情况二每轮 8 个字，四个体各被占用两次，一轮也是 2T；两种情况下一轮都在 2T 处开始">
+      <text class="bt" x="16" y="22">①  每轮 6 个字</text>
+      <path d="M 76 48 V 166 M 108 48 V 166 M 140 48 V 166 M 172 48 V 166 M 204 48 V 166 M 236 48 V 166 M 268 48 V 166 M 300 48 V 166 M 332 48 V 166 M 364 48 V 166 M 396 48 V 166 M 428 48 V 166 M 460 48 V 166" style="stroke:var(--line);stroke-width:1;fill:none"/>
+      <text class="bd" x="72" y="44" style="fill:var(--faint)">0</text>
+      <text class="bd" x="204" y="44" text-anchor="middle" style="fill:var(--faint)">T</text>
+      <text class="bd" x="332" y="44" text-anchor="middle" style="fill:var(--faint)">2T</text>
+      <text class="bd" x="464" y="44" text-anchor="end" style="fill:var(--faint)">3T</text>
+      <text class="bd" x="68" y="71" text-anchor="end" style="fill:var(--amber-ink)">M0</text>
+      <text class="bd" x="68" y="99" text-anchor="end" style="fill:var(--ink-2)">M1</text>
+      <text class="bd" x="68" y="127" text-anchor="end" style="fill:var(--ink-2)">M2</text>
+      <text class="bd" x="68" y="155" text-anchor="end" style="fill:var(--ink-2)">M3</text>
+      <text class="bt" x="476" y="22">②  每轮 8 个字</text>
+      <path d="M 536 48 V 166 M 568 48 V 166 M 600 48 V 166 M 632 48 V 166 M 664 48 V 166 M 696 48 V 166 M 728 48 V 166 M 760 48 V 166 M 792 48 V 166 M 824 48 V 166 M 856 48 V 166 M 888 48 V 166 M 920 48 V 166" style="stroke:var(--line);stroke-width:1;fill:none"/>
+      <text class="bd" x="532" y="44" style="fill:var(--faint)">0</text>
+      <text class="bd" x="664" y="44" text-anchor="middle" style="fill:var(--faint)">T</text>
+      <text class="bd" x="792" y="44" text-anchor="middle" style="fill:var(--faint)">2T</text>
+      <text class="bd" x="924" y="44" text-anchor="end" style="fill:var(--faint)">3T</text>
+      <text class="bd" x="528" y="71" text-anchor="end" style="fill:var(--amber-ink)">M0</text>
+      <text class="bd" x="528" y="99" text-anchor="end" style="fill:var(--ink-2)">M1</text>
+      <text class="bd" x="528" y="127" text-anchor="end" style="fill:var(--ink-2)">M2</text>
+      <text class="bd" x="528" y="155" text-anchor="end" style="fill:var(--ink-2)">M3</text>
+        <rect x="76" y="56" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="140" y="71" text-anchor="middle" style="fill:var(--surface)">1</text>
+        <rect x="204" y="56" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="268" y="71" text-anchor="middle" style="fill:var(--surface)">5</text>
+        <rect x="108" y="84" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="172" y="99" text-anchor="middle" style="fill:var(--surface)">2</text>
+        <rect x="236" y="84" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="300" y="99" text-anchor="middle" style="fill:var(--surface)">6</text>
+        <rect x="140" y="112" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="204" y="127" text-anchor="middle" style="fill:var(--surface)">3</text>
+        <rect x="172" y="140" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="236" y="155" text-anchor="middle" style="fill:var(--surface)">4</text>
+        <rect x="536" y="56" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="600" y="71" text-anchor="middle" style="fill:var(--surface)">1</text>
+        <rect x="664" y="56" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="728" y="71" text-anchor="middle" style="fill:var(--surface)">5</text>
+        <rect x="568" y="84" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="632" y="99" text-anchor="middle" style="fill:var(--surface)">2</text>
+        <rect x="696" y="84" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="760" y="99" text-anchor="middle" style="fill:var(--surface)">6</text>
+        <rect x="600" y="112" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="664" y="127" text-anchor="middle" style="fill:var(--surface)">3</text>
+        <rect x="728" y="112" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="792" y="127" text-anchor="middle" style="fill:var(--surface)">7</text>
+        <rect x="632" y="140" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="696" y="155" text-anchor="middle" style="fill:var(--surface)">4</text>
+        <rect x="760" y="140" width="128" height="22" rx="4" style="fill:var(--amber);stroke:none"/>
+        <text class="bd" x="824" y="155" text-anchor="middle" style="fill:var(--surface)">8</text>
+        <rect x="332" y="56" width="128" height="22" rx="4" style="fill:none;stroke:var(--amber);stroke-width:1.5;stroke-dasharray:4 3"/>
+        <rect x="792" y="56" width="128" height="22" rx="4" style="fill:none;stroke:var(--amber);stroke-width:1.5;stroke-dasharray:4 3"/>
+        <rect x="364" y="84" width="96" height="22" rx="4" style="fill:none;stroke:var(--amber);stroke-width:1.5;stroke-dasharray:4 3"/>
+        <rect x="824" y="84" width="96" height="22" rx="4" style="fill:none;stroke:var(--amber);stroke-width:1.5;stroke-dasharray:4 3"/>
+      <path d="M 332 44 V 172" style="stroke:var(--ink-2);stroke-width:1.4;stroke-dasharray:5 4;fill:none"/>
+      <path d="M 792 44 V 172" style="stroke:var(--ink-2);stroke-width:1.4;stroke-dasharray:5 4;fill:none"/>
+      <text class="bd" x="332" y="188" text-anchor="middle" style="fill:var(--ink-2)">2T · 下一轮在这里开始</text>
+      <text class="bd" x="792" y="188" text-anchor="middle" style="fill:var(--ink-2)">2T · 下一轮在这里开始</text>
+    </svg>
+    <div class="figcap">两种情况的一轮<strong>都是 2T</strong>。区别只在：① 里 M2、M3 中途空着；② 里 4 个体排得满满的 —— 但<strong>卡时间的是 M0</strong>，它每轮被用两次，连忙到 2T。</div>
+  </div>
+
+  <div class="sec a">② 总时间 = 轮数 × 一轮的时间</div>
+  <div class="formula">
+    <span>一轮</span><span class="eq">=</span><span class="m">占用最多的体 × T</span>
+    <span class="eq">=</span><span class="res">2T</span><span>（两种情况都是）</span>
+  </div>
+  <ol class="steps">
+    <li><span class="n">1</span><div>① 每轮 6 个字：第 1 个和第 5 个字都落在 <b>M0</b>，第 2 个和第 6 个落在 M1 —— 这两个体各被占用 2 次，一轮下界 = 2 × T = <b>2T</b>。80 轮 → 80 × 2T = <b>160T</b>。</div></li>
+    <li><span class="n">2</span><div>② 每轮 8 个字：4 个体<strong>各被占用 2 次</strong>，一轮下界同样是 2 × T = <b>2T</b>。60 轮 → 60 × 2T = <b>120T</b>。</div></li>
+    <li><span class="n">3</span><div>两个一轮都是 2T，所以总时间比就化简成<strong>轮数比</strong>：80 : 60 = <b>4 : 3</b>。</div></li>
+  </ol>
+  <div class="verdict">
+    <span class="ans">答案 C</span>
+    <span>160T : 120T = <b>4 : 3</b> —— 一轮一样长，比的就只是"跑了几轮"。</span>
+  </div>
+
+  <div class="sec r">③ 两个坑</div>
+  <div class="pit">
+    <div class="pit-item"><span class="pit-num">1</span><div>把"<b>发完 6 个字</b>"当成一轮：6 × T/4 = <b>1.5T</b>。这样 ① 会算成 80 × 1.5T = 120T，② 算成 60 × 2T = 120T，比成 <b>1 : 1</b>（误选 A）。根因是<strong>没算体冲突</strong> —— M0 在第 1、第 5 个字各被占用一次，光它自己就要 2T。</div></div>
+    <div class="pit-item"><span class="pit-num">2</span><div>以为"下一轮要等本轮<strong>最后一个字读完</strong>"。其实第 5 个字一结束 <b>M0 就空了</b>，下一轮提前在 <b>2T</b> 启动 —— 比本轮第 6 个字的结束时刻 2.25T 还早。</div></div>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 存储系统 · 四体低位交叉存储器</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 文件保护与安全管理</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件基础</span>
+      <span class="pill ghost">核心知识点 · 保护与安全管理</span>
+    </div>
+    <h1 class="title">文件的访问，到底被谁限制</h1>
+    <p class="subtitle">从「一个文件的权限位」到「整个系统的登录」，中间有四道闸 —— 越往下越具体。</p>
+  </div>
+
+  <div class="sec">① 对一个文件的访问，常由两者共同限制</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>限制来自</th><th>具体是什么</th><th>什么时候起作用</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>用户访问权限</b></td><td>按身份区分的权限位：<b>文件主 / 同组用户 / 其他用户</b> × <b>读 · 写 · 执行</b></td><td>每次 <code>open</code> 时按<b>发起进程的身份</b>判定</td></tr>
+      <tr><td class="lv"><b>文件属性</b></td><td><b>只读、隐藏、系统文件、存档</b>等标记</td><td>即使权限位给了 <b>w</b>，<b>只读属性</b>照样把写入拦住</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="figcap" style="margin:-6px 0 16px">所以「同一个文件对不同进程权限一样吗」的答案永远是<b>不一定</b>：权限位是唯一的，但<b>能不能通过，看进程自己是谁</b>。</div>
+
+  <div class="sec a">② 四级安全管理：越往下越具体</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="文件系统的四级安全管理，每一级都拆成两条具体职责并配一个例子。系统级：一是注册与登录，用户名加口令验证通过才放行；二是登记用户档案、控制系统资源的使用方式；例子是开机输入账号密码，没账号就进不去。用户级：一是把用户分成文件主、文件主的伙伴、其他用户三类；二是按类别分配访问权限，还能指定某人对某文件的具体权限；例子是设成只有我能读写，伙伴只能读、其他人不许碰。目录级：一是目录本身也有读写执行权限；二是限制目录操作，包括当前目录的设定、不许删别人目录下的文件；例子是 /tmp 谁都能建文件但删不掉别人的。文件级：一是文件属性包括只读、隐藏、系统、存档，属性本身就能拦下操作；二是访问权限读写执行，按权限位或访问控制表判定；例子是 chmod 644 或者给文件加只读属性。">
+      <rect x="20" y="10" width="1000" height="70" rx="8" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <rect x="32" y="29" width="96" height="32" rx="6" style="fill:var(--brand)"/>
+      <text x="80" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:#fff;font-weight:800">系统级</text>
+      <text x="144" y="38" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">① 进系统前就要过：注册与登录，用户名 + 口令验证通过才放行</text>
+      <text x="144" y="60" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">② 还负责登记用户档案、控制系统资源的使用方式</text>
+      <path d="M 708 20 V 70" style="stroke:var(--brand);stroke-width:1;opacity:0.35"/>
+      <text x="722" y="38" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">例</text>
+      <text x="742" y="38" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">开机输账号密码</text>
+      <text x="742" y="60" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">没账号就进不去</text>
+      <path d="M 520 80 L 520 84" style="fill:none;stroke:var(--line-strong);stroke-width:1.6"/><polygon points="520,90 515,82 525,82" style="fill:var(--line-strong)"/>
+      <rect x="20" y="88" width="1000" height="70" rx="8" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <rect x="32" y="107" width="96" height="32" rx="6" style="fill:var(--teal)"/>
+      <text x="80" y="128" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:#fff;font-weight:800">用户级</text>
+      <text x="144" y="116" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">① 先把用户分成三类：文件主 / 文件主的伙伴 / 其他用户</text>
+      <text x="144" y="138" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">② 再按类别分配访问权限，还能指定某人对某文件的具体权限</text>
+      <path d="M 708 98 V 148" style="stroke:var(--teal);stroke-width:1;opacity:0.35"/>
+      <text x="722" y="116" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">例</text>
+      <text x="742" y="116" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">设成「只有我能读写」</text>
+      <text x="742" y="138" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">伙伴只能读、其他人不许碰</text>
+      <path d="M 520 158 L 520 162" style="fill:none;stroke:var(--line-strong);stroke-width:1.6"/><polygon points="520,168 515,160 525,160" style="fill:var(--line-strong)"/>
+      <rect x="20" y="166" width="1000" height="70" rx="8" style="fill:color-mix(in srgb, var(--amber) 8%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <rect x="32" y="185" width="96" height="32" rx="6" style="fill:var(--amber)"/>
+      <text x="80" y="206" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:#fff;font-weight:800">目录级</text>
+      <text x="144" y="194" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">① 目录本身也有权限：读、写、执行（能进入）</text>
+      <text x="144" y="216" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">② 限制目录操作：当前目录的设定、不许删别人目录下的文件</text>
+      <path d="M 708 176 V 226" style="stroke:var(--amber);stroke-width:1;opacity:0.35"/>
+      <text x="722" y="194" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">例</text>
+      <text x="742" y="194" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">/tmp 谁都能建文件</text>
+      <text x="742" y="216" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">但删不掉别人的</text>
+      <path d="M 520 236 L 520 240" style="fill:none;stroke:var(--line-strong);stroke-width:1.6"/><polygon points="520,246 515,238 525,238" style="fill:var(--line-strong)"/>
+      <rect x="20" y="244" width="1000" height="70" rx="8" style="fill:color-mix(in srgb, var(--rose) 8%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <rect x="32" y="263" width="96" height="32" rx="6" style="fill:var(--rose)"/>
+      <text x="80" y="284" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:#fff;font-weight:800">文件级</text>
+      <text x="144" y="272" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">① 文件属性：只读、隐藏、系统、存档 —— 属性本身就能拦下操作</text>
+      <text x="144" y="294" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--muted);font-weight:700">② 访问权限：读 / 写 / 执行（rwx），按权限位或 ACL 判定</text>
+      <path d="M 708 254 V 304" style="stroke:var(--rose);stroke-width:1;opacity:0.35"/>
+      <text x="722" y="272" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">例</text>
+      <text x="742" y="272" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">chmod 644</text>
+      <text x="742" y="294" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">给文件加只读属性</text>
+      <text x="20" y="334" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">越往下越具体：上一层决定「你能不能进来、能碰哪些东西」，下一层决定「这一次读写放不放行」。</text>
+    </svg>
+    <div class="figcap"><strong>考「必须注册才能进系统」时选系统级</strong>；考「按文件主 / 伙伴 / 其他分类」时选用户级；考「目录权限、当前目录」时选目录级；考「只读 / 隐藏 / 系统属性」时选文件级。</div>
+  </div>
+
+  <div class="sec t">③ 三种具体的保护手段</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>方式</th><th>怎么做</th><th>安全性</th><th>开销</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>口令保护</b></td><td>访问时提供口令，由系统核对</td><td><b>低</b>：口令就存在 FCB / inode 里，系统内部可见</td><td><b>小</b></td></tr>
+      <tr><td class="lv"><b>加密保护</b></td><td>文件本身加密，凭密码解密</td><td><b>高</b>：看不到密文就没法读</td><td><b>大</b>：每次读写都要加解密</td></tr>
+      <tr><td class="lv"><b>访问控制（ACL）</b></td><td>记录<b>每个用户 / 组</b>对文件的权限（读 / 写 / 执行 / 删除）</td><td><b>高且粒度细</b></td><td>中：要维护表</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 访问控制 = 用户访问权限 + 文件属性</b>，两个都要过 ✓<br><b>② ACL 和权限位不是一回事</b>：权限位只分三档身份，ACL 能精确到「每个用户」✓<br><em><b>③ 「进入系统必须注册」是系统级安全管理</b>，不是用户级 ✓<br><b>④ 目录级和文件级要分清</b>：目录管「能不能在这里建删改」，文件管「能不能读这个文件」✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 保护与安全管理</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

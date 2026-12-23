@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · DRAM 行缓冲器</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统 · DRAM 芯片</span>
+      <span class="pill ghost">核心知识点 · 行缓冲器</span>
+    </div>
+    <h1 class="title">行缓冲器：一排灵敏放大器，暂存被选中的一整行</h1>
+    <p class="subtitle">本质是一排<strong>灵敏放大器</strong>；工作分<strong>行选中、列选中</strong>两步；容量 = <strong>列数 × 芯片数据位宽</strong>。</p>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">① 它在哪里：紧贴阵列下沿，一列一组</div>
+    <div class="figure">
+      <svg viewBox="0 0 500 724" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="行缓冲器纵向剖面：阵列每一列都有自己的一组灵敏放大器并排在下沿，行地址 RAS 选中一整行后整行同时落进这些格子；列地址 CAS 再挑中其中一列输出给 CPU">
+        <path class="ar-d" d="M 170 52 H 42 A 8 8 0 0 0 34 60 V 596 A 8 8 0 0 0 42 604 H 156" style="fill:none"/>
+        <polygon points="170,604 156,596 156,612" style="fill:var(--brand)"/>
+        <text class="bd" x="22" y="326" text-anchor="middle" transform="rotate(-90 22 326)" style="fill:var(--brand-ink)">列地址 CAS</text>
+        <rect class="bx bx-plain" x="170" y="30" width="160" height="44" rx="10"/>
+        <text class="bt" x="250" y="58" text-anchor="middle">地址引脚</text>
+        <path class="ar-d" d="M 250 74 V 96" style="fill:none"/>
+        <polygon points="250,108 242,96 258,96" style="fill:var(--brand)"/>
+        <text class="bd" x="262" y="96" style="fill:var(--brand-ink)">行地址 RAS</text>
+        <rect class="bx bx-plain" x="170" y="108" width="160" height="44" rx="10"/>
+        <text class="bt" x="250" y="136" text-anchor="middle">行译码器</text>
+        <path class="ar-b" d="M 250 152 V 174" style="fill:none"/>
+        <polygon points="250,186 242,174 258,174" style="fill:var(--line-strong)"/>
+        <text class="bd" x="262" y="174">① 选中第 r 行</text>
+
+        <rect class="bx bx-plain" x="60" y="186" width="380" height="232" rx="12"/>
+        <text class="bt" x="250" y="212" text-anchor="middle">存储阵列</text>
+        <text class="bd" x="250" y="238" text-anchor="middle" style="fill:var(--amber-ink)">每个列位置 = 芯片数据位宽 位</text>
+        <rect x="72" y="270" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="145" y="270" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="218" y="270" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="291" y="270" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="364" y="270" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="72" y="298" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="145" y="298" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="218" y="298" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="291" y="298" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="364" y="298" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="72" y="326" width="65" height="22" rx="3" style="fill:var(--amber);stroke:var(--amber);stroke-width:1"/>
+        <rect x="145" y="326" width="65" height="22" rx="3" style="fill:var(--amber);stroke:var(--amber);stroke-width:1"/>
+        <rect x="218" y="326" width="65" height="22" rx="3" style="fill:var(--amber);stroke:var(--amber);stroke-width:1"/>
+        <rect x="291" y="326" width="65" height="22" rx="3" style="fill:var(--amber);stroke:var(--amber);stroke-width:1"/>
+        <rect x="364" y="326" width="65" height="22" rx="3" style="fill:var(--amber);stroke:var(--amber);stroke-width:1"/>
+        <rect x="72" y="354" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="145" y="354" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="218" y="354" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="291" y="354" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="364" y="354" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="72" y="382" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="145" y="382" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="218" y="382" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="291" y="382" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+        <rect x="364" y="382" width="65" height="22" rx="3" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1"/>
+
+        <path d="M 104.5 404 V 452 M 177.5 404 V 452 M 250.5 404 V 452 M 323.5 404 V 452 M 396.5 404 V 452" style="stroke:var(--amber);stroke-width:1.6;fill:none;stroke-linecap:round"/>
+
+        <rect class="bx bx-mem" x="60" y="440" width="380" height="70" rx="12" style="stroke:var(--amber);stroke-width:2.6"/>
+        <rect class="mcell" x="72" y="452" width="65" height="44" rx="6" style="fill:none;stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.2"/>
+        <rect x="84" y="458" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="84" y="467" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="84" y="476" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="84" y="485" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect class="mcell" x="145" y="452" width="65" height="44" rx="6" style="fill:none;stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.2"/>
+        <rect x="157" y="458" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="157" y="467" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="157" y="476" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="157" y="485" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect class="mcell" x="218" y="452" width="65" height="44" rx="6" style="fill:none;stroke:var(--amber-ink);stroke-width:2.6"/>
+        <rect x="230" y="458" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="230" y="467" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="230" y="476" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="230" y="485" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect class="mcell" x="291" y="452" width="65" height="44" rx="6" style="fill:none;stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.2"/>
+        <rect x="303" y="458" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="303" y="467" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="303" y="476" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="303" y="485" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect class="mcell" x="364" y="452" width="65" height="44" rx="6" style="fill:none;stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.2"/>
+        <rect x="376" y="458" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="376" y="467" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="376" y="476" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <rect x="376" y="485" width="41" height="5" rx="2" style="fill:color-mix(in srgb, var(--amber) 38%, var(--surface));stroke:var(--amber);stroke-width:1"/>
+        <text class="bt" x="72" y="532">行缓冲器</text>
+        <text class="bd" x="72" y="550" style="fill:var(--amber-ink)">一组放大器，装这个列位置的那几位</text>
+
+        <path class="ar-b" d="M 250.5 496 V 570" style="fill:none"/>
+        <polygon points="250.5,582 242.5,570 258.5,570" style="fill:var(--line-strong)"/>
+        <text class="bd" x="272" y="570">② 列地址挑中这 1 列</text>
+        <rect class="bx bx-plain" x="170" y="582" width="160" height="44" rx="10"/>
+        <text class="bt" x="250" y="610" text-anchor="middle">列译码器</text>
+        <path class="ar-u" d="M 250 626 V 648" style="fill:none"/>
+        <polygon points="250,660 242,648 258,648" style="fill:var(--teal)"/>
+        <text class="bd" x="262" y="648" style="fill:var(--teal-ink)">输出给 CPU</text>
+        <rect class="bx bx-plain" x="170" y="660" width="160" height="44" rx="10"/>
+        <text class="bt" x="250" y="688" text-anchor="middle">数据引脚</text>
+      </svg>
+      <div class="figcap">行缓冲器的<strong>格子数 = 阵列的列数</strong>；行地址一到，整排同时被填满。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">② 它是什么、怎么工作</div>
+    <div class="three stack">
+      <div class="who tag">
+        <h4>本体：一排灵敏放大器</h4>
+        <div class="src">不是额外的"小内存"</div>
+        <p>行缓冲器<strong>就是</strong>阵列里那一排读出放大器（Sense Amplifier）：一个列位置配一组，把电容里微弱的电荷信号<strong>放大</strong>成 0 / 1，并在这期间<strong>保持住</strong>。</p>
+      </div>
+      <div class="who idx">
+        <h4>装什么：被选中的一整行</h4>
+        <div class="src">列数 × 芯片数据位宽</div>
+        <p>阵列由<strong>「芯片数据位宽」个位平面</strong>叠成，同一个行地址在每个位平面里各点亮同一行 —— 所以一个列位置上是<strong>位宽</strong>那么多位，行缓冲器一个格子正好装下。</p>
+      </div>
+    </div>
+    <div class="vflow">
+      <div class="vstep b">
+        <span class="n">1</span>
+        <div class="bd">
+          <span class="h">行选中：这一步决定去第几行</span>
+          <span class="d">行译码器选中其中一行，把这一整行的存储单元<strong>全部</strong>接到各自的灵敏放大器上 —— 放大、并暂存进行缓冲器。</span>
+          <span class="left">此时行缓冲器里已经是满满一行，但还没有"要哪几个位"的信息。</span>
+        </div>
+      </div>
+      <div class="vstep t">
+        <span class="n">2</span>
+        <div class="bd">
+          <span class="h">列选中：这一步决定要哪一列</span>
+          <span class="d">列地址 CAS 到位，列译码器<strong>挑出对应的那 1 列</strong>送到数据引脚。<strong>行列交叉</strong>，才是 CPU 这一次要的那个字。</span>
+          <span class="left">行地址、列地址合起来才能定位一个字 —— 这正是地址引脚要复用成两半的原因。</span>
+        </div>
+      </div>
+    </div>
+    <div class="tip"><span class="b">顺带一句</span><span>DRAM 是<strong>破坏性读出</strong> —— 读一次就把电荷毁掉了。灵敏放大器<strong>放大之后要立刻写回</strong>，把整行恢复，顺手就把这一行刷新了一遍。</span></div>
+    <div class="sec a">③ 它有多大</div>
+    <div class="formula">
+      <span>行缓冲器容量</span><span class="eq">=</span>
+      <span class="m">列数</span><span>×</span><span class="m">芯片数据位宽</span>
+    </div>
+    <div class="tip"><span class="b">两个因子分别从哪来</span><span><b>列数</b>由列地址位数决定；<b>芯片数据位宽</b>就是型号里的那个"×几"。<b>两个都要乘</b>。</span></div>
+  </div>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 存储系统 · DRAM 行缓冲器</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

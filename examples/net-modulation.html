@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 调制</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">物理层</span>
+      <span class="pill ghost">核心知识点 · 调制</span>
+    </div>
+    <h1 class="title">调制：把比特「载」到正弦波上</h1>
+    <p class="subtitle">载波只有三个参数可动：<b>幅度、频率、相位</b>。变哪个，就叫哪种调制。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> <b>ASK 变幅度 · FSK 变频率 · PSK 变相位</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>QAM = 幅度 + 相位一起变</b>，一个码元带多个比特</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> <b>比特率 = 波特率 × log₂N</b>（N = 码元状态数）</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> <b>QAM 点越多，每码元比特越多，但越容易判错</b></div>
+    </div>
+  </div>
+
+  <div class="sec">① 三种基本调制：各变一个参数</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同一串比特 10110010 的三种基本调制波形。ASK 幅移键控也就是调幅，有载波表示 1 无载波表示 0，所以波形是一段有一段没有。FSK 频移键控也就是调频，高频表示 1 低频表示 0，波形是一段密一段疏。PSK 相移键控也就是调相，1 是相位 0 度，0 是相位 180 度，波形是连续的正弦但接缝处相位翻转。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">同一串比特 1 0 1 1 0 0 1 0 —— 三种基本调制各「变」一个参数</text>
+      <text x="200" y="40" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">1</text>
+      <path d="M 150 46 V 296" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.55"/>
+      <text x="300" y="40" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">0</text>
+      <path d="M 250 46 V 296" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.55"/>
+      <text x="400" y="40" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">1</text>
+      <path d="M 350 46 V 296" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.55"/>
+      <text x="500" y="40" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">1</text>
+      <path d="M 450 46 V 296" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.55"/>
+      <text x="600" y="40" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">0</text>
+      <path d="M 550 46 V 296" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.55"/>
+      <text x="700" y="40" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">0</text>
+      <path d="M 650 46 V 296" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.55"/>
+      <text x="800" y="40" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">1</text>
+      <path d="M 750 46 V 296" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.55"/>
+      <text x="900" y="40" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">0</text>
+      <path d="M 850 46 V 296" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.55"/>
+      <path d="M 950 46 V 296" style="stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4;opacity:.55"/>
+      <text x="20" y="66" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">ASK</text>
+      <text x="20" y="84" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">幅移键控（调幅）</text>
+      <text x="20" y="100" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--ink-2);font-weight:700">有载波 = 1，无载波 = 0</text>
+      <path d="M 150 82 H 950" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 6"/>
+      <polyline points="150.0,82.0 153.3,72.2 156.7,64.2 160.0,59.2 163.3,58.1 166.7,61.2 170.0,67.9 173.3,77.0 176.7,87.0 180.0,96.1 183.3,102.8 186.7,105.9 190.0,104.8 193.3,99.8 196.7,91.8 200.0,82.0 203.3,72.2 206.7,64.2 210.0,59.2 213.3,58.1 216.7,61.2 220.0,67.9 223.3,77.0 226.7,87.0 230.0,96.1 233.3,102.8 236.7,105.9 240.0,104.8 243.3,99.8 246.7,91.8 250.0,82.0 250.0,82.0 253.3,80.8 256.7,79.9 260.0,79.3 263.3,79.1 266.7,79.5 270.0,80.3 273.3,81.4 276.7,82.6 280.0,83.7 283.3,84.5 286.7,84.9 290.0,84.7 293.3,84.1 296.7,83.2 300.0,82.0 303.3,80.8 306.7,79.9 310.0,79.3 313.3,79.1 316.7,79.5 320.0,80.3 323.3,81.4 326.7,82.6 330.0,83.7 333.3,84.5 336.7,84.9 340.0,84.7 343.3,84.1 346.7,83.2 350.0,82.0 350.0,82.0 353.3,72.2 356.7,64.2 360.0,59.2 363.3,58.1 366.7,61.2 370.0,67.9 373.3,77.0 376.7,87.0 380.0,96.1 383.3,102.8 386.7,105.9 390.0,104.8 393.3,99.8 396.7,91.8 400.0,82.0 403.3,72.2 406.7,64.2 410.0,59.2 413.3,58.1 416.7,61.2 420.0,67.9 423.3,77.0 426.7,87.0 430.0,96.1 433.3,102.8 436.7,105.9 440.0,104.8 443.3,99.8 446.7,91.8 450.0,82.0 450.0,82.0 453.3,72.2 456.7,64.2 460.0,59.2 463.3,58.1 466.7,61.2 470.0,67.9 473.3,77.0 476.7,87.0 480.0,96.1 483.3,102.8 486.7,105.9 490.0,104.8 493.3,99.8 496.7,91.8 500.0,82.0 503.3,72.2 506.7,64.2 510.0,59.2 513.3,58.1 516.7,61.2 520.0,67.9 523.3,77.0 526.7,87.0 530.0,96.1 533.3,102.8 536.7,105.9 540.0,104.8 543.3,99.8 546.7,91.8 550.0,82.0 550.0,82.0 553.3,80.8 556.7,79.9 560.0,79.3 563.3,79.1 566.7,79.5 570.0,80.3 573.3,81.4 576.7,82.6 580.0,83.7 583.3,84.5 586.7,84.9 590.0,84.7 593.3,84.1 596.7,83.2 600.0,82.0 603.3,80.8 606.7,79.9 610.0,79.3 613.3,79.1 616.7,79.5 620.0,80.3 623.3,81.4 626.7,82.6 630.0,83.7 633.3,84.5 636.7,84.9 640.0,84.7 643.3,84.1 646.7,83.2 650.0,82.0 650.0,82.0 653.3,80.8 656.7,79.9 660.0,79.3 663.3,79.1 666.7,79.5 670.0,80.3 673.3,81.4 676.7,82.6 680.0,83.7 683.3,84.5 686.7,84.9 690.0,84.7 693.3,84.1 696.7,83.2 700.0,82.0 703.3,80.8 706.7,79.9 710.0,79.3 713.3,79.1 716.7,79.5 720.0,80.3 723.3,81.4 726.7,82.6 730.0,83.7 733.3,84.5 736.7,84.9 740.0,84.7 743.3,84.1 746.7,83.2 750.0,82.0 750.0,82.0 753.3,72.2 756.7,64.2 760.0,59.2 763.3,58.1 766.7,61.2 770.0,67.9 773.3,77.0 776.7,87.0 780.0,96.1 783.3,102.8 786.7,105.9 790.0,104.8 793.3,99.8 796.7,91.8 800.0,82.0 803.3,72.2 806.7,64.2 810.0,59.2 813.3,58.1 816.7,61.2 820.0,67.9 823.3,77.0 826.7,87.0 830.0,96.1 833.3,102.8 836.7,105.9 840.0,104.8 843.3,99.8 846.7,91.8 850.0,82.0 850.0,82.0 853.3,80.8 856.7,79.9 860.0,79.3 863.3,79.1 866.7,79.5 870.0,80.3 873.3,81.4 876.7,82.6 880.0,83.7 883.3,84.5 886.7,84.9 890.0,84.7 893.3,84.1 896.7,83.2 900.0,82.0 903.3,80.8 906.7,79.9 910.0,79.3 913.3,79.1 916.7,79.5 920.0,80.3 923.3,81.4 926.7,82.6 930.0,83.7 933.3,84.5 936.7,84.9 940.0,84.7 943.3,84.1 946.7,83.2 950.0,82.0" style="fill:none;stroke:var(--rose);stroke-width:1.6"/>
+      <text x="20" y="160" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">FSK</text>
+      <text x="20" y="178" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">频移键控（调频）</text>
+      <text x="20" y="194" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--ink-2);font-weight:700">高频 = 1，低频 = 0</text>
+      <path d="M 150 176 H 950" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 6"/>
+      <polyline points="150.0,176.0 153.3,161.9 156.7,153.2 160.0,153.2 163.3,161.9 166.7,176.0 170.0,190.1 173.3,198.8 176.7,198.8 180.0,190.1 183.3,176.0 186.7,161.9 190.0,153.2 193.3,153.2 196.7,161.9 200.0,176.0 203.3,190.1 206.7,198.8 210.0,198.8 213.3,190.1 216.7,176.0 220.0,161.9 223.3,153.2 226.7,153.2 230.0,161.9 233.3,176.0 236.7,190.1 240.0,198.8 243.3,198.8 246.7,190.1 250.0,176.0 250.0,176.0 253.3,169.1 256.7,162.7 260.0,157.5 263.3,153.9 266.7,152.1 270.0,152.4 273.3,154.7 276.7,158.9 280.0,164.4 283.3,171.0 286.7,178.0 290.0,184.8 293.3,190.9 296.7,195.7 300.0,198.8 303.3,200.0 306.7,199.1 310.0,196.3 313.3,191.7 316.7,185.8 320.0,179.0 323.3,172.0 326.7,165.3 330.0,159.6 333.3,155.2 336.7,152.6 340.0,152.0 343.3,153.5 346.7,156.9 350.0,161.9 350.0,176.0 353.3,161.9 356.7,153.2 360.0,153.2 363.3,161.9 366.7,176.0 370.0,190.1 373.3,198.8 376.7,198.8 380.0,190.1 383.3,176.0 386.7,161.9 390.0,153.2 393.3,153.2 396.7,161.9 400.0,176.0 403.3,190.1 406.7,198.8 410.0,198.8 413.3,190.1 416.7,176.0 420.0,161.9 423.3,153.2 426.7,153.2 430.0,161.9 433.3,176.0 436.7,190.1 440.0,198.8 443.3,198.8 446.7,190.1 450.0,176.0 450.0,176.0 453.3,161.9 456.7,153.2 460.0,153.2 463.3,161.9 466.7,176.0 470.0,190.1 473.3,198.8 476.7,198.8 480.0,190.1 483.3,176.0 486.7,161.9 490.0,153.2 493.3,153.2 496.7,161.9 500.0,176.0 503.3,190.1 506.7,198.8 510.0,198.8 513.3,190.1 516.7,176.0 520.0,161.9 523.3,153.2 526.7,153.2 530.0,161.9 533.3,176.0 536.7,190.1 540.0,198.8 543.3,198.8 546.7,190.1 550.0,176.0 550.0,176.0 553.3,169.1 556.7,162.7 560.0,157.5 563.3,153.9 566.7,152.1 570.0,152.4 573.3,154.7 576.7,158.9 580.0,164.4 583.3,171.0 586.7,178.0 590.0,184.8 593.3,190.9 596.7,195.7 600.0,198.8 603.3,200.0 606.7,199.1 610.0,196.3 613.3,191.7 616.7,185.8 620.0,179.0 623.3,172.0 626.7,165.3 630.0,159.6 633.3,155.2 636.7,152.6 640.0,152.0 643.3,153.5 646.7,156.9 650.0,161.9 650.0,176.0 653.3,169.1 656.7,162.7 660.0,157.5 663.3,153.9 666.7,152.1 670.0,152.4 673.3,154.7 676.7,158.9 680.0,164.4 683.3,171.0 686.7,178.0 690.0,184.8 693.3,190.9 696.7,195.7 700.0,198.8 703.3,200.0 706.7,199.1 710.0,196.3 713.3,191.7 716.7,185.8 720.0,179.0 723.3,172.0 726.7,165.3 730.0,159.6 733.3,155.2 736.7,152.6 740.0,152.0 743.3,153.5 746.7,156.9 750.0,161.9 750.0,176.0 753.3,161.9 756.7,153.2 760.0,153.2 763.3,161.9 766.7,176.0 770.0,190.1 773.3,198.8 776.7,198.8 780.0,190.1 783.3,176.0 786.7,161.9 790.0,153.2 793.3,153.2 796.7,161.9 800.0,176.0 803.3,190.1 806.7,198.8 810.0,198.8 813.3,190.1 816.7,176.0 820.0,161.9 823.3,153.2 826.7,153.2 830.0,161.9 833.3,176.0 836.7,190.1 840.0,198.8 843.3,198.8 846.7,190.1 850.0,176.0 850.0,176.0 853.3,169.1 856.7,162.7 860.0,157.5 863.3,153.9 866.7,152.1 870.0,152.4 873.3,154.7 876.7,158.9 880.0,164.4 883.3,171.0 886.7,178.0 890.0,184.8 893.3,190.9 896.7,195.7 900.0,198.8 903.3,200.0 906.7,199.1 910.0,196.3 913.3,191.7 916.7,185.8 920.0,179.0 923.3,172.0 926.7,165.3 930.0,159.6 933.3,155.2 936.7,152.6 940.0,152.0 943.3,153.5 946.7,156.9 950.0,161.9" style="fill:none;stroke:var(--amber);stroke-width:1.6"/>
+      <text x="20" y="254" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">PSK</text>
+      <text x="20" y="272" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">相移键控（调相）</text>
+      <text x="20" y="288" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--ink-2);font-weight:700">相位 0° = 1，相位 180° = 0</text>
+      <path d="M 150 270 H 950" style="stroke:var(--faint);stroke-width:1;stroke-dasharray:2 6"/>
+      <polyline points="150.0,270.0 153.3,260.2 156.7,252.2 160.0,247.2 163.3,246.1 166.7,249.2 170.0,255.9 173.3,265.0 176.7,275.0 180.0,284.1 183.3,290.8 186.7,293.9 190.0,292.8 193.3,287.8 196.7,279.8 200.0,270.0 203.3,260.2 206.7,252.2 210.0,247.2 213.3,246.1 216.7,249.2 220.0,255.9 223.3,265.0 226.7,275.0 230.0,284.1 233.3,290.8 236.7,293.9 240.0,292.8 243.3,287.8 246.7,279.8 250.0,270.0 250.0,270.0 253.3,279.8 256.7,287.8 260.0,292.8 263.3,293.9 266.7,290.8 270.0,284.1 273.3,275.0 276.7,265.0 280.0,255.9 283.3,249.2 286.7,246.1 290.0,247.2 293.3,252.2 296.7,260.2 300.0,270.0 303.3,279.8 306.7,287.8 310.0,292.8 313.3,293.9 316.7,290.8 320.0,284.1 323.3,275.0 326.7,265.0 330.0,255.9 333.3,249.2 336.7,246.1 340.0,247.2 343.3,252.2 346.7,260.2 350.0,270.0 350.0,270.0 353.3,260.2 356.7,252.2 360.0,247.2 363.3,246.1 366.7,249.2 370.0,255.9 373.3,265.0 376.7,275.0 380.0,284.1 383.3,290.8 386.7,293.9 390.0,292.8 393.3,287.8 396.7,279.8 400.0,270.0 403.3,260.2 406.7,252.2 410.0,247.2 413.3,246.1 416.7,249.2 420.0,255.9 423.3,265.0 426.7,275.0 430.0,284.1 433.3,290.8 436.7,293.9 440.0,292.8 443.3,287.8 446.7,279.8 450.0,270.0 450.0,270.0 453.3,260.2 456.7,252.2 460.0,247.2 463.3,246.1 466.7,249.2 470.0,255.9 473.3,265.0 476.7,275.0 480.0,284.1 483.3,290.8 486.7,293.9 490.0,292.8 493.3,287.8 496.7,279.8 500.0,270.0 503.3,260.2 506.7,252.2 510.0,247.2 513.3,246.1 516.7,249.2 520.0,255.9 523.3,265.0 526.7,275.0 530.0,284.1 533.3,290.8 536.7,293.9 540.0,292.8 543.3,287.8 546.7,279.8 550.0,270.0 550.0,270.0 553.3,279.8 556.7,287.8 560.0,292.8 563.3,293.9 566.7,290.8 570.0,284.1 573.3,275.0 576.7,265.0 580.0,255.9 583.3,249.2 586.7,246.1 590.0,247.2 593.3,252.2 596.7,260.2 600.0,270.0 603.3,279.8 606.7,287.8 610.0,292.8 613.3,293.9 616.7,290.8 620.0,284.1 623.3,275.0 626.7,265.0 630.0,255.9 633.3,249.2 636.7,246.1 640.0,247.2 643.3,252.2 646.7,260.2 650.0,270.0 650.0,270.0 653.3,279.8 656.7,287.8 660.0,292.8 663.3,293.9 666.7,290.8 670.0,284.1 673.3,275.0 676.7,265.0 680.0,255.9 683.3,249.2 686.7,246.1 690.0,247.2 693.3,252.2 696.7,260.2 700.0,270.0 703.3,279.8 706.7,287.8 710.0,292.8 713.3,293.9 716.7,290.8 720.0,284.1 723.3,275.0 726.7,265.0 730.0,255.9 733.3,249.2 736.7,246.1 740.0,247.2 743.3,252.2 746.7,260.2 750.0,270.0 750.0,270.0 753.3,260.2 756.7,252.2 760.0,247.2 763.3,246.1 766.7,249.2 770.0,255.9 773.3,265.0 776.7,275.0 780.0,284.1 783.3,290.8 786.7,293.9 790.0,292.8 793.3,287.8 796.7,279.8 800.0,270.0 803.3,260.2 806.7,252.2 810.0,247.2 813.3,246.1 816.7,249.2 820.0,255.9 823.3,265.0 826.7,275.0 830.0,284.1 833.3,290.8 836.7,293.9 840.0,292.8 843.3,287.8 846.7,279.8 850.0,270.0 850.0,270.0 853.3,279.8 856.7,287.8 860.0,292.8 863.3,293.9 866.7,290.8 870.0,284.1 873.3,275.0 876.7,265.0 880.0,255.9 883.3,249.2 886.7,246.1 890.0,247.2 893.3,252.2 896.7,260.2 900.0,270.0 903.3,279.8 906.7,287.8 910.0,292.8 913.3,293.9 916.7,290.8 920.0,284.1 923.3,275.0 926.7,265.0 930.0,255.9 933.3,249.2 936.7,246.1 940.0,247.2 943.3,252.2 946.7,260.2 950.0,270.0" style="fill:none;stroke:var(--teal);stroke-width:1.6"/>
+    </svg>
+    <div class="figcap"><strong>看图一眼分辨</strong>：<b>ASK 看「有没有波」</b>（一段有一段没有）；<b>FSK 看「密不密」</b>（一段密一段疏）；<b>PSK 看「接缝处断不断」</b>（连续正弦，但在位边界相位翻了个个）。</div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:8px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>ASK 最简单但抗干扰最差</b>（噪声直接改变幅度）；<b>PSK 抗干扰最好</b>，所以现代 Modem 基本都用 PSK 的改良版（QAM）。</div>
+  </div>
+
+  <div class="sec a">② QAM：一个码元带多个比特</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="星座图对比。左边 QPSK 有四个点，也就是四个相位状态，每个码元带两个比特，波特率乘二等于比特率。右边 16-QAM 有十六个点，横轴是幅度纵轴是相位，每个码元带四个比特，波特率乘四等于比特率。点越多每个码元带的信息越多，但点与点之间越近越容易判错。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">QAM = 把「幅度」和「相位」一起用 —— 一个码元能带好几个比特</text>
+      <text x="20" y="46" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">QPSK（PSK 的一种）</text>
+      <text x="20" y="62" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">4 个相位 = 4 个状态</text>
+      <path d="M 168 130 H 332 M 250 48 V 212" style="stroke:var(--line-strong);stroke-width:1.2"/>
+      <circle cx="294.64" cy="85.36" r="7" style="fill:var(--teal)"/>
+      <text x="306.64" y="79.36" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">00</text>
+      <circle cx="205.36" cy="85.36" r="7" style="fill:var(--teal)"/>
+      <text x="217.36" y="79.36" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">01</text>
+      <circle cx="205.36" cy="174.64" r="7" style="fill:var(--teal)"/>
+      <text x="217.36" y="168.64" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">11</text>
+      <circle cx="294.64" cy="174.64" r="7" style="fill:var(--teal)"/>
+      <text x="306.64" y="168.64" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">10</text>
+      <circle cx="250" cy="130" r="44.64" style="fill:none;stroke:var(--teal);stroke-width:1;stroke-dasharray:4 4;opacity:.5"/>
+      <text x="20" y="252" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">一个码元带 2 bit</text>
+      <text x="20" y="270" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">波特率 × 2 = 比特率</text>
+      <text x="530" y="46" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--rose-ink);font-weight:800">16-QAM</text>
+      <text x="530" y="62" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">4×4 = 16 个状态（幅度 × 相位）</text>
+      <path d="M 678 130 H 842 M 760 48 V 212" style="stroke:var(--line-strong);stroke-width:1.2"/>
+      <circle cx="710.4" cy="179.6" r="5" style="fill:var(--rose)"/>
+      <circle cx="710.4" cy="146.4" r="5" style="fill:var(--rose)"/>
+      <circle cx="710.4" cy="113.6" r="5" style="fill:var(--rose)"/>
+      <circle cx="710.4" cy="80.4" r="5" style="fill:var(--rose)"/>
+      <circle cx="743.6" cy="179.6" r="5" style="fill:var(--rose)"/>
+      <circle cx="743.6" cy="146.4" r="5" style="fill:var(--rose)"/>
+      <circle cx="743.6" cy="113.6" r="5" style="fill:var(--rose)"/>
+      <circle cx="743.6" cy="80.4" r="5" style="fill:var(--rose)"/>
+      <circle cx="776.4" cy="179.6" r="5" style="fill:var(--rose)"/>
+      <circle cx="776.4" cy="146.4" r="5" style="fill:var(--rose)"/>
+      <circle cx="776.4" cy="113.6" r="5" style="fill:var(--rose)"/>
+      <circle cx="776.4" cy="80.4" r="5" style="fill:var(--rose)"/>
+      <circle cx="809.6" cy="179.6" r="5" style="fill:var(--rose)"/>
+      <circle cx="809.6" cy="146.4" r="5" style="fill:var(--rose)"/>
+      <circle cx="809.6" cy="113.6" r="5" style="fill:var(--rose)"/>
+      <circle cx="809.6" cy="80.4" r="5" style="fill:var(--rose)"/>
+      <text x="819.6" y="74.4" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">1000</text>
+      <text x="720.4" y="74.4" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">1010</text>
+      <text x="720.4" y="173.6" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">0011</text>
+      <text x="819.6" y="173.6" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">0101</text>
+      <text x="530" y="252" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">一个码元带 4 bit</text>
+      <text x="530" y="270" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">波特率 × 4 = 比特率</text>
+      <text x="860" y="130" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink);font-weight:800">点数越多</text>
+      <text x="860" y="146" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink);font-weight:800">→ 每码元比特越多</text>
+      <text x="860" y="162" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">→ 但越容易判错</text>
+    </svg>
+    <div class="figcap"><strong>星座图上的「点数」= 码元状态数 N</strong>：4 个点 → 每码元 2 bit；16 个点 → 4 bit；64 个点 → 6 bit。<b>比特率 = 波特率 × log₂N</b>。</div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:8px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>码元 ≠ 比特</b>。码元是「一个信号状态」，比特是信息量。BPSK 一个码元只带 1 bit（波特率 = 比特率），<b>16-QAM 一个码元带 4 bit（比特率 = 4 × 波特率）</b>。</div>
+  </div>
+
+  <div class="sec t">③ 四种调制速查</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>调制</th><th>变哪个参数</th><th>码元状态数 N</th><th>每码元比特</th><th>典型场景</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>ASK</b><br><span style="color:var(--faint);font-size:.85em">幅移键控</span></td><td><b>幅度</b></td><td>2</td><td>1 bit</td><td>光通信、遥控</td></tr>
+      <tr><td class="lv"><b>FSK</b><br><span style="color:var(--faint);font-size:.85em">频移键控</span></td><td><b>频率</b></td><td>2</td><td>1 bit</td><td>低速 Modem</td></tr>
+      <tr><td class="lv"><b>PSK</b><br><span style="color:var(--faint);font-size:.85em">相移键控</span></td><td><b>相位</b></td><td>2（BPSK）<br>4（QPSK）</td><td>1 bit<br>2 bit</td><td>卫星、WiFi</td></tr>
+      <tr><td class="lv"><b>QAM</b><br><span style="color:var(--faint);font-size:.85em">正交幅度调制</span></td><td><b>幅度 + 相位</b></td><td>16 / 64 / 256</td><td><b>4 / 6 / 8 bit</b></td><td><b>4G/5G、WiFi</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 物理层 · 调制</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

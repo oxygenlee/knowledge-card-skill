@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · IPv6 地址</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.sec{font-size:16px;}
+.strip .item{font-size:15px;}
+.pfs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;}
+.pf{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brand);
+  border-radius:12px;box-shadow:var(--shadow);padding:11px 15px 12px;}
+.pf .hd{display:flex;align-items:baseline;gap:9px;margin-bottom:5px;}
+.pf .px{font-family:var(--mono);font-size:16px;font-weight:900;color:var(--brand-ink);}
+.pf .nm{font-size:15px;font-weight:900;color:var(--ink);}
+.pf p{margin:0;font-size:15px;line-height:1.5;color:var(--ink-2);}
+.pf.b{border-left-color:var(--brand);}
+.pf.t{border-left-color:var(--teal);}
+.pf.t .px{color:var(--teal-ink);}
+.pf.a{border-left-color:var(--amber);}
+.pf.a .px{color:var(--amber-ink);}
+.pf.r{border-left-color:var(--rose);}
+.pf.r .px{color:var(--rose-ink);}
+.tips3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.tips3 .tip{margin:0;font-size:15px;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">网络层</span>
+      <span class="pill ghost">核心知识点 · IPv6</span>
+    </div>
+    <h1 class="title">IPv6 地址：128 位拆成 8 组</h1>
+    <p class="subtitle">八组四位十六进制；连续全零压成 ::，整串只许压一次。</p>
+  </div>
+
+  <div class="strip">
+    <span class="label">一句话</span>
+    <span class="item"><b>128 位</b> = 16 字节</span><span class="sep"></span>
+    <span class="item"><b>::</b> 整串只许一处</span><span class="sep"></span>
+    <span class="item"><b>3 类</b> 单播 · 多播 · 任播，没有广播</span>
+  </div>
+
+  <div class="sec t">① 一条地址：8 组 × 16 位，三种写法</div>
+  <div class="figure">
+<svg viewBox="0 0 1040 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一条 128 位地址切成 8 组、每组 16 位，其中第 3、4 组和第 6、7 组是全零；同一个地址的三种写法：写全 39 个字符，省掉每组前导零 20 个字符，把一段连续全零压成双冒号 17 个字符。">
+<defs>
+<linearGradient id="v6-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.045"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.015"/></linearGradient>
+<linearGradient id="v6-cell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.05"/></linearGradient>
+<linearGradient id="v6-zero" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity="0.22"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0.07"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="1000" height="344" rx="16" style="fill:url(#v6-panel);stroke:var(--line);stroke-width:1.4"/>
+<path d="M 52 56 H 982" style="fill:none;stroke:var(--line-strong);stroke-width:1.4"/>
+<path d="M 52 51 V 61 M 982 51 V 61" style="fill:none;stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="520" y="46" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:800;fill:var(--muted)">128 位 = 16 字节</text>
+<rect x="52" y="72" width="110" height="64" rx="10" style="fill:url(#v6-cell);stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.4"/><text x="107" y="111" text-anchor="middle" style="font-family:var(--mono);font-size:20px;font-weight:900;fill:var(--brand-ink)">2001</text>
+<rect x="170" y="72" width="110" height="64" rx="10" style="fill:url(#v6-cell);stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.4"/><text x="225" y="111" text-anchor="middle" style="font-family:var(--mono);font-size:20px;font-weight:900;fill:var(--brand-ink)">0DB8</text>
+<rect x="288" y="72" width="110" height="64" rx="10" style="fill:url(#v6-zero);stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.6"/><text x="343" y="111" text-anchor="middle" style="font-family:var(--mono);font-size:20px;font-weight:900;fill:var(--amber-ink)">0000</text>
+<rect x="406" y="72" width="110" height="64" rx="10" style="fill:url(#v6-zero);stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.6"/><text x="461" y="111" text-anchor="middle" style="font-family:var(--mono);font-size:20px;font-weight:900;fill:var(--amber-ink)">0000</text>
+<rect x="524" y="72" width="110" height="64" rx="10" style="fill:url(#v6-cell);stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.4"/><text x="579" y="111" text-anchor="middle" style="font-family:var(--mono);font-size:20px;font-weight:900;fill:var(--brand-ink)">0001</text>
+<rect x="642" y="72" width="110" height="64" rx="10" style="fill:url(#v6-zero);stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.6"/><text x="697" y="111" text-anchor="middle" style="font-family:var(--mono);font-size:20px;font-weight:900;fill:var(--amber-ink)">0000</text>
+<rect x="760" y="72" width="110" height="64" rx="10" style="fill:url(#v6-zero);stroke:color-mix(in srgb, var(--amber) 55%, transparent);stroke-width:1.6"/><text x="815" y="111" text-anchor="middle" style="font-family:var(--mono);font-size:20px;font-weight:900;fill:var(--amber-ink)">0000</text>
+<rect x="878" y="72" width="110" height="64" rx="10" style="fill:url(#v6-cell);stroke:color-mix(in srgb, var(--brand) 40%, transparent);stroke-width:1.4"/><text x="933" y="111" text-anchor="middle" style="font-family:var(--mono);font-size:20px;font-weight:900;fill:var(--brand-ink)">0001</text>
+<path d="M 292 146 V 154 H 512 V 146" style="fill:none;stroke:var(--amber);stroke-width:1.8"/>
+<path d="M 646 146 V 154 H 866 V 146" style="fill:none;stroke:var(--amber);stroke-width:1.8"/>
+<text x="402" y="168" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--amber-ink)">全零 ①</text>
+<text x="756" y="168" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:900;fill:var(--amber-ink)">全零 ②</text>
+<path d="M 44 192 H 996" style="fill:none;stroke:var(--line-strong);stroke-width:1.3;stroke-dasharray:6 5"/>
+<text x="44" y="222" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink)">① 写全</text><text x="150" y="222" text-anchor="start" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--ink)"><tspan>2001:0DB8:</tspan><tspan style="fill:var(--amber-ink)">0000:0000</tspan><tspan>:0001:</tspan><tspan style="fill:var(--amber-ink)">0000:0000</tspan><tspan>:0001</tspan></text><rect x="150" y="229" width="367" height="5" rx="2.5" style="fill:color-mix(in srgb, var(--ink) 16%, transparent)"/><text x="980" y="222" text-anchor="end" style="font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--muted)">39 字符</text>
+<text x="44" y="272" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">② 省前导零</text><text x="150" y="272" text-anchor="start" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--brand-ink)"><tspan>2001:db8:0:0:1:0:0:1</tspan></text><rect x="150" y="279" width="188" height="5" rx="2.5" style="fill:color-mix(in srgb, var(--brand) 34%, transparent)"/><text x="980" y="272" text-anchor="end" style="font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--muted)">20 字符</text>
+<text x="44" y="322" text-anchor="start" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--teal-ink)">③ 零压缩</text><text x="150" y="322" text-anchor="start" style="font-family:var(--mono);font-size:16px;font-weight:900;fill:var(--teal-ink)"><tspan>2001:db8</tspan><tspan style="fill:var(--amber-ink)">::</tspan><tspan>1:0:0:1</tspan></text><rect x="150" y="329" width="160" height="5" rx="2.5" style="fill:color-mix(in srgb, var(--teal) 42%, transparent)"/><text x="980" y="322" text-anchor="end" style="font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--muted)">17 字符</text>
+</svg>
+    <div class="figcap">每组 16 位 —— 一个十六进制数字占 4 位，四个数字正好凑满一组；两段全零只有一段能压。</div>
+  </div>
+
+  <div class="sec">② 看开头的前缀，就知道是哪种地址</div>
+  <div class="pfs">
+    <div class="pf r"><div class="hd"><span class="px">::</span><span class="nm">未指定</span></div><p>还没拿到地址时当源地址用</p></div>
+    <div class="pf r"><div class="hd"><span class="px">::1</span><span class="nm">环回</span></div><p>自己发给自己，相当于 127.0.0.1</p></div>
+    <div class="pf b"><div class="hd"><span class="px">fe80::/10</span><span class="nm">链路本地</span></div><p>只在同一条链路内有效，不往外转</p></div>
+    <div class="pf b"><div class="hd"><span class="px">2000::/3</span><span class="nm">全球单播</span></div><p>公网上跑的地址都在这段</p></div>
+    <div class="pf a"><div class="hd"><span class="px">ff00::/8</span><span class="nm">多播</span></div><p>一对多全靠它，没有广播地址</p></div>
+    <div class="pf t"><div class="hd"><span class="px">任播</span><span class="nm">无专用前缀</span></div><p>同一地址配在多台设备上，送到最近的一台</p></div>
+  </div>
+
+  <div class="sec r">③ 三个最容易写错的地方</div>
+  <div class="tips3">
+    <div class="tip rose"><span class="b">:: 只能出现一次</span>写成 2001:db8::1::1 就废了 —— 两段零各补几个无从判断。</div>
+    <div class="tip amber"><span class="b">省零只省前面</span>0DB8 写成 db8 可以；DB80 末尾的 0 不能动。反过来展开时，每组一律补满 4 位。</div>
+    <div class="tip teal"><span class="b">前缀写 /N</span>/64 就是前 4 组 + 后 4 组，没有掩码写法。</div>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 网络层 · IPv6 地址</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

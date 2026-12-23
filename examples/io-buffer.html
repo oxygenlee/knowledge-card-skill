@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 缓冲区管理</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">输入输出</span>
+      <span class="pill ghost">核心知识点 · 缓冲区管理</span>
+    </div>
+    <h1 class="title">缓冲区管理：快慢设备之间的减速带</h1>
+    <p class="subtitle">CPU 想一口气处理一整块，磁盘却只能一个字节一个字节地吐 —— 中间必须有个地方先攒着。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这几条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> 三个作用：<b>速度匹配 · 减少中断 · 让 I/O 与计算重叠</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>单缓冲 = max(T, C) + M</b> —— M 一定在关键路径上</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> <b>双缓冲 = max(T, C + M)</b> —— 冲入与「传送+处理」完全并行</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> 缓冲池靠 <b>三类队列 + 四种工作缓冲区</b>（hin / sin / hout / sout）周转</div>
+      <div style="grid-column:1 / -1;font-size:11.5px;line-height:1.7;color:var(--ink-2);padding-top:10px;border-top:1px dashed color-mix(in srgb, var(--rose) 32%, transparent)"><b style="color:var(--rose-ink);font-size:13px">⑤</b> 上面这几种缓冲区<b>全在内存</b> —— <b>井、磁盘缓存、对换区都不是缓冲区</b>（注意「磁盘缓存」名字骗人：它在内存里）</div>
+    </div>
+  </div>
+
+  <div class="sec">① 单缓冲 vs 双缓冲：公式差在哪</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 202" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="单缓冲和双缓冲的结构与耗时公式对比。左边是单缓冲：只有一个缓冲区加一个工作区，设备把数据冲入缓冲区用时间 T，缓冲区传送到工作区用时间 M，CPU 在工作区处理用时间 C。因为缓冲区必须传空之后才能冲入下一块，所以平均耗时等于 T 和 C 取大者再加 M，也就是说 M 一定在关键路径上。右边是双缓冲：有两个缓冲区 A 和 B 交替使用，设备往 B 冲入的同时 CPU 可以处理 A，冲入和传送加处理可以完全并行，所以平均耗时等于 T 和 C 加 M 取大者，M 不再独占关键路径。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">一个缓冲区，还是两个交替 —— 差别在「设备冲入」能不能和「CPU 处理」同时进行</text>
+      <rect x="20" y="26" width="480" height="164" rx="8" style="fill:color-mix(in srgb, var(--brand) 5%, var(--surface));stroke:var(--brand);stroke-width:1.3"/>
+      <text x="38" y="48" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">单缓冲：1 个缓冲区 + 1 个工作区</text>
+      <rect x="146" y="52" width="258" height="46" rx="7" style="fill:none;stroke:var(--muted);stroke-width:1.1;stroke-dasharray:5 4;opacity:.75"/>
+      <text x="404" y="50" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:800">内存</text>
+      <rect x="40" y="62" width="70" height="32" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="75" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">设备</text>
+      <rect x="156" y="62" width="96" height="32" rx="5" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="204" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">缓冲区</text>
+      <rect x="300" y="62" width="96" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="348" y="82" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">工作区</text>
+      <path d="M 114 78 H 144" style="fill:none;stroke:var(--brand);stroke-width:1.7"/><polygon points="152,78 144,73.5 144,82.5" style="fill:var(--brand)"/>
+      <path d="M 256 78 H 288" style="fill:none;stroke:var(--teal);stroke-width:1.7"/><polygon points="296,78 288,73.5 288,82.5" style="fill:var(--teal)"/>
+      <text x="133" y="70" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--brand-ink);font-weight:800">T</text>
+      <text x="276" y="70" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--teal-ink);font-weight:800">M</text>
+      <text x="348" y="116" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--teal-ink);font-weight:700">↑ CPU 在这儿处理（C）</text>
+      <path d="M 204 96 V 116 H 75 V 98" style="fill:none;stroke:var(--rose);stroke-width:1.4;stroke-dasharray:5 3"/>
+      <polygon points="75,90 70.5,98 79.5,98" style="fill:var(--rose)"/>
+      <text x="150" y="130" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">缓冲区空了，才能冲入下一块</text>
+      <text x="38" y="158" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--brand-ink);font-weight:800">平均耗时 = max(T, C) + M</text>
+      <text x="38" y="176" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">M 传完才能开始处理，所以 M 一定在关键路径上</text>
+      <rect x="520" y="26" width="500" height="164" rx="8" style="fill:color-mix(in srgb, var(--rose) 5%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="538" y="48" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">双缓冲：2 个缓冲区交替使用</text>
+      <rect x="638" y="50" width="256" height="78" rx="7" style="fill:none;stroke:var(--muted);stroke-width:1.1;stroke-dasharray:5 4;opacity:.75"/>
+      <text x="894" y="48" text-anchor="end" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:800">内存</text>
+      <rect x="538" y="74" width="70" height="32" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="573" y="94" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:800">设备</text>
+      <rect x="646" y="56" width="96" height="30" rx="5" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="694" y="75" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">缓冲区 A</text>
+      <rect x="646" y="94" width="96" height="30" rx="5" style="fill:color-mix(in srgb, var(--rose) 12%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="694" y="113" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">缓冲区 B</text>
+      <rect x="790" y="74" width="96" height="32" rx="5" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="838" y="94" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">工作区</text>
+      <path d="M 612 90 H 634" style="fill:none;stroke:var(--rose);stroke-width:1.7"/><polygon points="642,90 634,85.5 634,94.5" style="fill:var(--rose)"/>
+      <path d="M 746 90 H 778" style="fill:none;stroke:var(--teal);stroke-width:1.7"/><polygon points="786,90 778,85.5 778,94.5" style="fill:var(--teal)"/>
+      <text x="628" y="82" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--rose-ink);font-weight:800">T</text>
+      <text x="766" y="82" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--teal-ink);font-weight:800">M</text>
+      <text x="694" y="146" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">冲 B 的同时，CPU 在处理 A</text>
+      <text x="538" y="160" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:12px;fill:var(--rose-ink);font-weight:800">平均耗时 = max(T, C + M)</text>
+      <text x="538" y="178" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">冲入和「传送 + 处理」可以完全并行，M 不再独占关键路径</text>
+    </svg>
+    <div class="figcap"><strong>三个符号先记住</strong>：<b>T</b> 设备→缓冲区（输入）· <b>M</b> 缓冲区↔工作区（传送）· <b>C</b> CPU 处理。<b>单缓冲的 M 独占时间，双缓冲把 M 折进了 C 里一起并行。</b></div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:7px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>算错基本都是把 M 当成 T</b> —— 「冲入缓冲」和「缓冲→工作区」是两次独立的搬运，<b>M 这笔时间跑不掉</b>；双缓冲能省它，是因为它躲进了 C 里并行，不是因为它不存在。</div>
+  </div>
+
+  <div class="sec a">② 循环缓冲区：一串块围成环</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="循环缓冲区的结构。六个等长缓冲区排成一圈，前三个是满的，后三个是空的。out 指针指向第一个缓冲区，也就是下一个可提取的满缓冲区；in 指针指向第四个缓冲区，也就是下一个可冲入的空缓冲区。最后一个缓冲区用完以后绕回第一个，这就是循环的含义。满的一侧都满、空的一侧都空。out 追上 in 表示缓冲区耗尽，生产者要等；in 追上 out 表示全满，消费者要等。适用场景是字符流实时输入输出，比如音频和视频流这种源源不断、快慢不均的数据。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">循环缓冲区：一串缓冲区围成环，两个指针追着跑</text>
+      <rect x="40" y="44" width="132" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="106" y="64" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">缓冲区 1</text>
+      <text x="106" y="80" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">满</text>
+      <path d="M 174 66 H 184" style="fill:none;stroke:var(--muted);stroke-width:1.7"/><polygon points="192,66 184,61.5 184,70.5" style="fill:var(--muted)"/>
+      <rect x="194" y="44" width="132" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="260" y="64" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">缓冲区 2</text>
+      <text x="260" y="80" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">满</text>
+      <path d="M 328 66 H 338" style="fill:none;stroke:var(--muted);stroke-width:1.7"/><polygon points="346,66 338,61.5 338,70.5" style="fill:var(--muted)"/>
+      <rect x="348" y="44" width="132" height="44" rx="6" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="414" y="64" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">缓冲区 3</text>
+      <text x="414" y="80" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">满</text>
+      <path d="M 482 66 H 492" style="fill:none;stroke:var(--muted);stroke-width:1.7"/><polygon points="500,66 492,61.5 492,70.5" style="fill:var(--muted)"/>
+      <rect x="502" y="44" width="132" height="44" rx="6" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="568" y="64" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">缓冲区 4</text>
+      <text x="568" y="80" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">空</text>
+      <path d="M 636 66 H 646" style="fill:none;stroke:var(--muted);stroke-width:1.7"/><polygon points="654,66 646,61.5 646,70.5" style="fill:var(--muted)"/>
+      <rect x="656" y="44" width="132" height="44" rx="6" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="722" y="64" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">缓冲区 5</text>
+      <text x="722" y="80" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">空</text>
+      <path d="M 790 66 H 800" style="fill:none;stroke:var(--muted);stroke-width:1.7"/><polygon points="808,66 800,61.5 800,70.5" style="fill:var(--muted)"/>
+      <rect x="810" y="44" width="132" height="44" rx="6" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="876" y="64" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:800">缓冲区 6</text>
+      <text x="876" y="80" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">空</text>
+      <path d="M 876 92 V 112 H 106 V 96" style="fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:6 4"/>
+      <polygon points="106,88 101.5,96 110.5,96" style="fill:var(--muted)"/>
+      <text x="520" y="106" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:800">用完最后一个就绕回第 1 个 —— 这就是「循环」</text>
+      <text x="568" y="34" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">↓ in：下一个可冲入的空缓冲区</text>
+      <text x="106" y="34" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">↓ out：下一个可提取的满缓冲区</text>
+      <text x="20" y="140" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">满的一侧都满、空的一侧都空：out 追 in 表示缓冲区耗尽（生产者要等）；in 追上 out 表示全满（消费者要等）。</text>
+      <text x="20" y="160" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">适用场景：字符流实时输入/输出 —— 音频、视频流这种「源源不断、快慢不均」的数据。</text>
+    </svg>
+    <div class="figcap"><strong>两个指针就够了</strong>：<b>in 只管往哪写，out 只管从哪读</b>，两者各自绕圈。它们相等时要么全空、要么全满 —— 所以实现上通常留一个空位来区分这两种情况。</div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:7px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>「留一个空位」是判空满的通用技巧</b> —— 循环队列实际最多只能装 <b>n − 1</b> 个元素；因为 in == out 时，全空和全满长得一模一样。</div>
+  </div>
+
+  <div class="sec t">③ 缓冲池：把缓冲区变成全系统共享的</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 246" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="缓冲池的结构与流转。系统里有三类队列：空缓冲区队列、输入队列、输出队列，每类都是一串等待使用的缓冲区。四种工作缓冲区分别是：hin 收容输入，把空队列里的块装上输入数据送进输入队列，由输入进程触发；sin 提取输入，把输入队列里的数据取出来交给计算进程，块变回空；hout 收容输出，把计算进程准备好的数据装进空块送进输出队列；sout 提取输出，把输出队列里的数据送出去，块变回空。一个缓冲区就在这三类队列之间流动，空、装数据、被读走、又变空，永远在转。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">缓冲池：全系统共用一批缓冲区，靠三类队列 + 四种工作缓冲区周转</text>
+      <rect x="40" y="30" width="240" height="52" rx="6" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <text x="52" y="48" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">空缓冲区队列</text>
+      <text x="52" y="64" text-anchor="start" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">等着被用的空块</text>
+      <rect x="168" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--teal);stroke-width:1"/>
+      <rect x="194" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--teal);stroke-width:1"/>
+      <rect x="220" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--teal);stroke-width:1"/>
+      <rect x="246" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--teal);stroke-width:1"/>
+      <rect x="400" y="30" width="240" height="52" rx="6" style="fill:color-mix(in srgb, var(--amber) 9%, var(--surface));stroke:var(--amber);stroke-width:1.3"/>
+      <text x="412" y="48" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">输入队列</text>
+      <text x="412" y="64" text-anchor="start" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">已经装满输入数据</text>
+      <rect x="528" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--amber);stroke-width:1"/>
+      <rect x="554" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--amber);stroke-width:1"/>
+      <rect x="580" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--amber);stroke-width:1"/>
+      <rect x="606" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--amber);stroke-width:1"/>
+      <text x="772" y="96" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">hout 也是从「空队列」取块，装满后挂到这里</text>
+      <rect x="760" y="30" width="240" height="52" rx="6" style="fill:color-mix(in srgb, var(--rose) 9%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="772" y="48" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">输出队列</text>
+      <text x="772" y="64" text-anchor="start" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">等着被送出去</text>
+      <rect x="888" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--rose);stroke-width:1"/>
+      <rect x="914" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--rose);stroke-width:1"/>
+      <rect x="940" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--rose);stroke-width:1"/>
+      <rect x="966" y="40" width="20" height="16" rx="2" style="fill:var(--surface);stroke:var(--rose);stroke-width:1"/>
+      <path d="M 284 56 H 388" style="fill:none;stroke:var(--teal);stroke-width:1.7"/><polygon points="396,56 388,51.5 388,60.5" style="fill:var(--teal)"/>
+      <text x="340" y="44" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--teal-ink);font-weight:800">hin 收容</text>
+      <text x="20" y="108" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink);font-weight:800">四种工作缓冲区（h = buffer，i/o = 输入/输出，n/t = 收容/提取）</text>
+      <text x="30" y="124" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--teal-ink);font-weight:800">hin</text>
+      <text x="92" y="124" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">空队列 → 收容输入数据 → 输入队列</text>
+      <text x="560" y="124" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">← 输入进程要输入</text>
+      <text x="30" y="150" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--amber-ink);font-weight:800">sin</text>
+      <text x="92" y="150" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">输入队列 → 提取输入数据 → 空队列</text>
+      <text x="560" y="150" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">← 计算进程要读入</text>
+      <text x="30" y="176" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--rose-ink);font-weight:800">hout</text>
+      <text x="92" y="176" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">空队列 → 收容输出数据 → 输出队列</text>
+      <text x="560" y="176" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">← 计算进程要写出</text>
+      <text x="30" y="202" text-anchor="start" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:10px;fill:var(--brand-ink);font-weight:800">sout</text>
+      <text x="92" y="202" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--ink-2);font-weight:700">输出队列 → 提取输出数据 → 空队列</text>
+      <text x="560" y="202" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">← 输出进程要送出</text>
+      <text x="20" y="232" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">一个缓冲区就在这三类队列间流动：空 → 装数据 → 被读走 → 又变空，永远在转。</text>
+    </svg>
+    <div class="figcap"><strong>名字就说明了用途</strong>：<b>h</b> = buffer（缓冲区）· <b>i / o</b> = 输入 / 输出 · <b>n / t</b> = 收容（in） / 提取（out）。所以 <b>hin = 收容输入</b>、<b>sout = 提取输出</b>。</div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:7px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>「队列」和「工作缓冲区」不是一回事</b> —— 队列有三类（空闲 / 输入 / 输出），工作缓冲区有四个（hin / sin / hout / sout）；<b>sin 是收容输入，hout 是提取输出</b>。</div>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 输入输出 · 缓冲区管理</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

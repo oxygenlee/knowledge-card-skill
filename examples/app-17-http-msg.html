@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>HTTP 报文：三段一条</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/app-layer.css">
+<style>
+/* 规格清单：代码列定宽、说明列吃满；三列排布铺满整行，行间一条细线 */
+.spec{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);padding:18px 30px 15px;margin-bottom:12px;}
+.spec .sh{display:flex;align-items:center;gap:10px;font-size:17.5px;font-weight:900;
+  letter-spacing:.01em;line-height:1.3;color:var(--ink);}
+.spec .sh::before{content:"";flex:0 0 4px;height:18px;border-radius:2px;background:var(--brand);}
+.spec .sh.t::before{background:var(--teal);}
+.spec .sh::after{content:"";flex:1;height:1px;background:var(--line-strong);margin-left:2px;}
+.spec .sh.t{margin-top:16px;}
+.spec .sr{display:grid;grid-template-columns:repeat(3,84px 1fr);column-gap:16px;
+  align-items:baseline;padding:11px 0;}
+.spec .sr + .sr{border-top:1px solid var(--line-strong);}
+.spec .k{font-family:var(--mono);font-size:18px;font-weight:900;line-height:1.35;
+  color:var(--brand-ink);white-space:nowrap;}
+.spec .k.t{color:var(--teal-ink);} .spec .k.a{color:var(--amber-ink);} .spec .k.r{color:var(--rose-ink);}
+.spec .k.n{color:var(--ink);}
+.spec .v{font-size:16px;font-weight:700;line-height:1.4;color:var(--ink-2);}
+.spec-note{margin:0;font-size:14px;font-weight:600;line-height:1.55;color:var(--muted);}
+.spec-note b{font-weight:800;color:var(--ink-2);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill">应用层</span>
+      <span class="pill">6.5 万维网</span>
+    </div>
+    <h1 class="title">HTTP 报文：三段一条</h1>
+    <p class="subtitle">开始行、首部行、空行、实体主体；请求与响应只差开始行 —— 一个是请求行，一个是状态行</p>
+  </div>
+
+  <div class="strip"><span class="label">一句话</span><span class="item"><b>3 段</b>报文结构</span><span class="sep"></span><span class="item"><b>1 行</b>空行分隔</span><span class="sep"></span><span class="item"><b>6 个</b>常用方法</span></div>
+
+
+  <div class="sec">① 两份报文，长得一模一样</div>
+  <div class="figure">
+<svg viewBox="0 0 1040 420" width="100%" role="img" style="display:block;overflow:visible"><defs><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".05"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".015"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".17"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".05"/></linearGradient><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity=".17"/><stop offset="1" stop-color="var(--teal)" stop-opacity=".05"/></linearGradient><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity=".17"/><stop offset="1" stop-color="var(--amber)" stop-opacity=".05"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rose)" stop-opacity=".17"/><stop offset="1" stop-color="var(--rose)" stop-opacity=".05"/></linearGradient><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--muted)" stop-opacity=".17"/><stop offset="1" stop-color="var(--muted)" stop-opacity=".05"/></linearGradient><marker id="arwB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--brand)"/></marker><marker id="arwT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--teal)"/></marker><marker id="arwA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--amber)"/></marker><marker id="arwR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--rose)"/></marker><marker id="arwM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs><rect x="20" y="20" width="1000" height="380" rx="16" style="fill:url(#gP);stroke:var(--line);stroke-width:1.4"/><rect x="60" y="56" width="430" height="328" rx="10" style="fill:url(#gB);stroke:var(--brand);stroke-width:1.4;stroke-dasharray:6 4;opacity:.5"/><text x="275" y="84" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">请求报文</text><rect x="80" y="96" width="390" height="64" rx="10" style="fill:url(#gB);stroke:var(--brand);stroke-width:1.4"/><text x="98" y="120" text-anchor="start" style="font-family:var(--font);font-size:12px;font-weight:800;fill:var(--brand-ink)">开始行：请求行</text><text x="98" y="142" text-anchor="start" style="font-family:var(--mono);font-size:12.5px;font-weight:700;fill:var(--ink)">GET /bbs/index.htm HTTP/1.1</text><rect x="80" y="168" width="390" height="104" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="98" y="192" text-anchor="start" style="font-family:var(--font);font-size:12px;font-weight:800;fill:var(--muted)">首部行：字段名: 值</text><text x="98" y="214" text-anchor="start" style="font-family:var(--mono);font-size:12.5px;font-weight:700;fill:var(--ink)">Host: www.cskaoyan.com</text><text x="98" y="234" text-anchor="start" style="font-family:var(--mono);font-size:12.5px;font-weight:700;fill:var(--ink)">Connection: keep-alive</text><text x="98" y="254" text-anchor="start" style="font-family:var(--mono);font-size:12.5px;font-weight:700;fill:var(--ink)">User-Agent: Mozilla/5.0</text><rect x="80" y="280" width="390" height="32" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="275" y="301" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--muted)">空行（只有一个 CRLF）</text><rect x="80" y="320" width="390" height="52" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4;stroke-dasharray:6 4"/><text x="98" y="340" text-anchor="start" style="font-family:var(--font);font-size:12px;font-weight:800;fill:var(--muted)">实体主体</text><text x="98" y="360" text-anchor="start" style="font-family:var(--mono);font-size:12.5px;font-weight:700;fill:var(--muted)">（请求里通常没有）</text><rect x="550" y="56" width="430" height="328" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4;stroke-dasharray:6 4;opacity:.5"/><text x="765" y="84" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--teal-ink)">响应报文</text><rect x="570" y="96" width="390" height="64" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4"/><text x="588" y="120" text-anchor="start" style="font-family:var(--font);font-size:12px;font-weight:800;fill:var(--teal-ink)">开始行：状态行</text><text x="588" y="142" text-anchor="start" style="font-family:var(--mono);font-size:12.5px;font-weight:700;fill:var(--ink)">HTTP/1.1 200 OK</text><rect x="570" y="168" width="390" height="104" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="588" y="192" text-anchor="start" style="font-family:var(--font);font-size:12px;font-weight:800;fill:var(--muted)">首部行：字段名: 值</text><text x="588" y="214" text-anchor="start" style="font-family:var(--mono);font-size:12.5px;font-weight:700;fill:var(--ink)">Content-Type: text/html</text><text x="588" y="234" text-anchor="start" style="font-family:var(--mono);font-size:12.5px;font-weight:700;fill:var(--ink)">Content-Length: 2048</text><text x="588" y="254" text-anchor="start" style="font-family:var(--mono);font-size:12.5px;font-weight:700;fill:var(--ink)">Last-Modified: ...</text><rect x="570" y="280" width="390" height="32" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="765" y="301" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:700;fill:var(--muted)">空行（只有一个 CRLF）</text><rect x="570" y="320" width="390" height="52" rx="10" style="fill:url(#gA);stroke:var(--amber);stroke-width:1.4"/><text x="588" y="340" text-anchor="start" style="font-family:var(--font);font-size:12px;font-weight:800;fill:var(--amber-ink)">实体主体</text><text x="588" y="360" text-anchor="start" style="font-family:var(--mono);font-size:12.5px;font-weight:700;fill:var(--ink)">&lt;html&gt; 网页内容 &lt;/html&gt;</text></svg>
+    <div class="figcap">两边都是「开始行 → 首部行 → 空行 → 实体主体」，区别只在第一行：请求写方法和 URL，响应写状态码。虚线框只表示「这一段实际是空的」：请求一般不背实体主体；空行两边都真实存在，就是一个 CRLF。</div>
+  </div>
+
+  <div class="spec">
+    <div class="sh">② 方法</div>
+    <div class="sr"><b class="k">GET</b><span class="v">读取 URL 标识的信息</span><b class="k">HEAD</b><span class="v">只要首部，不要内容</span><b class="k a">POST</b><span class="v">给服务器添信息</span></div>
+    <div class="sr"><b class="k a">PUT</b><span class="v">在指定 URL 存文档</span><b class="k r">DELETE</b><span class="v">删掉资源</span><b class="k n">CONNECT</b><span class="v">给代理服务器用</span></div>
+    <div class="sh t">③ 状态码</div>
+    <div class="sr"><b class="k t">200</b><span class="v">OK</span><b class="k t">202</b><span class="v">已接受</span><b class="k a">301</b><span class="v">永久移动</span></div>
+    <div class="sr"><b class="k a">304</b><span class="v">未修改（可用缓存）</span><b class="k r">400</b><span class="v">错误请求</span><b class="k r">404</b><span class="v">找不到页面</span></div>
+  </div>
+
+  <p class="spec-note">首字就是大类：<b>2</b> 成功 · <b>3</b> 还得再走一步（换地址或翻缓存）· <b>4</b> 请求本身有错 · <b>5</b> 服务器自己出错</p>
+
+  <div class="foot">
+    <span>计算机网络 · 应用层 · HTTP 报文结构</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

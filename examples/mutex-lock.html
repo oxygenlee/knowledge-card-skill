@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 互斥锁 Mutex</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 进程互斥</span>
+      <span class="pill ghost">核心知识点 · 互斥锁 Mutex</span>
+    </div>
+    <h1 class="title">互斥锁：加锁进、解锁出，抢不到时两种等法</h1>
+    <p class="subtitle">一把锁就是一个布尔变量；acquire() / release() 必须原子 —— 差别只在抢不到时是自旋还是睡觉。</p>
+  </div>
+
+  <div class="sec">① 一把锁的三件事</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="互斥锁的三件事。第一，锁本体是一个布尔变量 available，为真表示锁空闲，加锁时置为假，解锁时置回真。第二，自旋锁的 acquire 在抢不到时用 while 循环空转，一直占着 CPU 但不切换上下文。第三，睡眠锁的 acquire 在抢不到时调用 block 把自己挂进等待队列，让出 CPU，解锁时由 wakeup 叫醒">
+      <rect x="20" y="14" width="200" height="84" rx="10" style="fill:color-mix(in srgb, var(--brand) 16%, var(--surface));stroke:var(--brand);stroke-width:1.6"/>
+      <text class="bt" x="120" y="62" text-anchor="middle" style="font-size:14px">锁的本体</text>
+      <path d="M 220 56 H 241" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="250,56 240,50 240,62" style="fill:var(--muted)"/>
+      <rect x="250" y="14" width="420" height="84" rx="10" style="fill:color-mix(in srgb, var(--brand) 7%, var(--surface));stroke:color-mix(in srgb, var(--brand) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="460" y="62" text-anchor="middle" style="font-size:14px">一个布尔变量 available：true = 空闲</text>
+      <path d="M 670 56 H 691" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="700,56 690,50 690,62" style="fill:var(--muted)"/>
+      <rect x="700" y="14" width="320" height="84" rx="10" style="fill:color-mix(in srgb, var(--muted) 7%, var(--surface));stroke:color-mix(in srgb, var(--muted) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="860" y="62" text-anchor="middle" style="font-size:13px">加锁时置 false，解锁时置回 true</text>
+      <rect x="20" y="112" width="200" height="84" rx="10" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <text class="bt" x="120" y="160" text-anchor="middle" style="font-size:14px">自旋锁 acquire()</text>
+      <path d="M 220 154 H 241" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="250,154 240,148 240,160" style="fill:var(--muted)"/>
+      <rect x="250" y="112" width="420" height="84" rx="10" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:color-mix(in srgb, var(--rose) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="460" y="160" text-anchor="middle" style="font-size:14px">while (!available); —— 抢不到就空转</text>
+      <path d="M 670 154 H 691" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="700,154 690,148 690,160" style="fill:var(--muted)"/>
+      <rect x="700" y="112" width="320" height="84" rx="10" style="fill:color-mix(in srgb, var(--muted) 7%, var(--surface));stroke:color-mix(in srgb, var(--muted) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="860" y="160" text-anchor="middle" style="font-size:13px">占着 CPU 烧，但不切上下文</text>
+      <rect x="20" y="210" width="200" height="84" rx="10" style="fill:color-mix(in srgb, var(--teal) 16%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <text class="bt" x="120" y="258" text-anchor="middle" style="font-size:14px">睡眠锁 acquire()</text>
+      <path d="M 220 252 H 241" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="250,252 240,246 240,258" style="fill:var(--muted)"/>
+      <rect x="250" y="210" width="420" height="84" rx="10" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="460" y="258" text-anchor="middle" style="font-size:14px">block() —— 抢不到就挂进等待队列</text>
+      <path d="M 670 252 H 691" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="700,252 690,246 690,258" style="fill:var(--muted)"/>
+      <rect x="700" y="210" width="320" height="84" rx="10" style="fill:color-mix(in srgb, var(--muted) 7%, var(--surface));stroke:color-mix(in srgb, var(--muted) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="860" y="258" text-anchor="middle" style="font-size:13px">让出 CPU，解锁时 wakeup() 叫醒</text>
+    </svg>
+    <div class="figcap">注意 <strong>acquire() 和 release() 必须是原子的</strong> —— 所以它底下一定踩着<strong>硬件指令</strong>（TestAndSet / Swap）或关中断，软件那四个方法撑不住。</div>
+  </div>
+
+  <div class="sec a">② 两种等法：自旋还是睡觉</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>对比</th><th>自旋锁（408 说的「互斥锁」）</th><th>睡眠锁（现代 OS 的 mutex）</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">抢不到时</td><td><code>while (!available);</code> <b>空转</b></td><td><code>block()</code> <b>挂进等待队列</b></td></tr>
+        <tr><td class="lv">让权等待</td><td><b>✗</b> 抱着 CPU 忙等</td><td><b>✓</b> 把 CPU 让出去</td></tr>
+        <tr><td class="lv">要不要切上下文</td><td><b>不用</b> —— 一直占着 CPU 转</td><td><b>要</b> —— 切态 + 换进程</td></tr>
+        <tr><td class="lv">代价落在哪</td><td><b>烧 CPU</b>，但省下了切换开销</td><td><b>省 CPU</b>，但切换本身有开销</td></tr>
+        <tr><td class="lv">适合什么场景</td><td><b>多处理器</b>；临界区<b>极短</b></td><td>临界区较长；<b>单处理器</b></td></tr>
+        <tr><td class="lv">一句话</td><td>宁可<b>烧 CPU</b>，也不切上下文</td><td>宁可<b>切上下文</b>，也不烧 CPU</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec r">③ 一句话判据</div>
+  <div class="strip">
+    <span class="label">记住三句</span>
+    <span class="sep"></span>
+    <span class="item">互斥锁的<b>主要缺点就是忙等待</b></span>
+    <span class="sep"></span>
+    <span class="item">所以它<b>用于多处理器</b>；单处理器上<b>自旋没意义</b></span>
+    <span class="sep"></span>
+    <span class="item"><b>acquire / release 必须原子</b> → 靠硬件指令</span>
+  </div>
+
+  <div class="tip rose"><span class="b">最容易错的三个点</span><span>① <b>408 讲的「互斥锁」就是自旋锁</b>：<code>acquire()</code> 里那句 <code>while (!available);</code> 就是<b>忙等待</b> —— 王道原话「互斥锁的主要缺点是忙等待」。<br>② <b>它用于多处理器系统</b>：一个 CPU 上忙等时，<b>别的 CPU 还能干活</b>；<b>单处理器上自旋锁没有意义</b> —— 忙等的进程占着唯一的 CPU，别人永远上不来。<br>③ <b>它的优点是不需要上下文切换</b>：临界区极短时，省下的切换开销比空转那几下更值。<br><em>另外：互斥锁本质就是「<b>信号量初值为 1</b>」的特例，但它是<b>有归属</b>的 —— <b>谁加锁谁解锁</b>；信号量没这个要求。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 进程互斥</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

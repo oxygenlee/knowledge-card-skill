@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 硬链接与软链接</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">文件管理 · 文件基础</span>
+      <span class="pill ghost">核心知识点 · 硬链接 vs 软链接</span>
+    </div>
+    <h1 class="title">硬链接与软链接：同一张 inode 图上的两条路</h1>
+    <p class="subtitle">硬链接的目录项直接指 inode；软链接只留一串路径。差别全在这条路上，连计数也一样。</p>
+  </div>
+
+  <div class="sec">① 两条路：硬链接直接指 inode，软链接只留一串路径</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="磁盘上三种名字的指向关系。F1 的目录项和 F2 的目录项都指向同一个 inode X，所以 inode X 的链接计数等于 2，F1 和 F2 各贡献一次，inode X 再指向磁盘上的文件数据。F3 的目录项指向的是它自己的 inode Y，链接计数等于 1，inode Y 指向一块存着路径字符串 F2 的内容。顺着这个路径字符串只能查到 F2 的目录项，绕过了 inode X，所以软链接从来不碰 inode X 的链接计数。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:800">磁盘上：两个「硬链接名」+ 一个「软链接名」</text>
+      <rect x="20" y="34" width="160" height="34" rx="5" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="100" y="56" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">F1 的目录项</text>
+      <rect x="20" y="78" width="160" height="34" rx="5" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="100" y="100" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">F2 的目录项</text>
+      <rect x="20" y="134" width="160" height="34" rx="5" style="fill:color-mix(in srgb, var(--rose) 9%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="100" y="156" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">F3 的目录项</text>
+      <rect x="260" y="26" width="240" height="94" rx="7" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="380" y="48" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">inode X</text>
+      <text x="380" y="66" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">文件大小 · 权限 · 块号…</text>
+      <rect x="290" y="76" width="180" height="22" rx="4" style="fill:color-mix(in srgb, var(--amber) 18%, var(--surface));stroke:var(--amber);stroke-width:1.2"/>
+      <text x="380" y="92" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:9px;fill:var(--amber-ink);font-weight:800">链接计数 count = 2</text>
+      <text x="380" y="112" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">F1、F2 各贡献一次</text>
+      <rect x="580" y="52" width="180" height="46" rx="6" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="670" y="72" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--amber-ink);font-weight:800">文件数据</text>
+      <text x="670" y="89" text-anchor="middle" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">磁盘块</text>
+      <path d="M 182 51 L 247.0 51.0" style="fill:none;stroke:var(--brand);stroke-width:1.7;"/><polygon points="256,51 247.0,55.5 247.0,46.5" style="fill:var(--brand)"/>
+      <path d="M 182 95 L 247.0 95.0" style="fill:none;stroke:var(--brand);stroke-width:1.7;"/><polygon points="256,95 247.0,99.5 247.0,90.5" style="fill:var(--brand)"/>
+      <path d="M 502 75 L 565.0 75.0" style="fill:none;stroke:var(--teal);stroke-width:1.7;"/><polygon points="574,75 565.0,79.5 565.0,70.5" style="fill:var(--teal)"/>
+      <rect x="260" y="134" width="240" height="38" rx="6" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.5"/>
+      <text x="380" y="150" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">inode Y（F3 自己的）</text>
+      <text x="380" y="165" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--rose-ink);font-weight:700">链接计数 count = 1</text>
+      <rect x="580" y="128" width="180" height="50" rx="6" style="fill:color-mix(in srgb, var(--rose) 8%, var(--surface));stroke:var(--rose);stroke-width:1.3"/>
+      <text x="670" y="147" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">内容 = 路径字符串</text>
+      <text x="670" y="164" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:11px;fill:var(--rose-ink);font-weight:800">「F2」</text>
+      <path d="M 182 151 L 247.0 151.0" style="fill:none;stroke:var(--rose);stroke-width:1.7;"/><polygon points="256,151 247.0,155.5 247.0,146.5" style="fill:var(--rose)"/>
+      <path d="M 502 151 L 565.0 151.0" style="fill:none;stroke:var(--rose);stroke-width:1.7;"/><polygon points="574,151 565.0,155.5 565.0,146.5" style="fill:var(--rose)"/>
+      <path d="M 670 178 L 670 208 L 196 208 L 196 100 L 188 100" style="fill:none;stroke:var(--rose);stroke-width:1.7;stroke-dasharray:5 4"/>
+      <polygon points="184,100 193,95 193,105" style="fill:var(--rose)"/>
+      <text x="430" y="222" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">F3 只是个路标：顺着它只能查到「F2 的目录项」，绕过了 inode X —— 所以它从来不碰 count</text>
+    </svg>
+    <div class="figcap"><strong>分岔点在这一步</strong>：硬链接的目录项<b>直接指 inode</b>（所以能改 count）；软链接指向一个<b>装路径的文件</b>，路径再把人送回「名字层」—— <b>永远见不到 inode</b>。</div>
+  </div>
+
+  <div class="sec a">② 内存里：同一个 inode 只读一次盘</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="内存里同一个 inode 只读一次盘。磁盘上的 inode X 在第一次打开文件时被读进内存的 inode 表，形成副本，这是唯一一次读盘。之后 P1 的打开文件表和 P2 的打开文件表都指向内存里这份 inode X 副本，其中 P1 打开的是 F1，P2 打开的是 F2，因为 F1 和 F2 是硬链接指向同一个 inode，所以第二次打开时从目录项拿到的 inode 号已经在内存里，不需要再读盘。">
+      <rect x="400" y="12" width="240" height="36" rx="6" style="fill:color-mix(in srgb, var(--amber) 11%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="520" y="35" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--amber-ink);font-weight:800">磁盘上的 inode X</text>
+      <path d="M 520 50 L 520.0 63.0" style="fill:none;stroke:var(--amber);stroke-width:1.7;"/><polygon points="520,72 515.5,63.0 524.5,63.0" style="fill:var(--amber)"/>
+      <text x="534" y="66" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">第 1 次 open 时才读盘 —— 只这一次</text>
+      <rect x="200" y="76" width="640" height="38" rx="7" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.8"/>
+      <text x="520" y="100" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">内存中的 inode 表：inode X 的副本</text>
+      <rect x="240" y="130" width="200" height="56" rx="6" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="340" y="147" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">P1 的打开文件表</text>
+      <text x="340" y="162" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--muted);font-weight:700">fd → inode X</text>
+      <text x="340" y="180" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:700">打开的是 F1</text>
+      <path d="M 340 130 L 340.0 127.0" style="fill:none;stroke:var(--brand);stroke-width:1.7;"/><polygon points="340,118 344.5,127.0 335.5,127.0" style="fill:var(--brand)"/>
+      <rect x="500" y="130" width="200" height="56" rx="6" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="600" y="147" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--brand-ink);font-weight:800">P2 的打开文件表</text>
+      <text x="600" y="162" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:8.5px;fill:var(--muted);font-weight:700">fd → inode X</text>
+      <text x="600" y="180" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--faint);font-weight:700">打开的是 F2</text>
+      <path d="M 600 130 L 600.0 127.0" style="fill:none;stroke:var(--brand);stroke-width:1.7;"/><polygon points="600,118 604.5,127.0 595.5,127.0" style="fill:var(--brand)"/>
+    </svg>
+    <div class="figcap"><strong>为什么只读一次</strong>：第二次打开时从 F2 的目录项拿到的是<b>同一个 inode 号</b>，一查内存表发现已有 —— 直接复用。</div>
+  </div>
+
+  <div class="sec t">③ 由这两条路带出的两个「计数」</div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th></th><th>链接计数 count</th><th>打开计数器</th></tr></thead>
+    <tbody>
+      <tr><td class="lv">住在哪</td><td><b>inode 里</b>（磁盘上）</td><td><b>系统的打开文件表</b>（内存里）</td></tr>
+      <tr><td class="lv">数的是什么</td><td>有<b>几个目录项</b>指向这个 inode</td><td>有<b>几个进程</b>正在打开这个文件</td></tr>
+      <tr><td class="lv">什么时候 ±1</td><td><b>创建 / 删除硬链接</b>（link / unlink）</td><td><b>open / close</b></td></tr>
+      <tr><td class="lv">归零之后</td><td><b>inode 和数据块一起被删</b> —— 文件真的没了</td><td>只<b>删掉那个系统表项</b> —— 文件还在磁盘上</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip rose"><span class="b">四个必须记住的点</span><span><b>① 只有硬链接的目录项直接指 inode</b>，才有资格让 count ±1；软链接绕道，永远不碰 ✓<br><b>② 删软链接文件 = 删它自己那个文件</b>，被指向的东西一点不受影响 ✓<br><em><b>③ 同一个 inode 在内存里只有一份副本</b>，多个进程打开同一文件（或它的硬链接）都复用它，只读一次盘；而权限能否通过，按<b>每个进程自己的身份</b>判定 ✓</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 文件管理 · 引用计数</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

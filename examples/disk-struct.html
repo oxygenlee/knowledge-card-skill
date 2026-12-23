@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 磁盘的结构与物理地址</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">输入输出 · 磁盘</span>
+      <span class="pill ghost">核心知识点 · 结构与地址</span>
+    </div>
+    <h1 class="title">磁盘的结构：一圈磁道、一段扇区、一个柱面</h1>
+    <p class="subtitle">地址为什么要按「柱面 → 盘面 → 扇区」排？因为这样读连续数据时，<b>磁臂一次都不用动</b>。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> 地址 = <b>（柱面号，盘面号，扇区号）</b>，柱面在最前</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> <b>同柱面换磁头，不移动磁臂</b> —— 这是地址这样排的全部理由</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> 读写三步：<b>移臂到磁道 → 旋转到扇区 → 读写</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> <b>交替编号 / 错位命名</b>：让逻辑相邻的扇区物理上不相邻</div>
+    </div>
+  </div>
+
+  <div class="sec">① 两个视角看懂磁盘</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 216" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="磁盘结构的两个视角。左边是俯视图：一个圆盘上有一圈圈同心圆，每一圈叫一个磁道，每一圈又被切成一段段弧，每一段叫一个扇区，中间是轴。右边是侧视图：三个盘片摞起来，每个盘片两个盘面，三个盘面上同半径的磁道连起来就是一个柱面。读同一柱面上的数据时只需要切换磁头，不用移动磁臂，所以省寻道时间。读写过程分三步：磁臂把磁头移到目标磁道，盘片旋转让目标扇区转到磁头下面，然后读写。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">一个盘片的俯视图 + 多个盘片的侧视图 —— 记住这两个视角就够</text>
+      <circle cx="170" cy="100" r="72" style="fill:none;stroke:var(--amber);stroke-width:1.8;opacity:1"/>
+      <circle cx="170" cy="100" r="54" style="fill:none;stroke:var(--amber);stroke-width:1.2;opacity:0.55"/>
+      <circle cx="170" cy="100" r="36" style="fill:none;stroke:var(--amber);stroke-width:1.2;opacity:0.55"/>
+      <circle cx="170" cy="100" r="18" style="fill:none;stroke:var(--amber);stroke-width:1.2;opacity:0.55"/>
+      <path d="M 186.9,68.2 L 195.4,52.3 A 54 54 0 0 1 220.1,79.8 L 203.4,86.5 A 36 36 0 0 0 186.9,68.2 Z" style="fill:color-mix(in srgb, var(--rose) 30%, transparent);stroke:var(--rose);stroke-width:1.5"/>
+      <circle cx="170" cy="100" r="4.5" style="fill:var(--muted)"/>
+      <text x="250" y="62" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--amber-ink);font-weight:800">← 磁道（一整圈）</text>
+      <text x="232" y="118" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--rose-ink);font-weight:800">← 扇区（一段弧）</text>
+      <text x="170" y="190" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--amber-ink);font-weight:800">俯视：磁道 = 同心圆，扇区 = 一段弧</text>
+      <text x="170" y="205" text-anchor="middle" style="font-family:var(--font);font-size:8px;fill:var(--muted);font-weight:700">中间的轴：所有盘片共用一根</text>
+      <text x="560" y="44" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink);font-weight:800">侧视：多个盘片摞起来，同半径的磁道 = 一个柱面</text>
+      <ellipse cx="660" cy="64" rx="84" ry="13" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <ellipse cx="660" cy="100" rx="84" ry="13" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <ellipse cx="660" cy="136" rx="84" ry="13" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 576 64 V 136 M 744 64 V 136" style="stroke:var(--teal);stroke-width:1.3"/>
+      <path d="M 576 136 A 84 13 0 0 0 744 136" style="fill:none;stroke:var(--teal);stroke-width:1.3"/>
+      <rect x="642" y="54" width="36" height="88" rx="2" style="fill:color-mix(in srgb, var(--rose) 22%, transparent);stroke:var(--rose);stroke-width:1.3;stroke-dasharray:4 3"/>
+      <text x="802" y="70" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">↑ 柱面：三个盘面上</text>
+      <text x="802" y="86" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">　 同半径的磁道</text>
+      <text x="802" y="110" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">读同一柱面时，</text>
+      <text x="802" y="124" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">只换磁头不移动磁臂</text>
+      <text x="802" y="146" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">→ 省寻道时间</text>
+      <text x="560" y="190" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">读写三步：① 磁臂把磁头移到目标磁道 → ② 盘片转，让目标扇区转到磁头下 → ③ 读写</text>
+    </svg>
+    <div class="figcap"><strong>记住这两个数</strong>：一个盘片有<b>两个盘面</b>（上下各一个磁头），<b>盘面数 = 磁头数</b>；所有盘面上<b>同半径的磁道摞起来 = 一个柱面</b>。</div>
+  </div>
+
+  <div class="sec a">② 为什么地址顺序是「柱面 → 盘面 → 扇区」</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同样是读连续编号的三个块，落点不同结果完全不同。左边是正确顺序柱面盘面扇区：三个块都落在同一个柱面零上，只是盘面不同，磁臂停在柱面零不动，只靠切换磁头就读完，寻道时间接近零，只花旋转延迟。右边是错误顺序盘面柱面扇区：三个块分散在柱面零一二上，磁臂要在三个柱面之间来回跑三趟，每换一个块就得移一次磁臂，寻道时间翻三倍。">
+      <text x="20" y="20" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--ink);font-weight:800">同样是读 ①②③：一个磁臂不用动，一个要跑三趟</text>
+      <rect x="20" y="32" width="486" height="272" rx="10" style="fill:color-mix(in srgb, var(--teal) 6%, var(--surface));stroke:var(--teal);stroke-width:1.6"/>
+      <rect x="368" y="44" width="120" height="28" rx="5" style="fill:color-mix(in srgb, var(--teal) 20%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="428" y="63" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--teal-ink);font-weight:800">✓ 这样排</text>
+      <text x="38" y="68" text-anchor="start" style="font-family:var(--font);font-size:16px;fill:var(--teal-ink);font-weight:800">柱面 → 盘面 → 扇区</text>
+      <text x="38" y="90" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">连续编号的 ①②③ 全落在同一柱面</text>
+      <text x="120" y="134" text-anchor="end" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">盘面 0</text>
+      <text x="120" y="179" text-anchor="end" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">盘面 1</text>
+      <text x="120" y="224" text-anchor="end" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">盘面 2</text>
+      <text x="171" y="106" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">柱面 0</text>
+      <text x="267" y="106" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">柱面 1</text>
+      <text x="363" y="106" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">柱面 2</text>
+      <rect x="130" y="116" width="82" height="34" rx="5" style="fill:color-mix(in srgb, var(--teal) 24%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="171" y="139" text-anchor="middle" style="font-family:var(--font);font-size:17px;fill:var(--teal-ink);font-weight:800">①</text>
+      <rect x="226" y="116" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <rect x="322" y="116" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <rect x="130" y="161" width="82" height="34" rx="5" style="fill:color-mix(in srgb, var(--teal) 24%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="171" y="184" text-anchor="middle" style="font-family:var(--font);font-size:17px;fill:var(--teal-ink);font-weight:800">②</text>
+      <rect x="226" y="161" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <rect x="322" y="161" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <rect x="130" y="206" width="82" height="34" rx="5" style="fill:color-mix(in srgb, var(--teal) 24%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="171" y="229" text-anchor="middle" style="font-family:var(--font);font-size:17px;fill:var(--teal-ink);font-weight:800">③</text>
+      <rect x="226" y="206" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <rect x="322" y="206" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <text x="38" y="258" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">磁臂停在柱面 0 不动，只切磁头</text>
+      <text x="38" y="284" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">→ 寻道时间 ≈ 0，只花旋转延迟</text>
+      <rect x="532" y="32" width="488" height="272" rx="10" style="fill:color-mix(in srgb, var(--rose) 6%, var(--surface));stroke:var(--rose);stroke-width:1.6"/>
+      <rect x="880" y="44" width="120" height="28" rx="5" style="fill:color-mix(in srgb, var(--rose) 20%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="940" y="63" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--rose-ink);font-weight:800">✗ 那样排</text>
+      <text x="550" y="68" text-anchor="start" style="font-family:var(--font);font-size:16px;fill:var(--rose-ink);font-weight:800">盘面 → 柱面 → 扇区</text>
+      <text x="550" y="90" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">连续编号的 ①②③ 分散在三个柱面</text>
+      <text x="632" y="134" text-anchor="end" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">盘面 0</text>
+      <text x="632" y="179" text-anchor="end" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">盘面 1</text>
+      <text x="632" y="224" text-anchor="end" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">盘面 2</text>
+      <text x="683" y="106" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">柱面 0</text>
+      <text x="779" y="106" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">柱面 1</text>
+      <text x="875" y="106" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--muted);font-weight:700">柱面 2</text>
+      <rect x="642" y="116" width="82" height="34" rx="5" style="fill:color-mix(in srgb, var(--rose) 24%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="683" y="139" text-anchor="middle" style="font-family:var(--font);font-size:17px;fill:var(--rose-ink);font-weight:800">①</text>
+      <rect x="738" y="116" width="82" height="34" rx="5" style="fill:color-mix(in srgb, var(--rose) 24%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="779" y="139" text-anchor="middle" style="font-family:var(--font);font-size:17px;fill:var(--rose-ink);font-weight:800">②</text>
+      <rect x="834" y="116" width="82" height="34" rx="5" style="fill:color-mix(in srgb, var(--rose) 24%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="875" y="139" text-anchor="middle" style="font-family:var(--font);font-size:17px;fill:var(--rose-ink);font-weight:800">③</text>
+      <rect x="642" y="161" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <rect x="738" y="161" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <rect x="834" y="161" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <rect x="642" y="206" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <rect x="738" y="206" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <rect x="834" y="206" width="82" height="34" rx="5" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.1"/>
+      <text x="550" y="258" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">磁臂要在柱面 0→1→2 来回跑三趟</text>
+      <text x="550" y="284" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--rose-ink);font-weight:800">→ 每换一块移一次臂，寻道翻三倍</text>
+    </svg>
+    <div class="figcap"><strong>把最「慢」的维度放最高位</strong>：柱面变一次就要移一次磁臂（毫秒级），盘面变一次只换磁头（微秒级），扇区变一次只等旋转（微秒级）—— <b>所以柱面必须放在最前面</b>。</div>
+  </div>
+
+  <div class="sec t">③ 减少延迟时间的两个技巧</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 192" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="交替编号让编号相邻的扇区在物理上不相邻。第一行是顺序编号一二三四五六七八：读完 1 还要处理一会儿，等处理完 2 已经转过去了，只能等它再转一整圈。第二行是交替编号一五二六三七四八：读完 1 的处理期间 2 刚好转到磁头下，几乎不用等。错位命名原理相同，相邻盘面的扇区编号错开一位，因为换磁头需要时间，错开正好把这个时间利用上。">
+      <text x="20" y="16" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">交替编号：让编号相邻的扇区在物理上不相邻</text>
+      <text x="20" y="58" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">顺序编号</text>
+      <rect x="120" y="40" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="170" y="58" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">1</text>
+      <rect x="228" y="40" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--rose) 22%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="278" y="58" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">2</text>
+      <rect x="336" y="40" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="386" y="58" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">3</text>
+      <rect x="444" y="40" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="494" y="58" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">4</text>
+      <rect x="552" y="40" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="602" y="58" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">5</text>
+      <rect x="660" y="40" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="710" y="58" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">6</text>
+      <rect x="768" y="40" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="818" y="58" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">7</text>
+      <rect x="876" y="40" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--rose) 10%, var(--surface));stroke:var(--rose);stroke-width:1.2"/>
+      <text x="926" y="58" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">8</text>
+      <text x="120" y="88" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">读完 1 还要处理一会儿，等处理完 2 已经转过去了 → 只能等它再转一整圈</text>
+      <text x="20" y="122" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">交替编号</text>
+      <rect x="120" y="104" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="170" y="122" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">1</text>
+      <rect x="228" y="104" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--teal) 22%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="278" y="122" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">5</text>
+      <rect x="336" y="104" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="386" y="122" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">2</text>
+      <rect x="444" y="104" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="494" y="122" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">6</text>
+      <rect x="552" y="104" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="602" y="122" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">3</text>
+      <rect x="660" y="104" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="710" y="122" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">7</text>
+      <rect x="768" y="104" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="818" y="122" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">4</text>
+      <rect x="876" y="104" width="100" height="26" rx="4" style="fill:color-mix(in srgb, var(--teal) 10%, var(--surface));stroke:var(--teal);stroke-width:1.2"/>
+      <text x="926" y="122" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">8</text>
+      <text x="120" y="152" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">读完 1 的处理期间，2 刚好转到磁头下 → 几乎不用等</text>
+      <text x="20" y="180" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">错位命名原理相同：相邻盘面的扇区编号「错开一位」—— 换磁头需要时间，错开正好把这个时间利用上。</text>
+    </svg>
+    <div class="figcap"><strong>两者都在「偷时间」</strong>：扇区读完之后 CPU 要处理一会儿，交替编号把下一个扇区<b>挪到处理完之后才转到磁头下</b>；换磁头也要时间，错位命名同理。</div>
+  </div>
+
+  <div class="sec t">④ 「下一块」往哪走：像里程表一样进位</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="下一块往哪走，像里程表一样从最低位进位。地址三段是柱面号 256 个最高位、磁头号 4 个中位、扇区号 8 个最低位。现在在柱面 5、磁头 1、扇区 7。扇区 7 再加一就溢出，因为扇区只有 0 到 7，所以磁头进位加一变 2，扇区归 0，柱面不动，得到柱面 5、磁头 2、扇区 0。进位规则和十进制一模一样：扇区 0 到 7 满了磁头加一扇区回零，磁头 0 到 3 满了柱面加一磁头回零。所以扇区最先变柱面最后变，连续的块会先在同一个柱面上铺满。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">「下一块」往哪走：像里程表一样从最低位进位</text>
+      <text x="135" y="40" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">柱面号</text>
+      <text x="135" y="58" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">256 个 · 最高位</text>
+      <rect x="60" y="68" width="150" height="52" rx="7" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="135" y="101" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:22px;fill:var(--brand-ink);font-weight:800">5</text>
+      <text x="305" y="40" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--teal-ink);font-weight:800">磁头号</text>
+      <text x="305" y="58" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">4 个 · 中位</text>
+      <rect x="230" y="68" width="150" height="52" rx="7" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="305" y="101" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:22px;fill:var(--teal-ink);font-weight:800">1</text>
+      <text x="475" y="40" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--amber-ink);font-weight:800">扇区号</text>
+      <text x="475" y="58" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">8 个 · 最低位</text>
+      <rect x="400" y="68" width="150" height="52" rx="7" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="475" y="101" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:22px;fill:var(--amber-ink);font-weight:800">7</text>
+      <path d="M 475 122 V 140 H 305 V 126" style="fill:none;stroke:var(--rose);stroke-width:2"/>
+      <polygon points="305,122 300,130 310,130" style="fill:var(--rose)"/>
+      <text x="390" y="156" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">7 再 +1 就溢出（扇区只有 0~7）→ 磁头 +1，扇区归 0</text>
+      <rect x="60" y="172" width="150" height="52" rx="7" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="135" y="205" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:22px;fill:var(--brand-ink);font-weight:800">5</text>
+      <text x="135" y="240" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--brand-ink);font-weight:800">不动</text>
+      <rect x="230" y="172" width="150" height="52" rx="7" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="305" y="205" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:22px;fill:var(--teal-ink);font-weight:800">2</text>
+      <text x="305" y="240" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">进位 +1</text>
+      <rect x="400" y="172" width="150" height="52" rx="7" style="fill:color-mix(in srgb, var(--amber) 12%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="475" y="205" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:22px;fill:var(--amber-ink);font-weight:800">0</text>
+      <text x="475" y="240" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">归零</text>
+      <rect x="590" y="68" width="430" height="156" rx="8" style="fill:color-mix(in srgb, var(--muted) 6%, var(--surface));stroke:var(--line-strong);stroke-width:1.2"/>
+      <text x="608" y="92" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--ink);font-weight:800">进位规则（和十进制一模一样）</text>
+      <text x="608" y="116" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">扇区 0 → 7 满了</text>
+      <text x="608" y="134" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">→ 磁头 +1，扇区回 0</text>
+      <text x="608" y="152" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">磁头 0 → 3 满了</text>
+      <text x="608" y="170" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--ink-2);font-weight:700">→ 柱面 +1，磁头回 0</text>
+      <text x="608" y="200" text-anchor="start" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">所以：扇区最先变，柱面最后变</text>
+      <text x="608" y="218" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--muted);font-weight:700">→ 连续的块会先在同一个柱面上铺满</text>
+    </svg>
+    <div class="figcap"><strong>这一节和上一节是同一件事的两面</strong>：上一节说「地址为什么这样排」，这一节说「这样排之后，连续存放会怎么走」。<b>扇区是最低位 → 先铺满扇区，再换磁头，最后才换柱面。</b></div>
+    <div style="font-size:11px;line-height:1.65;color:var(--muted);margin-top:7px;padding-left:11px;border-left:2px solid color-mix(in srgb, var(--rose) 35%, transparent)">注：<b>「连续存放」指逻辑上连续，不是物理上相邻</b> —— 它在盘面上是<b>一条螺旋</b>：先绕完一个磁道，再跳到同一柱面的下一个盘面，才有「换柱面」这一说。</div>
+  </div>
+  <div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>磁盘分类</th><th>按磁头能不能动</th><th>按盘片能不能换</th></tr></thead>
+    <tbody>
+      <tr><td class="lv"><b>两种</b></td><td><b>固定头磁盘</b>：每个磁道一个磁头（快、贵）<br><b>移动头磁盘</b>：每个盘面只有一个磁头（要移臂，最常见）</td><td><b>固定盘磁盘</b>：盘片封在盘里<br><b>可换盘磁盘</b>：盘片可拆下来带走（如老式硬盘组）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 输入输出 · 磁盘的结构与物理地址</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 读者-写者</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">进程管理 · 信号量应用</span>
+      <span class="pill ghost">核心知识点 · 读者-写者</span>
+    </div>
+    <h1 class="title">读者-写者：第一个读者挡门，最后一个读者开门</h1>
+    <p class="subtitle">允许多个读者同时读，但读者和写者、写者和写者都互斥 —— 再补一个 w，就让写者也不会被饿死。</p>
+  </div>
+
+  <div class="sec">① 场景</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="读者写者场景：多个读者可以同时读同一个共享文件，写者必须独占访问，读者用一个计数器 count 记录当前读者数，第一个读者加锁挡住写者，最后一个读者解锁放写者进来；再加一个信号量 w 作为公平闸，让读者和写者先来先服务">
+      <rect x="20" y="20" width="280" height="62" rx="9" style="fill:color-mix(in srgb, var(--teal) 7%, var(--surface));stroke:color-mix(in srgb, var(--teal) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="160" y="57" text-anchor="middle" style="font-size:14px">读者 1 · 2 · 3（可同时读）</text>
+      <path d="M 300 51 H 321" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="330,51 320,45 320,57" style="fill:var(--muted)"/>
+      <rect x="330" y="20" width="380" height="62" rx="9" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:1.6"/>
+      <text class="bt" x="520" y="57" text-anchor="middle" style="font-size:14px">共享文件</text>
+      <path d="M 710 51 H 731" style="fill:none;stroke:var(--muted);stroke-width:2.2"/>
+      <polygon points="740,51 730,45 730,57" style="fill:var(--muted)"/>
+      <rect x="740" y="20" width="280" height="62" rx="9" style="fill:color-mix(in srgb, var(--rose) 7%, var(--surface));stroke:color-mix(in srgb, var(--rose) 38%, transparent);stroke-width:1.3"/>
+      <text class="bt" x="880" y="57" text-anchor="middle" style="font-size:14px">写者（必须独占）</text>
+      <text class="bd" x="520" y="112" text-anchor="middle">第一个 P(rw) 挡写者、最后一个 V(rw) 放行 —— 再加一个 w 就不会饿死写者</text>
+    </svg>
+  </div>
+
+  <div class="mod">
+  <div class="c6">
+    <div class="sec">② 代码：读写公平版，一个块就够了</div>
+    <div class="figure">
+<div style="font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:8px;white-space:nowrap;overflow:hidden"><span style="color:var(--brand);font-weight:800">■</span> 关键字 &nbsp;<span style="color:var(--teal);font-weight:800">■</span> P/V 原语 &nbsp;<span style="color:var(--amber);font-weight:800">■</span> 常量 &nbsp;<span style="color:var(--rose);font-weight:800;font-style:italic">■</span> 伪代码 &nbsp;<span style="color:var(--muted);font-style:italic">■</span> 注释</div>
+<pre style="margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--code-ink);background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;white-space:pre;overflow:hidden"><span style="color:var(--brand);font-weight:800">semaphore</span> rw = <span style="color:var(--amber);font-weight:800">1</span>, mutex = <span style="color:var(--amber);font-weight:800">1</span>, w = <span style="color:var(--amber);font-weight:800">1</span>;   <span style="color:var(--muted);font-style:italic">// w = 公平闸</span>
+<span style="color:var(--brand);font-weight:800">int</span> count = <span style="color:var(--amber);font-weight:800">0</span>;                        <span style="color:var(--muted);font-style:italic">// 当前读者数</span>
+
+<span style="color:var(--rose);font-style:italic;font-weight:700">写者</span> {
+    <span style="color:var(--teal);font-weight:800">P</span>(w);  <span style="color:var(--teal);font-weight:800">P</span>(rw);              <span style="color:var(--muted);font-style:italic">// 先排公平闸，再独占文件</span>
+    <span style="color:var(--rose);font-style:italic;font-weight:700">写</span>;
+    <span style="color:var(--teal);font-weight:800">V</span>(rw); <span style="color:var(--teal);font-weight:800">V</span>(w);
+}
+
+<span style="color:var(--rose);font-style:italic;font-weight:700">读者</span> {
+    <span style="color:var(--teal);font-weight:800">P</span>(w);                       <span style="color:var(--muted);font-style:italic">// ① 也先排公平闸</span>
+    <span style="color:var(--teal);font-weight:800">P</span>(mutex);
+    <span style="color:var(--brand);font-weight:800">if</span> (count == <span style="color:var(--amber);font-weight:800">0</span>) <span style="color:var(--teal);font-weight:800">P</span>(rw);      <span style="color:var(--muted);font-style:italic">// ② 第一个读者挡住写者</span>
+    count++;
+    <span style="color:var(--teal);font-weight:800">V</span>(mutex);
+    <span style="color:var(--teal);font-weight:800">V</span>(w);                       <span style="color:var(--muted);font-style:italic">// ③ 过闸就放闸（关键）</span>
+    <span style="color:var(--rose);font-style:italic;font-weight:700">读</span>;
+    <span style="color:var(--teal);font-weight:800">P</span>(mutex);  count--;
+    <span style="color:var(--brand);font-weight:800">if</span> (count == <span style="color:var(--amber);font-weight:800">0</span>) <span style="color:var(--teal);font-weight:800">V</span>(rw);      <span style="color:var(--muted);font-style:italic">// ④ 最后一个读者放写者</span>
+    <span style="color:var(--teal);font-weight:800">V</span>(mutex);
+}</pre>
+      <div class="figcap">这一个块里其实叠了<strong>两层</strong>：<code>w</code> 管<strong>公平</strong>，<code>rw</code> + <code>count</code> 管<strong>多个读者同时读</strong>。</div>
+    </div>
+  </div>
+
+  <div class="c6">
+    <div class="sec t">③ 信号量设置</div>
+    <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>信号量 / 变量</th><th>初值</th><th>管什么</th></tr></thead>
+      <tbody>
+        <tr><td class="lv"><code>w</code></td><td><b>1</b></td><td><b>公平闸</b>：读者和写者先来先服务</td></tr>
+        <tr><td class="lv"><code>rw</code></td><td><b>1</b></td><td>读者和写者、写者和写者互斥</td></tr>
+        <tr><td class="lv"><code>mutex</code></td><td><b>1</b></td><td>保护 count，多读者改它要互斥</td></tr>
+        <tr><td class="lv"><code>count</code></td><td><b>0</b></td><td>当前读者数（<b>普通变量，非信号量</b>）</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="sec a">④ 三个关键点</div>
+    <div class="vflow">
+      <div class="vstep b"><span class="n">1</span><div class="bd"><span class="h">rw 由第一个读者 P、最后一个读者 V</span><span class="d">这就是「多个读者同时读」的实现方式：<b>只要还有人在读，rw 就一直被占着</b>，写者只能等。</span></div></div>
+      <div class="vstep t"><span class="n">2</span><div class="bd"><span class="h">count 自己是临界资源</span><span class="d">两个读者同时 <code>count++</code> 会丢更新；更糟的是两个人都判断出 <code>count == 0</code>，于是重复 <code>P(rw)</code>。所以改它必须用 <code>mutex</code> 包住。</span></div></div>
+      <div class="vstep a"><span class="n">3</span><div class="bd"><span class="h">V(w) 的位置是关键</span><span class="d">读者是<b>过闸就放闸</b>，<b>不是读完才放</b> —— 否则 <code>w</code> 就变成了一把普通的互斥锁，「多个读者同时读」也没了。</span></div></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="tip rose"><span class="b">为什么加 w 就不饿了</span><span>不加 <code>w</code> 的话是<b>读者优先</b>：只要读者源源不断，<code>count</code> 永远不为 0，写者就<b>一直等下去</b>。<br>加了 <code>w</code> 之后，<b>任何人想访问文件都得先在 <code>w</code> 上排一次队</b> —— 写者一旦拿到 <code>w</code>，后来的读者就排在它后面，这就是<b>读写公平（先来先服务）</b>。<br><em>注意：读者是<b>过闸就 <code>V(w)</code></b>，不是读完才放 —— 不然「多个读者同时读」就没了。</em></span></div>
+
+  <div class="foot">
+    <span>操作系统 · 进程管理 · 信号量应用</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

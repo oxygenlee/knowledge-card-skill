@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 固态硬盘 SSD 专项</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">操作系统</span>
+      <span class="pill teal">输入输出 · 磁盘</span>
+      <span class="pill ghost">专项 · 固态硬盘 SSD</span>
+    </div>
+    <h1 class="title">固态硬盘 SSD 专项</h1>
+    <p class="subtitle">只有一句是根：<b>按页读/写、按块擦</b>。写放大、寿命、FTL、掉速，全从这句长出来。</p>
+  </div>
+
+  <div style="border:1.5px solid var(--rose);border-radius:12px;background:color-mix(in srgb, var(--rose) 6%, var(--surface));padding:14px 22px 13px;margin:2px 0 18px">
+    <div style="font-size:13.5px;font-weight:800;color:var(--rose-ink)">先记这四条</div>
+    <div style="height:1px;background:color-mix(in srgb, var(--rose) 30%, transparent);margin:10px 0 11px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 28px">
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">①</b> 基于<b>闪存</b>，属<b>EEPROM</b>；<b>按页读/写、按块擦</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">②</b> 无机械部件 → <b>没有寻道时间和旋转延迟</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">③</b> 不能原地改 → <b>写放大</b> + <b>盘越满越慢</b></div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b style="color:var(--rose-ink);font-size:13px">④</b> 块<b>擦多了会坏</b> → <b>动态 / 静态磨损均衡</b></div>
+    </div>
+  </div>
+
+  <div class="sec">① 结构：翻译层 → 芯片 → 块 → 页</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 178" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="固态硬盘的三级结构。左边是闪存翻译层 FTL，负责把逻辑块号翻译成页号，查映射表，用电路定位不移动任何部件。右边是多个闪存芯片，每个芯片包含多个块，每个块包含多个页，画成一个个小方格。读写按页为单位，页相当于磁盘的扇区；擦除按块为单位，一块等于很多页。408 原话是以页为单位读写，以块为单位擦除，这句话是后面一切特性的总根源。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink);font-weight:800">三级结构：翻译层 → 芯片 → 块 → 页（读写按页，擦除按块）</text>
+      <rect x="20" y="32" width="196" height="112" rx="8" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.5"/>
+      <text x="118" y="54" text-anchor="middle" style="font-family:var(--font);font-size:11.5px;fill:var(--brand-ink);font-weight:800">闪存翻译层 FTL</text>
+      <path d="M 32 62 H 204" style="stroke:var(--brand);stroke-width:1;opacity:.35"/>
+      <text x="118" y="82" text-anchor="middle" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">逻辑块号 → 页号</text>
+      <text x="118" y="100" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">（查映射表）</text>
+      <text x="118" y="124" text-anchor="middle" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">用电路定位，不动部件</text>
+      <path d="M 220 88 H 244" style="fill:none;stroke:var(--muted);stroke-width:2"/><polygon points="252,88 244,83.5 244,92.5" style="fill:var(--muted)"/>
+      <rect x="260" y="32" width="284" height="112" rx="8" style="fill:color-mix(in srgb, var(--teal) 6%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="402" y="52" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">闪存芯片 1</text>
+      <rect x="272" y="60" width="260" height="36" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.2"/>
+      <text x="280" y="74" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">块 1</text>
+      <rect x="316" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="346" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="376" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="406" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="436" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="466" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="496" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="280" y="90" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">页</text>
+      <rect x="272" y="102" width="260" height="36" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.2"/>
+      <text x="280" y="116" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">块 2</text>
+      <rect x="316" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="346" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="376" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="406" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="436" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="466" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="496" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="280" y="132" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">页</text>
+      <rect x="560" y="32" width="284" height="112" rx="8" style="fill:color-mix(in srgb, var(--teal) 6%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="702" y="52" text-anchor="middle" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">闪存芯片 2</text>
+      <rect x="572" y="60" width="260" height="36" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.2"/>
+      <text x="580" y="74" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">块 1</text>
+      <rect x="616" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="646" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="676" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="706" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="736" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="766" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="796" y="66" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="580" y="90" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">页</text>
+      <rect x="572" y="102" width="260" height="36" rx="4" style="fill:var(--surface);stroke:var(--amber);stroke-width:1.2"/>
+      <text x="580" y="116" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--amber-ink);font-weight:800">块 2</text>
+      <rect x="616" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="646" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="676" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="706" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="736" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="766" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <rect x="796" y="108" width="26" height="24" rx="2" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:.9"/>
+      <text x="580" y="132" text-anchor="start" style="font-family:var(--font);font-size:8.5px;fill:var(--muted);font-weight:700">页</text>
+      <text x="860" y="60" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">① 读/写：按「页」</text>
+      <text x="860" y="78" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">　 页 ≈ 磁盘的「扇区」</text>
+      <text x="860" y="106" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">② 擦除：按「块」</text>
+      <text x="860" y="124" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">　 一块 = 很多页</text>
+      <text x="20" y="166" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">「以页为单位读写，以块为单位擦除」—— 408 原话。这句话是后面一切特性（写放大、寿命、FTL）的总根源。</text>
+    </svg>
+    <div class="figcap"><strong>三级名字要背准</strong>：<b>块里有多个页</b>；<b>页是读写单位（≈磁盘扇区），块是擦除单位</b>。这两句记住了，下面全是推论。</div>
+  </div>
+
+  <div class="sec a">② 凭什么快：它少了两个环节</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同样一次随机读，机械盘要等两段而 SSD 这两段根本不存在。机械硬盘要动部件：移臂到目标磁道花寻道时间毫秒级，等盘片转到花旋转时间毫秒级，然后才读数据微秒级；这两段占了一次读的绝大部分时间，比 SSD 慢两到三个数量级。固态硬盘是纯电路：移臂和等转这两步根本不存在，只有闪存翻译层查表加读页这一步，微秒级，所以 SSD 不需要寻道时间和旋转延迟这两个概念。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12px;fill:var(--ink);font-weight:800">同样一次随机读：机械盘要「等两段」，SSD 这两段根本不存在</text>
+      <text x="20" y="62" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--amber-ink);font-weight:800">机械硬盘</text>
+      <text x="20" y="80" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">要动部件</text>
+      <rect x="130" y="44" width="200" height="46" rx="6" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="142" y="64" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">移臂到目标磁道</text>
+      <text x="142" y="80" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">寻道 ms</text>
+      <rect x="350" y="44" width="170" height="46" rx="6" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.5"/>
+      <text x="362" y="64" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--amber-ink);font-weight:800">等盘片转到</text>
+      <text x="362" y="80" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">旋转 ms</text>
+      <rect x="540" y="44" width="140" height="46" rx="6" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="552" y="64" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">读数据</text>
+      <text x="552" y="80" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">传输 μs</text>
+      <text x="700" y="62" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--rose-ink);font-weight:800">← 这两段占了一次读的绝大部分时间</text>
+      <text x="700" y="80" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">（毫秒级，比 SSD 慢 2~3 个数量级）</text>
+      <text x="20" y="132" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--teal-ink);font-weight:800">固态硬盘</text>
+      <text x="20" y="150" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">纯电路</text>
+      <rect x="130" y="114" width="200" height="46" rx="6" style="fill:none;stroke:var(--line-strong);stroke-width:1.4;stroke-dasharray:5 4"/>
+      <text x="230" y="143" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--faint);font-weight:800">✕ 没有这一步</text>
+      <rect x="350" y="114" width="170" height="46" rx="6" style="fill:none;stroke:var(--line-strong);stroke-width:1.4;stroke-dasharray:5 4"/>
+      <text x="435" y="143" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--faint);font-weight:800">✕ 没有这一步</text>
+      <rect x="540" y="114" width="140" height="46" rx="6" style="fill:color-mix(in srgb, var(--teal) 14%, var(--surface));stroke:var(--teal);stroke-width:1.5"/>
+      <text x="552" y="134" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">FTL 查表 + 读页</text>
+      <text x="552" y="150" text-anchor="start" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">电路直接定位 μs</text>
+      <text x="700" y="132" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--teal-ink);font-weight:800">← 只有这一步，微秒级</text>
+      <text x="700" y="150" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">所以不需要「寻道时间 / 旋转延迟」</text>
+    </svg>
+    <div class="figcap"><strong>「寻道时间」和「旋转延迟」这两个词，对 SSD 不成立</strong> —— 它没有任何机械部件。所以 408 里算磁盘三大时间（寻道 + 延迟 + 传输）时，<b>SSD 只有「传输」那一项</b>。</div>
+  </div>
+
+  <div class="sec t">③ 因果链 + 磨损均衡怎么摊平</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 288" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一条因果链串起 SSD 的怪毛病：块有擦除上限擦多了击穿，所以必须磨损均衡否则某块先坏，均衡导致数据要频繁搬家整块复制再擦，搬家使盘越满越慢因为空闲块少。好处是快静抗震省电，代价是贵寿命有限随机写掉速。磨损均衡怎么摊平，看块上的数字也就是累计擦除次数怎么变。动态是被动挑块：八个块编号一到八，数字分别是一一四七九一二一，新数据写进擦得最少的块，但块六是冷数据没人动它永远是一，块五反复被写涨到九。静态是主动搬家：数字变成三三四四五三三三，把块六的冷数据搬走到块四，没新写入也主动搬，块六空出来接新写，数字趋于一致。">
+      <text x="20" y="18" text-anchor="start" style="font-family:var(--font);font-size:12.5px;fill:var(--ink);font-weight:800">一条因果链，串起 SSD 的所有「怪毛病」</text>
+      <rect x="20" y="30" width="220" height="50" rx="7" style="fill:color-mix(in srgb, var(--rose) 9%, var(--surface));stroke:var(--rose);stroke-width:1.4"/>
+      <text x="130" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--rose-ink);font-weight:800">块有擦除上限</text>
+      <text x="130" y="68" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">擦多了击穿</text>
+      <path d="M 242 55 H 289" style="fill:none;stroke:var(--muted);stroke-width:1.8"/><polygon points="298,55 289,50 289,60" style="fill:var(--muted)"/>
+      <rect x="280" y="30" width="220" height="50" rx="7" style="fill:color-mix(in srgb, var(--amber) 9%, var(--surface));stroke:var(--amber);stroke-width:1.4"/>
+      <text x="390" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--amber-ink);font-weight:800">必须磨损均衡</text>
+      <text x="390" y="68" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">否则某块先坏</text>
+      <path d="M 502 55 H 549" style="fill:none;stroke:var(--muted);stroke-width:1.8"/><polygon points="558,55 549,50 549,60" style="fill:var(--muted)"/>
+      <rect x="540" y="30" width="220" height="50" rx="7" style="fill:color-mix(in srgb, var(--brand) 9%, var(--surface));stroke:var(--brand);stroke-width:1.4"/>
+      <text x="650" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--brand-ink);font-weight:800">数据要频繁搬家</text>
+      <text x="650" y="68" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">整块复制 + 擦</text>
+      <path d="M 762 55 H 809" style="fill:none;stroke:var(--muted);stroke-width:1.8"/><polygon points="818,55 809,50 809,60" style="fill:var(--muted)"/>
+      <rect x="800" y="30" width="220" height="50" rx="7" style="fill:color-mix(in srgb, var(--teal) 9%, var(--surface));stroke:var(--teal);stroke-width:1.4"/>
+      <text x="910" y="50" text-anchor="middle" style="font-family:var(--font);font-size:11px;fill:var(--teal-ink);font-weight:800">盘越满越慢</text>
+      <text x="910" y="68" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">空闲块少</text>
+      <text x="20" y="104" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--teal-ink);font-weight:800">✓ 好处</text>
+      <text x="96" y="104" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">快（无寻道无旋转）· 静（无电机）· 抗震 · 省电</text>
+      <text x="20" y="126" text-anchor="start" style="font-family:var(--font);font-size:10.5px;fill:var(--rose-ink);font-weight:800">✗ 代价</text>
+      <text x="96" y="126" text-anchor="start" style="font-family:var(--font);font-size:10px;fill:var(--ink-2);font-weight:700">贵（每 GB 单价高）· 寿命有限 · 随机写掉速</text>
+      <text x="20" y="150" text-anchor="start" style="font-family:var(--font);font-size:11.5px;fill:var(--ink);font-weight:800">磨损均衡怎么摊平：看块上的数字（= 累计擦除次数）怎么变</text>
+      <text x="20" y="192" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:800">动态</text>
+      <text x="20" y="210" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">被动挑块</text>
+      <rect x="150" y="172" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--teal) 13%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="181" y="195" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">块1</text>
+      <text x="181" y="209" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:700">×1</text>
+      <rect x="220" y="172" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="251" y="195" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块2</text>
+      <text x="251" y="209" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×1</text>
+      <rect x="290" y="172" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 34%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="321" y="195" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块3</text>
+      <text x="321" y="209" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×4</text>
+      <rect x="360" y="172" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 55%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="391" y="195" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块4</text>
+      <text x="391" y="209" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×7</text>
+      <rect x="430" y="172" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 69%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="461" y="195" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块5</text>
+      <text x="461" y="209" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×9</text>
+      <rect x="500" y="172" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--rose) 13%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="531" y="195" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">块6</text>
+      <text x="531" y="209" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:700">×1</text>
+      <rect x="570" y="172" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 20%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="601" y="195" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块7</text>
+      <text x="601" y="209" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×2</text>
+      <rect x="640" y="172" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 13%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="671" y="195" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块8</text>
+      <text x="671" y="209" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×1</text>
+      <path d="M 181 156 V 162" style="fill:none;stroke:var(--teal);stroke-width:1.6"/><polygon points="181,170 176.5,162 185.5,162" style="fill:var(--teal)"/>
+      <text x="720" y="180" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">块 6 是冷数据，没人动它 → 永远是 ×1</text>
+      <text x="720" y="198" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--rose-ink);font-weight:800">块 5 反复被写 → 涨到 ×9</text>
+      <text x="20" y="256" text-anchor="start" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:800">静态</text>
+      <text x="20" y="274" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--muted);font-weight:700">主动搬家</text>
+      <rect x="150" y="236" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 27%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="181" y="259" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块1</text>
+      <text x="181" y="273" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×3</text>
+      <rect x="220" y="236" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 27%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="251" y="259" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块2</text>
+      <text x="251" y="273" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×3</text>
+      <rect x="290" y="236" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 34%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="321" y="259" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块3</text>
+      <text x="321" y="273" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×4</text>
+      <rect x="360" y="236" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--teal) 34%, var(--surface));stroke:var(--teal);stroke-width:2"/>
+      <text x="391" y="259" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:800">块4</text>
+      <text x="391" y="273" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--teal-ink);font-weight:700">×4</text>
+      <rect x="430" y="236" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 41%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="461" y="259" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块5</text>
+      <text x="461" y="273" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×5</text>
+      <rect x="500" y="236" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--rose) 27%, var(--surface));stroke:var(--rose);stroke-width:2"/>
+      <text x="531" y="259" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:800">块6</text>
+      <text x="531" y="273" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--rose-ink);font-weight:700">×3</text>
+      <rect x="570" y="236" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 27%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="601" y="259" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块7</text>
+      <text x="601" y="273" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×3</text>
+      <rect x="640" y="236" width="62" height="44" rx="4" style="fill:color-mix(in srgb, var(--amber) 27%, var(--surface));stroke:var(--line-strong);stroke-width:1"/>
+      <text x="671" y="259" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--faint);font-weight:800">块8</text>
+      <text x="671" y="273" text-anchor="middle" style="font-family:var(--font);font-size:9px;fill:var(--muted);font-weight:700">×3</text>
+      <path d="M 500 258 H 433" style="fill:none;stroke:var(--teal);stroke-width:1.8"/><polygon points="424,258 433,253 433,263" style="fill:var(--teal)"/>
+      <text x="720" y="244" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">没新写入也主动搬：冷数据挪到别处，</text>
+      <text x="720" y="262" text-anchor="start" style="font-family:var(--font);font-size:9.5px;fill:var(--teal-ink);font-weight:800">块 6 空出来接新写 → 数字趋于一致</text>
+    </svg>
+    <div class="figcap"><strong>别把这四条当清单背</strong>：它们是一根链 —— 擦除有上限 → 要磨损均衡 → 就得搬家 → 搬家就掉速。<b>记住源头那句「按块擦」，链条自己就长出来。</b></div>
+  </div>
+
+  <div class="foot">
+    <span>操作系统 · 输入输出 · 固态硬盘 SSD 专项</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

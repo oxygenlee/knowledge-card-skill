@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心底座 · CPU 拿地址去敲门</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统 · Cache</span>
+      <span class="pill ghost">核心底座 · 第 3 张</span>
+    </div>
+    <h1 class="title">Cache 访问三步：选行 → 验身份 → 取字节</h1>
+    <p class="subtitle">Cache 的每一行分成<strong>标记区</strong>和<strong>数据区</strong>。索引只负责选出"哪一行"，选出来之后还得验明身份 —— 下面按流程走一遍，再看这一行长什么样。</p>
+  </div>
+
+  <div class="sec">主存地址 —— CPU 发出来的就是这一条</div>
+  <div class="addrbar">
+    <div class="seg tag" style="--w:16"><div class="nm">Tag</div><div class="bits">16 位</div></div>
+    <div class="seg idx" style="--w:6"><div class="nm">索引</div><div class="bits">6 位</div></div>
+    <div class="seg off" style="--w:6"><div class="nm">偏移</div><div class="bits">6 位</div></div>
+  </div>
+  <div class="sec t">拿到一个地址，从选行到取数，走这三步</div>
+  <div class="vflow">
+    <div class="vstep t">
+      <span class="n">1</span>
+      <span class="bd">
+        <span class="h">索引（绿）选出第 N 行</span>
+        <span class="d">索引位送进行地址译码器，从 Cache 的众多行里选中一整行 —— 标记区和数据区一起被选中。</span>
+        <span class="left">但这一步只解决了"位置"问题：选中的这一行里，装的不一定是你要的那个块。</span>
+      </span>
+    </div>
+    <div class="vstep b">
+      <span class="n">2</span>
+      <span class="bd">
+        <span class="h">Tag（蓝）验明身份</span>
+        <span class="d">先看这一行有没有真数据（有效位），再把地址的 Tag，和这一行记下的 Tag 逐位比对。</span>
+        <span class="left">对上了才叫命中，才允许取数。<b>对不上就是未命中</b> —— 只能去主存把整块搬进来覆盖这一行，改写 Tag、把有效位置 1。</span>
+      </span>
+    </div>
+    <div class="vstep a">
+      <span class="n">3</span>
+      <span class="bd">
+        <span class="h">偏移（琥珀）取出那个字节</span>
+        <span class="d">在这一行存着的那一整块数据里，按偏移数到第几个字节，取走。</span>
+      </span>
+    </div>
+  </div>
+  <div class="sec t">上面第 1 步选中的「第 N 行」，到底长什么样</div>
+  <div class="cachetbl">
+    <div class="chd"><span>Cache 的存储体</span><span class="s">共 64 行　绿色 = 索引选中的那一行</span></div>
+    <div class="crow dim"><span class="rn">第 0 行</span><span class="cbody"><span></span></span></div>
+    <div class="crow sel">
+      <span class="rn">第 N 行</span>
+      <span class="cbody">
+        <span class="zone meta">
+          <span class="zt">标记区 · 只记身份，不存数据</span>
+          <span class="chips">
+            <i class="tag">Tag 12 位</i><i>有效位 1 位</i><i class="opt">脏位 ?</i><i class="opt">替换位 ?</i>
+          </span>
+        </span>
+        <span class="zone data">
+          <span class="zt">数据区 · 真正的数据本体</span>
+          <span class="bytesel">
+            <i>0</i><i>1</i><i>2</i><i class="on">3</i><i>4</i><i>5</i><span class="dots">…</span><i>63</i>
+          </span>
+          <span class="bytecap">数据块 64 B　偏移 = 3 → 取走第 3 个字节</span>
+        </span>
+      </span>
+    </div>
+    <div class="crow dim"><span class="rn">第 63 行</span><span class="cbody"><span></span></span></div>
+  </div>
+
+  <div class="sec">标记区里那几位分别是什么、什么时候才需要</div>
+  <div class="four">
+    <div class="who tag">
+      <h4>Tag</h4><div class="src">永远需要</div>
+      <p>主存地址切下来的高位，用来跟地址比对身份。</p>
+    </div>
+    <div class="who idx">
+      <h4>有效位</h4><div class="src">永远需要 · 固定 1 位</div>
+      <p>刚上电时行里是随机垃圾，用它标记"<b>这行到底装没装真数据</b>"。</p>
+    </div>
+    <div class="who off">
+      <h4>脏位</h4><div class="src">只有写回法需要</div>
+      <p>标记"<b>这行被改过、还没写回主存</b>"。全写法每次都同步写主存，用不上它。</p>
+    </div>
+    <div class="who off">
+      <h4>替换位</h4><div class="src">只有要挑才需要</div>
+      <p>记录"<b>该淘汰哪一行</b>"（如 LRU 计数）。直接映射没得挑，用不上它。</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>计算机组成原理 · 存储系统 · Cache 分区与访问流程</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

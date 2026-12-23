@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · PPP 协议</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.three>div,.four>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:15px 17px;}
+.four>div{padding:14px 15px;}
+.three em,.four em{display:block;font-style:normal;font-size:15px;font-weight:900;color:var(--ink);margin-bottom:7px;}
+.four em{font-size:14px;}
+.three span,.four span{font-size:13px;color:var(--ink-2);line-height:1.55;}
+.four span{font-size:12.5px;}
+.lead{margin:0 0 12px;font-size:14px;font-weight:800;color:var(--ink-2);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层</span>
+      <span class="pill ghost">核心知识点 · PPP</span>
+    </div>
+    <h1 class="title">PPP 协议</h1>
+    <p class="subtitle">点对点链路上的封装协议 —— 只全双工、只点对点、不可靠、面向字节。</p>
+  </div>
+
+  <div class="sec a">① 三块拼起来</div>
+  <p class="lead">先 LCP 把链路建起来并验身份，再 NCP 给网络层配参数，然后链路打开传数据。</p>
+  <div class="three">
+    <div><em>封装方法</em><span>把 IP 数据报塞进 PPP 的信息字段，用 7E 定界、7D 转义。</span></div>
+    <div><em>链路控制 LCP</em><span>建链、协商最大帧长等选项，还能验身份。</span></div>
+    <div><em>网络控制 NCP</em><span>给每种网络层协议（IP / IPX…）配逻辑连接，比如分配 IP 地址。</span></div>
+  </div>
+
+  <div class="sec r">② 一帧就七段，从一个 7E 到下一个 7E</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PPP 帧的七段：标志 7E、地址 FF、控制 03、协议 2 字节、信息 0 到 1500 字节、FCS 2 字节，最后又是一个标志 7E。">
+<defs><linearGradient id="w-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.045"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.015"/></linearGradient></defs>
+<rect x="20" y="20" width="1000" height="170" rx="16" style="fill:url(#w-panel);stroke:var(--line);stroke-width:1.4"/>
+<rect x="70" y="76" width="70" height="60" rx="10" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:2"/><text x="105" y="98" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">标志</text><text x="105" y="120" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--rose-ink);font-weight:900">7E</text><rect x="150" y="76" width="70" height="60" rx="10" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.4"/><text x="185" y="98" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">地址</text><text x="185" y="120" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--brand-ink);font-weight:900">FF</text><rect x="230" y="76" width="70" height="60" rx="10" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.4"/><text x="265" y="98" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">控制</text><text x="265" y="120" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--brand-ink);font-weight:900">03</text><rect x="310" y="76" width="90" height="60" rx="10" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.4"/><text x="355" y="98" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">协议</text><text x="355" y="120" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--brand-ink);font-weight:900">2 B</text><rect x="410" y="76" width="390" height="60" rx="10" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:2"/><text x="605" y="98" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">信息</text><text x="605" y="120" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--amber-ink);font-weight:900">0 ~ 1500 B</text><rect x="810" y="76" width="80" height="60" rx="10" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.4"/><text x="850" y="98" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">FCS</text><text x="850" y="120" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--teal-ink);font-weight:900">2 B</text><rect x="900" y="76" width="70" height="60" rx="10" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:2"/><text x="935" y="98" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">标志</text><text x="935" y="120" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--rose-ink);font-weight:900">7E</text>
+<text x="520" y="168" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--ink-2);font-weight:800">协议 = 0x0021 是 IP 数据报　·　0xC021 是 LCP 分组</text>
+</svg>
+    <div class="figcap">点对点不用 CSMA/CD，所以<b>没有最短帧长</b> —— 信息字段最短可以是 0 B。</div>
+  </div>
+
+  <div class="sec t">③ 数据里出现这些字节，就得转义</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PPP 的字节填充三条规则：7E 写成 7D 5E，7D 写成 7D 5D，小于 20H 的控制字符写成 7D 加原值异或 20H。">
+<defs><linearGradient id="w2-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.045"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.015"/></linearGradient></defs>
+<rect x="20" y="20" width="1000" height="220" rx="16" style="fill:url(#w2-panel);stroke:var(--line);stroke-width:1.4"/>
+<text x="255" y="54" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">数据里出现</text>
+<text x="500" y="54" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">线上要写成两个字节</text>
+<rect x="190" y="70" width="130" height="40" rx="10" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.6"/><text x="255" y="96" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--amber-ink);font-weight:900">7E</text><text x="350" y="97" text-anchor="middle" style="font-family:var(--font);font-size:17px;fill:var(--muted);font-weight:900">→</text><rect x="390" y="70" width="95" height="40" rx="10" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.6"/><text x="437" y="96" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--teal-ink);font-weight:900">7D</text><rect x="495" y="70" width="95" height="40" rx="10" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.6"/><text x="542.5" y="96" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--teal-ink);font-weight:900">5E</text><rect x="190" y="124" width="130" height="40" rx="10" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.6"/><text x="255" y="150" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--amber-ink);font-weight:900">7D</text><text x="350" y="151" text-anchor="middle" style="font-family:var(--font);font-size:17px;fill:var(--muted);font-weight:900">→</text><rect x="390" y="124" width="95" height="40" rx="10" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.6"/><text x="437" y="150" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--teal-ink);font-weight:900">7D</text><rect x="495" y="124" width="95" height="40" rx="10" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.6"/><text x="542.5" y="150" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--teal-ink);font-weight:900">5D</text><rect x="190" y="178" width="130" height="40" rx="10" style="fill:color-mix(in srgb, var(--amber) 14%, var(--surface));stroke:var(--amber);stroke-width:1.6"/><text x="255" y="204" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--amber-ink);font-weight:900">00 ~ 1F</text><text x="350" y="205" text-anchor="middle" style="font-family:var(--font);font-size:17px;fill:var(--muted);font-weight:900">→</text><rect x="390" y="178" width="95" height="40" rx="10" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.6"/><text x="437" y="204" text-anchor="middle" style="font-family:var(--font);font-size:15px;fill:var(--teal-ink);font-weight:900">7D</text><rect x="495" y="178" width="130" height="40" rx="10" style="fill:color-mix(in srgb, var(--teal) 12%, var(--surface));stroke:var(--teal);stroke-width:1.6"/><text x="560" y="204" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:900">原值 ⊕ 20H</text>
+</svg>
+    <div class="figcap">叫<b>字节填充</b>：数据里撞上 7E 会让接收方误判成帧尾，只好换两个字节发出去；同步线路则用零比特填充。</div>
+  </div>
+
+  <div class="sec">④ 四个「只」</div>
+  <div class="four">
+    <div><em>只全双工</em><span>不支持半双工，也不支持多点线路，一条链路只有两端。</span></div>
+    <div><em>只检错</em><span>FCS 查错，没有序号、没有确认、不重传，错了直接丢。</span></div>
+    <div><em>只面向字节</em><span>帧长是整数个字节，填充靠 7D 转义。</span></div>
+    <div><em>只做封装</em><span>能给 IP / IPX 多种网络层协议用，两端不必跑同一个。</span></div>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · PPP 协议</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · 快速排序（v2 打样）</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/ds.css">
+<style>
+.canvas.core{--fs-body:16px;--fs-h3:17px;--fs-h2:19px;--fs-display:42px;}
+.canvas.core .subtitle{font-size:19px;}
+.canvas.core .px .bhead i{font-size:17px;}
+.canvas.core .px .bhead b{font-size:14px;}
+.canvas.core .px span{font-size:16px;line-height:1.55;}
+.note{margin:2px 0 16px;font-size:16px;line-height:1.62;color:var(--ink-2);}
+.note b{color:var(--ink);font-weight:900;margin-right:2px;}
+</style>
+</head>
+<body>
+<div class="canvas core">
+<div class="head">
+  <div class="pill-row">
+    <span class="pill">数据结构</span>
+    <span class="pill">第8章 排序</span>
+    <span class="pill">8.3.2 快速排序</span>
+  </div>
+  <h1 class="title">快速排序：一趟钉死一个枢轴</h1>
+  <p class="subtitle">划得越匀越快；最怕输入本来就有序</p>
+</div>
+
+<div class="strip"><span class="label">一句话</span><span class="item"><b>1</b>趟只钉 1 个</span><span class="sep"></span><span class="item"><b>有序</b>反而最慢</span><span class="sep"></span><span class="item"><b>不稳定</b></span><span class="sep"></span><span class="item"><b>n</b> = 表中元素个数</span></div>
+
+<div class="sec">① 一趟划分：坑一路往中间跑，跑不动了才填回 49</div>
+<div class="figure"><svg viewBox="0 0 1040 414" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="374" rx="16" style="fill:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke:var(--line);stroke-width:1.4"/>
+<text x="40" y="89" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">① 取出 49（坑在 1）</text>
+<rect x="252" y="56" width="128" height="54" rx="10" stroke-dasharray="6 4" style="fill:color-mix(in srgb, var(--amber) 6%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<text x="316" y="90" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--amber-ink)">坑</text>
+<rect x="400" y="56" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="464" y="90" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">38</text>
+<rect x="548" y="56" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="612" y="90" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">65</text>
+<rect x="696" y="56" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="760" y="90" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">13</text>
+<rect x="844" y="56" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="908" y="90" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">27</text>
+<text x="40" y="155" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">② 27 填 1（坑到 5）</text>
+<rect x="252" y="122" width="128" height="54" rx="10" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="316" y="156" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--amber-ink)">27</text>
+<rect x="400" y="122" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="464" y="156" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">38</text>
+<rect x="548" y="122" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="612" y="156" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">65</text>
+<rect x="696" y="122" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="760" y="156" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">13</text>
+<rect x="844" y="122" width="128" height="54" rx="10" stroke-dasharray="6 4" style="fill:color-mix(in srgb, var(--amber) 6%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<text x="908" y="156" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--amber-ink)">坑</text>
+<text x="40" y="221" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">③ 65 填 5（坑到 3）</text>
+<rect x="252" y="188" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="316" y="222" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">27</text>
+<rect x="400" y="188" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="464" y="222" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">38</text>
+<rect x="548" y="188" width="128" height="54" rx="10" stroke-dasharray="6 4" style="fill:color-mix(in srgb, var(--amber) 6%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<text x="612" y="222" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--amber-ink)">坑</text>
+<rect x="696" y="188" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="760" y="222" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">13</text>
+<rect x="844" y="188" width="128" height="54" rx="10" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="908" y="222" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--amber-ink)">65</text>
+<text x="40" y="287" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">④ 13 填 3（坑到 4）</text>
+<rect x="252" y="254" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="316" y="288" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">27</text>
+<rect x="400" y="254" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="464" y="288" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">38</text>
+<rect x="548" y="254" width="128" height="54" rx="10" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="612" y="288" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--amber-ink)">13</text>
+<rect x="696" y="254" width="128" height="54" rx="10" stroke-dasharray="6 4" style="fill:color-mix(in srgb, var(--amber) 6%, var(--surface));stroke:var(--amber);stroke-width:1.8"/>
+<text x="760" y="288" text-anchor="middle" style="font-family:var(--font);font-size:16px;font-weight:900;fill:var(--amber-ink)">坑</text>
+<rect x="844" y="254" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="908" y="288" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">65</text>
+<text x="40" y="353" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">⑤ 49 落坑（第 4 位）</text>
+<rect x="252" y="320" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="316" y="354" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">27</text>
+<rect x="400" y="320" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="464" y="354" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">38</text>
+<rect x="548" y="320" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="612" y="354" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">13</text>
+<rect x="696" y="320" width="128" height="54" rx="10" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="760" y="354" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--amber-ink)">49</text>
+<rect x="844" y="320" width="128" height="54" rx="10" style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.4"/>
+<text x="908" y="354" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--ink)">65</text></svg><div class="figcap">橙框是这一步刚换位的数，虚线格是坑：每填一次，坑就换到被搬空的那一格；两个指针在坑里相遇时放进 49，一趟结束。</div></div>
+
+<div class="sec t">② 递归树：每归位一个枢轴，子表就交给下一层</div>
+<div class="figure"><svg viewBox="0 0 1040 252" width="100%" role="img" style="display:block;overflow:visible"><defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:currentColor"/>
+</marker></defs><rect x="20" y="20" width="1000" height="212" rx="16" style="fill:color-mix(in srgb, var(--surface) 94%, var(--brand));stroke:var(--line);stroke-width:1.4"/>
+<line x1="520" y1="86" x2="330" y2="106" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="520" y1="86" x2="710" y2="106" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="330" y1="150" x2="250" y2="170" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<line x1="330" y1="150" x2="410" y2="170" style="stroke:var(--line-strong);stroke-width:1.8;color:var(--line-strong)"/>
+<text x="44" y="68" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">第 1 趟</text>
+<text x="44" y="132" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">第 2 趟</text>
+<text x="44" y="196" text-anchor="start" style="font-family:var(--font);font-size:14px;font-weight:800;fill:var(--ink-2)">第 3 趟</text>
+<circle cx="330" cy="128" r="22" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+<circle cx="710" cy="128" r="22" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+<circle cx="250" cy="192" r="22" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+<circle cx="410" cy="192" r="22" style="fill:color-mix(in srgb, var(--brand) 12%, var(--surface));stroke:var(--brand);stroke-width:1.8"/>
+<circle cx="520" cy="64" r="22" style="fill:color-mix(in srgb, var(--amber) 22%, var(--surface));stroke:var(--amber);stroke-width:2.2"/>
+<text x="520" y="70" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--amber-ink)">49</text>
+<text x="330" y="134" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--brand-ink)">27</text>
+<text x="710" y="134" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--brand-ink)">65</text>
+<text x="250" y="198" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--brand-ink)">13</text>
+<text x="410" y="198" text-anchor="middle" style="font-family:ui-monospace,Consolas,'Cascadia Mono',monospace;font-size:16px;font-weight:900;fill:var(--brand-ink)">38</text></svg><div class="figcap">一层递归 = 一层子树；这棵树高 3 层，递归栈就压 3 层。树长什么样，完全由输入决定。</div></div>
+
+<div class="sec a">③ 代价、适用与四句常错</div>
+<div class="cols">
+  <div class="px p4"><div class="bhead"><i>「一趟划完两边就排好了」</i><b>只钉死枢轴</b></div><span>左右两块只保证左小右不小，块内仍是乱的；每趟都能定出终位的，是冒泡、简单选择、堆排序。</span></div>
+  <div class="px p4"><div class="bhead"><i>「初始有序时最快」</i><b>反而最慢</b></div><span>基本有序或逆序时，每趟只切掉一个元素，树退化成一条链，比较次数涨到 n(n−1)/2，最坏 O(n²)。</span></div>
+  <div class="px p2"><div class="bhead"><i>「递归不占额外空间」</i><b>栈深 O(log₂n)</b></div><span>每层划分的上下文压在系统栈上：平均 log₂n 层，最坏 n 层；这是它比堆排序费空间的地方。</span></div>
+  <div class="px p4"><div class="bhead"><i>「快排是稳定的」</i><b>不稳定</b></div><span>划分时元素是隔空搬的，相等的关键字会被拆开：3, 2₁, 2₂ 一趟后变成 2₂, 2₁, 3。</span></div>
+  <div class="px p1"><div class="bhead"><i>怎么防退化</i><b>三数取中 / 随机</b></div><span>首、尾、中间三个位置取中位数当枢轴，或随机挑一个当枢轴，让划分尽量均匀。</span></div>
+  <div class="px p2"><div class="bhead"><i>用在哪</i><b>只能顺序表</b></div><span>划分要从两头随机访问元素，链表没法这样走；选择题常拿它当干扰项。</span></div>
+</div>
+
+<div class="foot">
+  <span>数据结构 · 排序 · 快速排序</span>
+  <span class="brandmark">CORE KNOWLEDGE CARD</span>
+</div>
+</div>
+</body>
+</html>

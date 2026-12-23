@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · HDLC 与 PPP 对比</title>
+<link rel="stylesheet" href="../assets/card.css">
+<style>
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
+.three>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:15px 17px;}
+.three em{display:block;font-style:normal;font-size:15px;font-weight:900;color:var(--ink);margin-bottom:7px;}
+.three span{font-size:13px;color:var(--ink-2);line-height:1.55;}
+.tbl-wrap table.data{font-size:15px;}
+.tbl-wrap table.data thead th{font-size:13px;padding:12px 18px;}
+.tbl-wrap table.data td{padding:13px 18px;color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill teal">数据链路层</span>
+      <span class="pill ghost">核心知识点 · HDLC</span>
+    </div>
+    <h1 class="title">HDLC 与 PPP 对比</h1>
+    <p class="subtitle">ISO 的比特流老将，对上 IETF 的字节流事实标准 —— 差别就在可靠不可靠。</p>
+  </div>
+
+  <div class="sec r">① 帧按比特切，控制字段决定是哪一种帧</div>
+  <div class="figure">
+    <svg viewBox="0 0 1040 238" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HDLC 帧格式：标志 F、地址 A、控制 C、信息、FCS、标志 F；控制字段的开头几位决定这是 I 帧、S 帧还是 U 帧。">
+<defs><linearGradient id="h-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity="0.045"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0.015"/></linearGradient></defs>
+<rect x="20" y="20" width="1000" height="198" rx="16" style="fill:url(#h-panel);stroke:var(--line);stroke-width:1.4"/>
+<rect x="70" y="46" width="90" height="64" rx="10" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:2"/><text x="115" y="72" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">标志 F</text><text x="115" y="96" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--rose-ink);font-weight:900">7E</text><rect x="170" y="46" width="90" height="64" rx="10" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.4"/><text x="215" y="72" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">地址 A</text><text x="215" y="96" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">1 B</text><rect x="270" y="46" width="110" height="64" rx="10" style="fill:color-mix(in srgb, var(--amber) 16%, var(--surface));stroke:var(--amber);stroke-width:2"/><text x="325" y="72" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">控制 C</text><text x="325" y="96" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--amber-ink);font-weight:900">1 B</text><rect x="390" y="46" width="370" height="64" rx="10" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.4"/><text x="575" y="72" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">信息 Info</text><text x="575" y="96" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--brand-ink);font-weight:900">数据</text><rect x="770" y="46" width="100" height="64" rx="10" style="fill:color-mix(in srgb, var(--teal) 8%, var(--surface));stroke:var(--teal);stroke-width:1.4"/><text x="820" y="72" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">FCS</text><text x="820" y="96" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--teal-ink);font-weight:900">2 B</text><rect x="880" y="46" width="90" height="64" rx="10" style="fill:color-mix(in srgb, var(--rose) 16%, var(--surface));stroke:var(--rose);stroke-width:2"/><text x="925" y="72" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--muted);font-weight:800">标志 F</text><text x="925" y="96" text-anchor="middle" style="font-family:var(--font);font-size:13px;fill:var(--rose-ink);font-weight:900">7E</text>
+<path d="M 325 110 V 126" style="fill:none;stroke:var(--amber);stroke-width:1.8"/>
+<path d="M 255 126 H 835" style="fill:none;stroke:var(--amber);stroke-width:1.8"/>
+<line x1="255" y1="126" x2="255" y2="138" style="stroke:var(--amber);stroke-width:1.8"/>
+<line x1="545" y1="126" x2="545" y2="138" style="stroke:var(--amber);stroke-width:1.8"/>
+<line x1="835" y1="126" x2="835" y2="138" style="stroke:var(--amber);stroke-width:1.8"/>
+<rect x="120" y="138" width="270" height="60" rx="10" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.4"/><text x="255" y="162" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--brand-ink);font-weight:900">I 帧 · 首位 0</text><text x="255" y="184" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">传数据，顺带捎个确认</text>
+<rect x="410" y="138" width="270" height="60" rx="10" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.4"/><text x="545" y="162" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--brand-ink);font-weight:900">S 帧 · 前两位 10</text><text x="545" y="184" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">流量 / 差错控制</text>
+<rect x="700" y="138" width="270" height="60" rx="10" style="fill:color-mix(in srgb, var(--brand) 8%, var(--surface));stroke:var(--brand);stroke-width:1.4"/><text x="835" y="162" text-anchor="middle" style="font-family:var(--font);font-size:14px;fill:var(--brand-ink);font-weight:900">U 帧 · 前两位 11</text><text x="835" y="184" text-anchor="middle" style="font-family:var(--font);font-size:12px;fill:var(--ink-2);font-weight:700">建链、拆链、链路管理</text>
+</svg>
+    <div class="figcap">HDLC 用<b>零比特填充</b>保证透明传输：数据里连出 5 个 1 就自动插一个 0。</div>
+  </div>
+
+  <div class="sec a">② 三种站，三种应答方式</div>
+  <div class="three">
+    <div><em>主站</em><span>发命令、管链路，整条链路由它发号施令。</span></div>
+    <div><em>从站</em><span>只做响应，不发号施令。</span></div>
+    <div><em>复合站</em><span>主 + 从两副面孔，ABM 下跟对面平起平坐。</span></div>
+  </div>
+  <div class="three">
+    <div><em>正常响应 NRM</em><span>从站要等主站点名，才能往回发。</span></div>
+    <div><em>异步响应 ARM</em><span>从站不用等，可以主动发。</span></div>
+    <div><em>异步平衡 ABM</em><span>两个复合站对称，谁都能先开口。</span></div>
+  </div>
+
+  <div class="sec t">③ PPP 和 HDLC 到底差在哪</div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th>对比项</th><th>PPP</th><th>HDLC</th></tr></thead>
+      <tbody>
+        <tr><td class="lv">面向</td><td>字节</td><td>比特</td></tr>
+        <tr><td class="lv">标准</td><td>IETF，属于 TCP/IP 族</td><td>ISO，不属于 TCP/IP 族</td></tr>
+        <tr><td class="lv">透明传输</td><td>字节填充 + 零比特插入</td><td>只有零比特插入</td></tr>
+        <tr><td class="lv">控制字段</td><td>2 B Protocol</td><td>1 B Control</td></tr>
+        <tr><td class="lv">序号与确认</td><td>都没有 → 不可靠</td><td>都有 → 可靠</td></tr>
+        <tr><td class="lv">多点线路</td><td>不支持，只走点对点</td><td>支持</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 数据链路层 · HDLC 与 PPP 对比</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

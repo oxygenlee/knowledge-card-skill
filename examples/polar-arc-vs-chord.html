@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心底座 · 弧还是直线</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">高等数学</span>
+      <span class="pill teal">微积分 · 微元法</span>
+      <span class="pill ghost">核心底座 · 接「极坐标弧长」</span>
+    </div>
+    <h1 class="title">微元法：在无穷小尺度上，弧就是直线</h1>
+    <p class="subtitle">那张图里"横向"画成弧、解析里画成直线 —— <strong>两个都对</strong>：它们的差是个高阶无穷小，积分的时候会被自动丢掉。</p>
+  </div>
+
+  <div class="sec">先看清：从 P 出发，弧、弦、切线三样东西</div>
+  <div class="figure">
+    <svg viewBox="0 0 1060 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="弧、弦、切线对照图">
+      <!-- 半径虚线 -->
+      <path class="s-ray" d="M 300 400 L 466.3 162.4"/>
+      <path class="s-ray" d="M 300 400 L 574.2 305.6"/>
+      <!-- 圆心角 -->
+      <path class="s-arc" d="M 337.3 346.8 A 65 65 0 0 1 361.5 378.8"/>
+      <text x="366" y="360" class="mid">dθ</text>
+      <!-- 弧（真实路径）-->
+      <path class="s-tan" d="M 466.3 162.4 A 290 290 0 0 1 574.2 305.6"/>
+      <!-- 切线 -->
+      <path class="s-axis" d="M 421.2 130.9 L 646.5 288.6"/>
+      <!-- 弦（直线位移）-->
+      <path class="s-hyp" d="M 466.3 162.4 L 574.2 305.6"/>
+      <circle class="s-dot" cx="300" cy="400" r="4.5"/>
+      <circle class="s-dot" cx="466.3" cy="162.4" r="5"/>
+      <circle class="s-dot" cx="574.2" cy="305.6" r="5"/>
+      <text x="280" y="422">O</text>
+      <text x="450" y="152">P</text>
+      <text x="586" y="322">Q</text>
+      <text x="560" y="196" class="tan" text-anchor="middle">弧长 = ρ·dθ</text>
+      <text x="600" y="248" class="mut" text-anchor="middle">切线</text>
+      <text x="490" y="262" class="hyp" text-anchor="middle">弦 = 位移</text>
+
+      <!-- 结论框 -->
+      <rect class="s-zoom" x="720" y="110" width="320" height="200" rx="16"/>
+      <text x="880" y="150" class="mid" text-anchor="middle">位移向量是精确的</text>
+      <text x="880" y="195" text-anchor="middle" font-size="16" font-weight="800">dr = dρ·eρ + ρdθ·eθ</text>
+      <text x="880" y="240" class="mut" text-anchor="middle">两个分量天然垂直</text>
+      <text x="880" y="272" class="mut" text-anchor="middle">画出来就是直角三角形</text>
+    </svg>
+    <div class="figcap">为了让你看清区别，这里的 <strong>dθ 被放大了几十倍</strong>。真实的微元里，弧和弦几乎完全重合，肉眼分不出来。</div>
+  </div>
+
+  <div class="sec">三样东西的关系</div>
+  <div class="four">
+    <div class="who off">
+      <h4>① 弧</h4>
+      <div class="src">真实的转动路径</div>
+      <p>保持 ρ 不变、把 θ 转过 dθ，你沿圆周走了一段<b>弧</b>，长度恰好是 <b>ρ·dθ</b>。</p>
+    </div>
+    <div class="who tag">
+      <h4>② 弦</h4>
+      <div class="src">两点之间的位移</div>
+      <p>但你真正要的是<b>位移</b> —— 弦长 <span class="mono">2ρ·sin(dθ/2)</span>，它约等于 ρ·dθ。</p>
+    </div>
+    <div class="who idx">
+      <h4>③ 差多少</h4>
+      <div class="src">高阶无穷小</div>
+      <p>弧长 − 弦长 大约是 <span class="mono">ρ·dθ³</span> 这个量级，比 dθ 本身<b>高阶</b>，积分时会被丢掉。</p>
+    </div>
+    <div class="who off">
+      <h4>④ 所以</h4>
+      <div class="src">画成直线是对的</div>
+      <p>这就是<b>微元法</b>：无穷小的尺度上，曲线看起来就是直线。</p>
+    </div>
+  </div>
+  <div class="tip"><span class="b">最关键的一句话</span><span>那个三角形<b>不是"在曲线上近似画的"</b>，而是<b>向量加法的精确图</b> —— <span class="fml">dr <span class="op">=</span> dρ·eρ <span class="op">+</span> ρdθ·eθ</span> 是恒等式，两个分量又天然垂直，所以直角三角形是<b>严格成立</b>的。</span></div>
+
+  <div class="foot">
+    <span>高等数学 · 微元法 · 局部线性化</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

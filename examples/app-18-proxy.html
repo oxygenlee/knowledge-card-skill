@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>代理服务器：把回答存在门口</title>
+<link rel="stylesheet" href="../assets/card.css">
+<link rel="stylesheet" href="../assets/app-layer.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机网络</span>
+      <span class="pill">应用层</span>
+      <span class="pill">6.5 万维网</span>
+    </div>
+    <h1 class="title">代理服务器：把回答存在门口</h1>
+    <p class="subtitle">请求先问代理：命中就直接回，没命中才替你跑一趟原始服务器，回来顺手存一份</p>
+  </div>
+
+  <div class="strip"><span class="label">一句话</span><span class="item"><b>1 台</b>代理挡住内网</span><span class="sep"></span><span class="item"><b>命中</b>不出内网</span><span class="sep"></span><span class="item"><b>存一份</b>下次更快</span></div>
+
+
+  <div class="sec">① 命中就不出门</div>
+  <div class="figure">
+<svg viewBox="0 0 1040 216" width="100%" role="img" style="display:block;overflow:visible"><defs><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".05"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".015"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".17"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".05"/></linearGradient><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity=".17"/><stop offset="1" stop-color="var(--teal)" stop-opacity=".05"/></linearGradient><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber)" stop-opacity=".17"/><stop offset="1" stop-color="var(--amber)" stop-opacity=".05"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rose)" stop-opacity=".17"/><stop offset="1" stop-color="var(--rose)" stop-opacity=".05"/></linearGradient><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--muted)" stop-opacity=".17"/><stop offset="1" stop-color="var(--muted)" stop-opacity=".05"/></linearGradient><marker id="arwB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--brand)"/></marker><marker id="arwT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--teal)"/></marker><marker id="arwA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--amber)"/></marker><marker id="arwR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--rose)"/></marker><marker id="arwM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs><rect x="20" y="20" width="1000" height="176" rx="16" style="fill:url(#gP);stroke:var(--line);stroke-width:1.4"/><rect x="60" y="110" width="140" height="64" rx="10" style="fill:url(#gM);stroke:var(--muted);stroke-width:1.4"/><text x="130" y="140" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--ink)">浏览器</text><text x="130" y="159" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:600;fill:var(--ink-2)">要一个网页</text><rect x="400" y="110" width="180" height="64" rx="10" style="fill:url(#gT);stroke:var(--teal);stroke-width:1.4"/><text x="490" y="140" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--teal-ink)">代理服务器</text><text x="490" y="159" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:600;fill:var(--ink-2)">本地磁盘存近期响应</text><rect x="830" y="110" width="160" height="64" rx="10" style="fill:url(#gB);stroke:var(--brand);stroke-width:1.4"/><text x="910" y="140" text-anchor="middle" style="font-family:var(--font);font-size:15px;font-weight:900;fill:var(--brand-ink)">原始服务器</text><text x="910" y="159" text-anchor="middle" style="font-family:var(--font);font-size:12px;font-weight:600;fill:var(--ink-2)">真正的源</text><line x1="206" y1="128" x2="394" y2="128" style="stroke:var(--brand);stroke-width:1.8;stroke-linecap:round" marker-end="url(#arwB)"/><text x="300" y="116" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--brand-ink)">① 请求</text><line x1="394" y1="158" x2="206" y2="158" style="stroke:var(--teal);stroke-width:1.8;stroke-linecap:round" marker-end="url(#arwT)"/><text x="300" y="146" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--teal-ink)">③ 命中就回它</text><line x1="586" y1="128" x2="824" y2="128" style="stroke:var(--amber);stroke-width:1.8;stroke-linecap:round" marker-end="url(#arwA)"/><text x="705" y="116" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--amber-ink)">② 没命中才出去</text><line x1="824" y1="158" x2="586" y2="158" style="stroke:var(--amber);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:5 4" marker-end="url(#arwA)"/><text x="705" y="146" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:700;fill:var(--amber-ink)">取回来顺手存一份</text><path d="M 490 108 L 490 56 L 130 56 L 130 108" style="fill:none;stroke:var(--teal);stroke-width:1.6;stroke-dasharray:5 4" marker-end="url(#arwT)"/><text x="310" y="46" text-anchor="middle" style="font-family:var(--font);font-size:12.5px;font-weight:800;fill:var(--teal-ink)">命中：一个报文都不用出内网</text></svg>
+    <div class="figcap">上方的虚线是命中时的捷径；下方这条才是没命中时的完整往返 —— 取回来的响应会同时写进代理的磁盘。</div>
+  </div>
+
+  <div class="sec t">② 三个考点</div>
+  <div class="kvs">
+    <div class="k">叫什么</div><div class="v">代理服务器（proxy server），也叫<b>万维网高速缓存</b>（web cache）</div>
+    <div class="k">放哪儿</div><div class="v">可以放在<b>客户端、服务器端或网络中间节点</b>；内网放一台，就能把大量流量关在内网里</div>
+    <div class="k">省什么</div><div class="v">减少内网通往互联网的<b>链路负载</b>，同时<b>降低访问延迟</b></div>
+  </div>
+
+  <div class="foot">
+    <span>计算机网络 · 应用层 · 代理服务器与 Web 缓存</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>
