@@ -3,7 +3,9 @@
 把零散的知识点压成一张「核心知识点卡片」，输出 **HTML + 高清 PNG**（默认 2360px 宽）。
 这是一个可安装到 **DeepSeek Harness / Claude Code** 的 Agent Skill，同时也是完整的制卡工程：渲染器、模板、示例库、生成脚本、自检工具和参考配方都在仓库里。
 
-![示例卡片](preview.png)
+![知识点卡片生成器展示图](preview.png)
+
+<sub>展示图由仓库内示例卡 `store-units`、`net-osi`、`polar-arc` 排列合成。</sub>
 
 ## 完整版包含什么
 
@@ -125,7 +127,7 @@ python 箭头端点自检.py cards/raid-core.html
 | `SVG几何自检.mjs` | 浏览器内真实渲染几何（重叠/压框/越界） |
 | `箭头端点自检.py` | 箭头端点是否悬空 |
 
-所有 Node 自检脚本都支持传入文件路径；不传参数时扫描 `cards/`。
+六个结构/版式自检脚本支持传入卡片文件路径；不传参数时扫描 `cards/`。`SVG几何自检.mjs` 需要显式传入卡片，`检查整理.mjs` 需要传入图库根目录。
 
 ## 目录
 
@@ -182,4 +184,4 @@ knowledge-card/
 
 ## 版本
 
-当前版本 **2.0.0**，完整变更见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 **2.0.1**，完整变更见 [CHANGELOG.md](CHANGELOG.md)。

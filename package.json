@@ -1,6 +1,6 @@
 {
   "name": "knowledge-card-skill",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Knowledge card skill for DeepSeek Harness / Claude Code: complete toolkit, templates, example library and renderer.",
   "type": "module",
