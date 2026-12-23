@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心知识点 · RAID</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统</span>
+      <span class="pill ghost">核心知识点 · 2013 统考真题</span>
+    </div>
+    <h1 class="title">RAID 各级别详解：冗余方式与容量代价</h1>
+    <p class="subtitle">RAID0 到 RAID10 的逐级对照 —— 每一级用什么手段拿性能、又拿容量换回了什么。</p>
+  </div>
+
+  <div class="essence">
+    <div class="tag">一句话本质</div>
+    <p>RAID 把多块物理磁盘拼成一个逻辑磁盘：<em>条带化</em>负责把数据摊开并行读写来<em class="g">提速</em>，<em>镜像 / 奇偶校验</em>负责留冗余来<em class="g">保命</em>。两条轴互相独立 —— 谁管"快慢"、谁管"存亡"，分开看，题就不会错。</p>
+  </div>
+
+  <div class="duo">
+    <div class="axis up">
+      <h3>✅ 提高可靠性的措施（留冗余）</h3>
+      <ul>
+        <li><b>磁盘镜像 RAID1</b>：写两份完整副本，坏掉一半磁盘数据仍在</li>
+        <li><b>奇偶校验 RAID3/5/6</b>：额外记 XOR 冗余位，坏 1~2 块可反推重建</li>
+        <li>共同点：数据有了"备份"，<span class="fx">坏盘 ≠ 丢数据</span></li>
+      </ul>
+    </div>
+    <div class="axis down">
+      <h3>⚠ 只提高性能、不提高可靠性</h3>
+      <ul>
+        <li><b>条带化 Striping</b>：数据分片并行读写，吞吐↑；但无冗余，任一块盘坏 → 全盘数据丢失，RAID0 可靠性<b>低于单盘</b></li>
+        <li><b>增加 Cache</b>：只是磁盘控制器/阵列上的缓存，加快访问；掉电还可能丢缓存数据，<b>反而降低</b>可靠性</li>
+        <li>共同点：只改"快慢"，不改"存亡"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec">速查：六个级别，逐级对照<span class="s">可用容量列已放大</span></div>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>级别</th><th>怎么组织的</th><th>冗余方式</th><th>可用容量</th><th>可靠性</th><th>读写性能</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="lv">RAID0</td><td>纯条带化，分片散到各盘（≥2 块）</td>
+          <td><span class="chip no">无冗余</span></td><td class="big">N×C</td>
+          <td><span class="chip no">最差 · 坏一块全丢</span></td><td>读写最快</td>
+        </tr>
+        <tr>
+          <td class="lv">RAID1</td><td>镜像，两两互为完整副本（≥2 块）</td>
+          <td><span class="chip yes">镜像</span></td><td class="big">(N/2)×C</td>
+          <td><span class="chip yes">高 · 可坏一半</span></td><td>读快，写稍慢</td>
+        </tr>
+        <tr>
+          <td class="lv">RAID3</td><td>字节级条带 + 一块<b>专用</b>校验盘（≥3 块）</td>
+          <td><span class="chip yes">奇偶校验</span></td><td class="big">(N−1)×C</td>
+          <td><span class="chip mid">较高 · 可坏 1 块</span></td><td>大块顺序读写快，校验盘成瓶颈</td>
+        </tr>
+        <tr>
+          <td class="lv">RAID5</td><td>块级条带 + 校验<b>分布式</b>散布各盘（≥3 块）</td>
+          <td><span class="chip yes">奇偶校验</span></td><td class="big">(N−1)×C</td>
+          <td><span class="chip mid">较高 · 可坏 1 块</span></td><td>读快，写有校验开销</td>
+        </tr>
+        <tr>
+          <td class="lv">RAID6</td><td>双校验 P+Q，容两块盘失效（≥4 块）</td>
+          <td><span class="chip best">双重奇偶校验</span></td><td class="big">(N−2)×C</td>
+          <td><span class="chip yes">高 · 可坏 2 块</span></td><td>写入最慢，读快</td>
+        </tr>
+        <tr>
+          <td class="lv">RAID10</td><td>先镜像再条带（RAID1+0，≥4 块）</td>
+          <td><span class="chip yes">镜像</span></td><td class="big">(N/2)×C</td>
+          <td><span class="chip yes">很高</span></td><td>快，兼顾两者</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mod">
+    <div class="c6">
+      <div class="panel rose">
+        <div class="pt">易错点<span class="en">Pitfalls</span></div>
+        <div class="pit">
+          <div class="pit-item"><span class="pit-num">1</span><div>把<b>"条带化"当成可靠性措施</b>。教材原话：RAID0 是<b>无冗余、无校验</b>的磁盘阵列，可靠性甚至低于单块磁盘 —— 条带化只提性能。</div></div>
+          <div class="pit-item"><span class="pit-num">2</span><div>把 <code>增加 Cache</code> 当成可靠性措施。Cache 属于<b>性能</b>优化，且掉电可能丢数据，与"提高 RAID 可靠性"无关。</div></div>
+          <div class="pit-item"><span class="pit-num">3</span><div>只写"镜像"漏掉"奇偶校验"。<b>冗余 = 镜像 + 校验</b>，两者都能重建数据，都算提高可靠性。</div></div>
+          <div class="pit-item"><span class="pit-num">4</span><div>记混容量与级别：RAID1/10 靠镜像只折一半容量；RAID3/5 折一块；RAID6 折两块。</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="c6">
+      <div class="panel exam">
+        <div class="pt">真题回扣<span class="en">2013 统考 · 第 10 题</span></div>
+        <p class="stem">下列选项中，用于提高 <b>RAID 可靠性</b>的措施有（　）。<span class="inline-code">I. 磁盘镜像　II. 条带化　III. 奇偶校验　IV. 增加 Cache 机制</span></p>
+        <div class="judge">
+          <div class="j good"><span class="n">I. 磁盘镜像</span>冗余，坏盘可恢复 ✅</div>
+          <div class="j bad"><span class="n">II. 条带化</span>只提速，无冗余 ❌</div>
+          <div class="j good"><span class="n">III. 奇偶校验</span>可重建数据 ✅</div>
+          <div class="j bad"><span class="n">IV. 增加 Cache</span>只提速，不保命 ❌</div>
+        </div>
+        <div class="verdict">
+          <span class="ans">答案 B</span>
+          <span>仅 I、III 属于冗余措施 → 提高 RAID 可靠性的手段就是<b>镜像</b>与<b>奇偶校验</b>。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>来源：《计算机组成原理 · 存储系统》 / 2013 年全国统考真题</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

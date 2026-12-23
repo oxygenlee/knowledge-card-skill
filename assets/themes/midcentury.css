@@ -1,0 +1,18 @@
+/* 主题 Midcentury —— 奶油底 + 锈红/青绿/芥末
+   配色取自 markdown-viewer/skills · infocard/styles/midcentury.md */
+:root{
+  --bg-a:#F8F2E6; --bg-b:#F1E7D5;
+  --glow-1:rgba(63,124,120,.10); --glow-2:rgba(181,82,51,.08);
+  --surface:#FFFCF6; --surface-2:#F8F2E6;
+  --head-a:#F3EAD9; --head-b:#EADFC9;
+  --line:#E4D8C2; --line-strong:#D2C2A4;
+  --ink:#332A24; --ink-2:#4E4238; --muted:#77655B; --faint:#9A897C;
+  --brand:#B55233; --brand-2:#CC6E4F; --brand-soft:#F8EBE3; --brand-ink:#7E3822;
+  --teal:#3F7C78; --teal-soft:#E7F1F0; --teal-ink:#2A5855;
+  --amber:#B58A2A; --amber-soft:#F8F0DA; --amber-ink:#7E6018;
+  --rose:#9E3B2F; --rose-soft:#F6E6E1; --rose-ink:#742A20;
+  --tint:rgba(51,42,36,.05); --code-bg:rgba(51,42,36,.06); --code-ink:#332A24;
+  --hook-a:#2F4F4C; --hook-b:#3F7C78; --hook-c:#B55233; --hook-ink:#F2F6F4; --hook-sub:#AFCBC7;
+  --shadow:0 1px 2px rgba(51,42,36,.05), 0 12px 30px -16px rgba(51,42,36,.26);
+}
+h1.title{-webkit-text-fill-color:var(--brand-ink);background:none;color:var(--brand-ink);}

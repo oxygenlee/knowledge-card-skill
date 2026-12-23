@@ -1,0 +1,22 @@
+{
+  "name": "knowledge-card-skill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Knowledge card skill for DeepSeek Harness / Claude Code: turn a knowledge point into an HTML/CSS card and a high-resolution PNG.",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs cards/raid-core.html out/raid-core.png",
+    "selfcheck": "node lib/demo.mjs && node render.mjs cards/_libdemo.html out/_libdemo.png"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oxygenlee/knowledge-card-skill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/oxygenlee/knowledge-card-skill/issues"
+  },
+  "homepage": "https://github.com/oxygenlee/knowledge-card-skill#readme"
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>核心底座 · RAID</title>
+<link rel="stylesheet" href="../assets/card.css">
+</head>
+<body>
+<div class="canvas core">
+
+  <div class="head">
+    <div class="pill-row">
+      <span class="pill">计算机组成原理</span>
+      <span class="pill teal">存储系统</span>
+      <span class="pill ghost">核心底座</span>
+    </div>
+    <h1 class="title">RAID 的本质：条带提速、镜像校验保命</h1>
+    <p class="subtitle">独立磁盘冗余阵列只会做两件事。任何措施往这两条轴上一放，该不该选立刻就清楚。</p>
+  </div>
+
+  <div class="flow">
+    <div class="flow-q">
+      <small>遇到任何一个 RAID 措施 / 级别，先问这一句</small>
+      <div class="q">要看它有没有让数据<em>多存一份</em></div>
+    </div>
+    <div class="flow-stem"></div>
+    <div class="flow-fork"><i></i><i></i></div>
+    <div class="flow-branches">
+
+      <div class="flow-node yes">
+        <div class="headline">✅ 是 · 它留了冗余</div>
+        <ul class="terms">
+          <li class="term"><b>磁盘镜像 <i>Mirroring</i></b>把同一份数据完整写两份到不同磁盘，两块盘互为副本；任一块损坏，另一块可直接接替工作。</li>
+          <li class="term"><b>奇偶校验 <i>Parity</i></b>用异或运算额外保存一组校验位；某块盘损坏时，可由其余盘的数据与校验位反推出丢失内容。</li>
+        </ul>
+        <div class="cost">代价：<b>拿容量换</b> —— 镜像 ÷2，单校验 −1 块，双校验 −2 块。</div>
+        <div class="members"><span class="mlabel">级别归属</span><span>镜像类 <b>RAID1 / RAID10</b>；校验类 <b>RAID2/3/4/5</b>（单校验）、<b>RAID6</b>（双校验）</span></div>
+        <span class="stamp">→ 提高可靠性</span>
+      </div>
+
+      <div class="flow-node no">
+        <div class="headline">⚠ 否 · 它只改了快慢</div>
+        <ul class="terms">
+          <li class="term"><b>条带化 <i>Striping</i></b>把数据切分成固定大小的分片，轮流写到多块盘上，使多盘可并行读写以提高吞吐量；本身不产生任何冗余。</li>
+          <li class="term"><b>磁盘缓存 <i>Cache</i></b>磁盘控制器上的高速缓冲存储器，暂存近期读写的数据以缩短访问延迟；只影响速度，不改变数据冗余度。</li>
+        </ul>
+        <div class="cost">代价：<b>没有任何保障</b> —— RAID0 坏一块盘即全盘数据丢失，可靠性低于单块磁盘。</div>
+        <div class="members"><span class="mlabel">级别归属</span><span>无冗余类 <b>RAID0</b> —— 所有级别里只有它不保命</span></div>
+        <span class="stamp">→ 不提高可靠性</span>
+      </div>
+
+    </div>
+  </div><div class="foot">
+    <span>计算机组成原理 · 存储系统</span>
+    <span class="brandmark">CORE KNOWLEDGE CARD</span>
+  </div>
+
+</div>
+</body>
+</html>

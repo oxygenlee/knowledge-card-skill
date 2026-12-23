@@ -1,0 +1,17 @@
+/* 主题 Paper Minimal —— 纯白纸面 + 静蓝
+   配色取自 markdown-viewer/skills · infocard/styles/paper-minimal.md */
+:root{
+  --bg-a:#FFFFFF; --bg-b:#F4F6F9;
+  --glow-1:rgba(74,124,190,.10); --glow-2:rgba(74,124,190,.06);
+  --surface:#FFFFFF; --surface-2:#FAFBFC;
+  --head-a:#F8FAFC; --head-b:#F1F4F8;
+  --line:#E5E7EB; --line-strong:#D1D5DB;
+  --ink:#1A1A1A; --ink-2:#374151; --muted:#6B7280; --faint:#9CA3AF;
+  --brand:#4A7CBE; --brand-2:#6E9AD1; --brand-soft:#EDF3FB; --brand-ink:#2C5687;
+  --teal:#2F7A5C; --teal-soft:#EAF5F0; --teal-ink:#1F5B43;
+  --amber:#B4791A; --amber-soft:#FDF4E4; --amber-ink:#8A5A0F;
+  --rose:#C2413C; --rose-soft:#FBEDEC; --rose-ink:#952F2B;
+  --tint:rgba(0,0,0,.04); --code-bg:rgba(0,0,0,.05); --code-ink:#1A1A1A;
+  --hook-a:#22303F; --hook-b:#2C5687; --hook-c:#1F5B43; --hook-ink:#EEF3F8; --hook-sub:#A8BACB;
+  --shadow:0 1px 2px rgba(17,24,39,.04), 0 10px 26px -14px rgba(17,24,39,.20);
+}

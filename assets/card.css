@@ -1,0 +1,874 @@
+/* ===========================================================
+   知识卡片设计系统 v1.1  ——  所有知识点卡片共用
+   用法：<link rel="stylesheet" href="../assets/card.css">
+   换风格：再挂一个 themes/<名字>.css 覆盖 :root token 即可
+   =========================================================== */
+:root{
+  /* 文字 */
+  --ink:#0F172A; --ink-2:#334155; --muted:#64748B; --faint:#94A3B8;
+  /* 底色与光晕 */
+  --bg-a:#F7F8FC; --bg-b:#EAEEF8;
+  --glow-1:rgba(124,108,246,.16); --glow-2:rgba(13,148,136,.12);
+  /* 面 */
+  --surface:#FFFFFF; --surface-2:#F8FAFC;
+  --head-a:#F3F4FB; --head-b:#EAECF7;
+  --line:#E6E9F2; --line-strong:#D3D9E6;
+  /* 主色 */
+  --brand:#4F46E5; --brand-2:#7C6CF6; --brand-soft:#EEF0FF; --brand-ink:#312E81;
+  /* 语义色：对 / 注意 / 错 */
+  --teal:#0D9488; --teal-soft:#E6F6F4; --teal-ink:#115E56;
+  --amber:#C2740A; --amber-soft:#FFF5E6; --amber-ink:#8A4B06;
+  --rose:#E11D48; --rose-soft:#FFEDF1; --rose-ink:#9F1239;
+  /* 细节 */
+  --tint:rgba(15,23,42,.055); --code-bg:rgba(15,23,42,.06); --code-ink:#0F172A;
+  --hook-a:#1E1B4B; --hook-b:#312E81; --hook-c:#115E56; --hook-ink:#E8EAFB; --hook-sub:#A9B0E0;
+  /* ---------- 字号阶梯：唯一允许的 6 档，禁止出现其他字号 ---------- */
+  --fs-display:42px;   /* 卡标题 h1 */
+  --fs-lead:22px;      /* 一句话本质 / 核心问句 */
+  --fs-h2:16px;        /* 分节标题 */
+  --fs-h3:14px;        /* 块内小标题 / 表头 / 强调行 */
+  --fs-body:13px;      /* 正文：所有需要逐字阅读的句子都用这一档 */
+  --fs-cap:12px;       /* 最小字号：标签 / chip / 页脚 / 元信息 —— 禁止承载句子 */
+  /* 形 */
+  --radius:18px;
+  --shadow:0 1px 2px rgba(15,23,42,.05), 0 14px 34px -14px rgba(15,23,42,.22);
+  --font:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,"PingFang SC",sans-serif;
+  --title-font:var(--font);
+  --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:var(--font);color:var(--ink);background:var(--bg-a);-webkit-font-smoothing:antialiased;}
+
+.canvas{
+  width:1180px; padding:52px 56px 40px;
+  background:
+    radial-gradient(1200px 420px at 88% -12%, var(--glow-1), transparent 62%),
+    radial-gradient(900px 380px at -8% 4%, var(--glow-2), transparent 60%),
+    linear-gradient(168deg,var(--bg-a) 0%,var(--bg-b) 100%);
+}
+
+/* ---------- 顶部标题 ---------- */
+.head{display:flex;flex-direction:column;gap:14px;margin-bottom:26px;}
+.pill-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:var(--fs-body);font-weight:700;letter-spacing:.02em;
+  padding:6px 13px;border-radius:999px;
+  background:var(--brand-soft);color:var(--brand-ink);
+  border:1px solid color-mix(in srgb, var(--brand) 18%, transparent);
+}
+.pill.teal{background:var(--teal-soft);color:var(--teal-ink);border-color:color-mix(in srgb, var(--teal) 20%, transparent);}
+.pill.ghost{background:color-mix(in srgb, var(--surface) 72%, transparent);color:var(--muted);border-color:var(--line-strong);font-weight:600;}
+h1.title{
+  margin:0;font-family:var(--title-font);font-size:var(--fs-display);line-height:1.14;font-weight:800;letter-spacing:-.015em;
+  background:linear-gradient(96deg,var(--brand-ink) 0%,var(--brand) 55%,var(--teal) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.subtitle{margin:0;font-size:var(--fs-h2);color:var(--muted);line-height:1.6;}
+
+/* ---------- 通用卡片块 ---------- */
+.block{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:22px 24px;margin-bottom:18px;
+}
+.block-tight{padding:18px 22px;}
+.block-title{
+  display:flex;align-items:center;gap:10px;
+  font-size:var(--fs-h2);font-weight:800;letter-spacing:.03em;color:var(--ink-2);
+  margin:0 0 14px;
+}
+.block-title .bar{width:4px;height:17px;border-radius:3px;background:var(--brand);}
+.block-title.teal .bar{background:var(--teal);}
+.block-title.amber .bar{background:var(--amber);}
+.block-title.rose .bar{background:var(--rose);}
+.block-title .en{font-weight:600;color:var(--faint);font-size:var(--fs-body);letter-spacing:.08em;text-transform:uppercase;}
+
+/* ---------- 本质框 ---------- */
+.essence{
+  position:relative;border-radius:var(--radius);padding:22px 26px 22px 30px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--brand) 9%,transparent),color-mix(in srgb,var(--brand-2) 5%,transparent) 55%,color-mix(in srgb,var(--teal) 8%,transparent));
+  border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);margin-bottom:18px;
+}
+.essence::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:5px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--brand),var(--teal));}
+.essence .tag{font-size:var(--fs-body);font-weight:800;letter-spacing:.14em;color:var(--brand);text-transform:uppercase;}
+.essence p{margin:9px 0 0;font-size:var(--fs-lead);line-height:1.62;font-weight:600;color:var(--ink-2);}
+.essence em{font-style:normal;color:var(--brand);font-weight:800;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--brand) 22%,transparent) 62%);padding:0 2px;}
+.essence em.g{color:var(--teal-ink);background:linear-gradient(transparent 62%,color-mix(in srgb,var(--teal) 24%,transparent) 62%);}
+
+/* ---------- 双轴对比 ---------- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;}
+.axis{
+  border-radius:var(--radius);padding:18px 20px;border:1px solid var(--line);
+  background:var(--surface);box-shadow:var(--shadow);
+}
+.axis.up{border-color:color-mix(in srgb,var(--teal) 30%,transparent);background:linear-gradient(160deg,var(--teal-soft),var(--surface) 70%);}
+.axis.down{border-color:color-mix(in srgb,var(--amber) 28%,transparent);background:linear-gradient(160deg,var(--amber-soft),var(--surface) 70%);}
+.axis h3{margin:0 0 12px;font-size:var(--fs-h2);font-weight:800;display:flex;align-items:center;gap:8px;}
+.axis.up h3{color:var(--teal-ink);}
+.axis.down h3{color:var(--amber-ink);}
+.axis ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:9px;}
+.axis li{font-size:var(--fs-h3);line-height:1.6;color:var(--ink-2);padding-left:20px;position:relative;}
+.axis li::before{content:"";position:absolute;left:4px;top:8px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.42;}
+.axis .fx{font-family:var(--mono);font-size:var(--fs-body);background:var(--tint);padding:1px 6px;border-radius:5px;}
+
+/* ---------- 表格 ---------- */
+.tbl-wrap{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:18px;background:var(--surface);}
+table.raid{width:100%;border-collapse:collapse;font-size:var(--fs-h3);}
+table.raid thead th{
+  background:linear-gradient(180deg,var(--head-a),var(--head-b));
+  color:var(--ink-2);font-weight:800;font-size:var(--fs-body);letter-spacing:.04em;
+  text-align:left;padding:11px 14px;border-bottom:1px solid var(--line-strong);white-space:nowrap;
+}
+table.raid td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-2);line-height:1.5;vertical-align:middle;}
+table.raid tbody tr:last-child td{border-bottom:none;}
+table.raid tbody tr:nth-child(even){background:var(--surface-2);}
+table.raid td.lv{font-weight:800;color:var(--ink);white-space:nowrap;font-size:var(--fs-h3);}
+table.raid td.hi{color:var(--brand-ink);font-weight:700;}
+.chip{display:inline-block;padding:4px 11px;border-radius:999px;font-size:var(--fs-body);font-weight:700;line-height:1.6;white-space:nowrap;}
+.chip.no{background:var(--rose-soft);color:var(--rose-ink);}
+.chip.mid{background:var(--amber-soft);color:var(--amber-ink);}
+.chip.yes{background:var(--teal-soft);color:var(--teal-ink);}
+.chip.best{background:var(--brand-soft);color:var(--brand-ink);}
+
+/* ---------- 易错点 ---------- */
+.pit{display:flex;flex-direction:column;gap:11px;}
+.pit-item{display:flex;gap:12px;align-items:flex-start;font-size:var(--fs-h2);line-height:1.62;color:var(--ink-2);}
+.pit-num{
+  flex:0 0 24px;height:24px;border-radius:8px;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--rose-soft);color:var(--rose-ink);font-weight:800;font-size:var(--fs-body);
+}
+.pit-item b{color:var(--rose-ink);}
+.pit-item code,.inline-code{font-family:var(--mono);font-size:var(--fs-body);background:var(--code-bg);padding:1px 6px;border-radius:5px;color:var(--code-ink);}
+
+/* ---------- 真题回扣 ---------- */
+.exam .stem{font-size:var(--fs-h3);line-height:1.68;color:var(--ink-2);margin:0 0 12px;}
+.judge{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;}
+.judge .j{border-radius:12px;padding:11px 12px;border:1px solid var(--line);background:var(--surface-2);font-size:var(--fs-body);line-height:1.5;}
+.judge .j .n{display:block;font-weight:800;font-size:var(--fs-body);margin-bottom:5px;color:var(--ink);}
+.judge .j.bad{border-color:color-mix(in srgb,var(--rose) 28%,transparent);background:var(--rose-soft);}
+.judge .j.good{border-color:color-mix(in srgb,var(--teal) 30%,transparent);background:var(--teal-soft);}
+.verdict{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  border-radius:12px;padding:12px 16px;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--brand) 10%,transparent),color-mix(in srgb,var(--teal) 8%,transparent));
+  border:1px solid color-mix(in srgb,var(--brand) 22%,transparent);font-size:var(--fs-h3);color:var(--ink-2);
+}
+.verdict .ans{font-size:var(--fs-lead);font-weight:900;color:var(--brand);letter-spacing:.02em;}
+
+/* ---------- 记忆钩子 ---------- */
+.hook{
+  margin-bottom:18px;border-radius:var(--radius);padding:20px 24px;
+  background:linear-gradient(100deg,var(--hook-a),var(--hook-b) 52%,var(--hook-c));
+  color:var(--hook-ink);display:flex;align-items:center;gap:16px;
+  box-shadow:0 18px 40px -20px color-mix(in srgb,var(--hook-a) 70%,transparent);
+}
+.hook .icon{flex:0 0 42px;height:42px;border-radius:13px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:var(--fs-lead);}
+.hook .txt b{color:#fff;}
+.hook .txt{font-size:var(--fs-h2);line-height:1.6;}
+.hook .txt small{display:block;margin-top:4px;font-size:var(--fs-body);color:var(--hook-sub);font-weight:600;letter-spacing:.04em;}
+
+/* ---------- 页脚 ---------- */
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:14px;border-top:1px dashed var(--line-strong);font-size:var(--fs-body);color:var(--faint);}
+.foot .brandmark{font-weight:800;letter-spacing:.05em;color:var(--faint);}
+
+/* ===========================================================
+   底座卡（一屏精简版）——  只讲"共性的基底"，不讲某道题
+   用法：<div class="canvas core"> + 最多 4 个模块
+   =========================================================== */
+.canvas.core{padding:36px 56px 24px;}
+.canvas.core .head{margin-bottom:17px;gap:12px;}
+.canvas.core h1.title{font-size:var(--fs-display);}
+.canvas.core .subtitle{font-size:var(--fs-h2);}
+.canvas.core .essence{padding:20px 24px 20px 28px;margin-bottom:16px;}
+.canvas.core .essence p{font-size:var(--fs-lead);line-height:1.58;}
+.canvas.core .duo{margin-bottom:16px;}
+.canvas.core .axis{padding:16px 18px;box-shadow:none;}
+.canvas.core .axis li{font-size:var(--fs-h3);}
+.canvas.core .hook{margin-bottom:14px;padding:16px 22px;}
+
+/* 一行式补充条（容量账 / 数量账 之类） */
+.strip{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:14px 20px;margin-bottom:16px;
+}
+.strip .label{font-size:var(--fs-body);font-weight:800;letter-spacing:.06em;color:var(--muted);white-space:nowrap;}
+.strip .sep{width:1px;height:20px;background:var(--line-strong);}
+.strip .item{display:inline-flex;align-items:baseline;gap:7px;font-size:var(--fs-h3);font-weight:700;color:var(--ink-2);}
+.strip .item b{font-family:var(--mono);font-size:var(--fs-h2);color:var(--brand-ink);}
+
+/* ---------- 判别分叉（底座卡的主视觉） ----------
+   [问句] → 岔路 → 两个答案节点，整张卡就是一条推理链 */
+.flow{margin-bottom:16px;}
+.flow-q{
+  text-align:center;border-radius:16px;padding:16px 26px;
+  background:linear-gradient(100deg,var(--hook-a),var(--hook-b) 60%,var(--hook-c));
+  color:#fff;box-shadow:0 16px 34px -18px color-mix(in srgb,var(--hook-a) 70%,transparent);
+}
+.flow-q small{display:block;font-size:var(--fs-body);font-weight:700;letter-spacing:.14em;color:var(--hook-sub);margin-bottom:7px;}
+.flow-q .q{font-size:var(--fs-lead);font-weight:900;line-height:1.4;letter-spacing:-.01em;}
+.flow-q .q em{font-style:normal;background:linear-gradient(transparent 60%,rgba(255,255,255,.26) 60%);padding:0 3px;}
+
+.flow-stem{width:2px;height:18px;margin:0 auto;background:var(--line-strong);}
+.flow-fork{position:relative;height:26px;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.flow-fork::before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--line-strong);}
+.flow-fork i{position:relative;}
+.flow-fork i::after{content:"";position:absolute;top:0;left:50%;width:2px;height:26px;background:var(--line-strong);}
+
+.flow-branches{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.flow-node{border-radius:16px;padding:16px 20px 14px;border:1px solid var(--line);box-shadow:var(--shadow);}
+.flow-node.yes{background:linear-gradient(160deg,var(--teal-soft),var(--surface) 74%);border-color:color-mix(in srgb,var(--teal) 32%,transparent);}
+.flow-node.no{background:linear-gradient(160deg,var(--amber-soft),var(--surface) 74%);border-color:color-mix(in srgb,var(--amber) 30%,transparent);}
+.flow-node .headline{display:flex;align-items:center;gap:9px;font-size:var(--fs-h2);font-weight:900;margin-bottom:11px;}
+.flow-node.yes .headline{color:var(--teal-ink);}
+.flow-node.no .headline{color:var(--amber-ink);}
+.flow-node .list{margin:0 0 11px;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;}
+.flow-node .list li{font-size:var(--fs-h3);line-height:1.55;color:var(--ink-2);}
+.flow-node .list li b{color:var(--ink);}
+.flow-node .cost{font-size:var(--fs-body);line-height:1.55;color:var(--muted);border-top:1px dashed var(--line-strong);padding-top:9px;}
+.flow-node .cost b{color:var(--ink-2);font-weight:700;}
+.flow-node .stamp{
+  display:inline-block;margin-top:2px;font-size:var(--fs-body);font-weight:800;letter-spacing:.04em;
+  padding:2px 10px;border-radius:999px;
+}
+.flow-node.yes .stamp{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal-ink);}
+.flow-node.no .stamp{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber-ink);}
+
+/* 口诀条 · 轻量版（避免和问句抢视觉） */
+.hook.lite{
+  background:linear-gradient(100deg,color-mix(in srgb,var(--brand) 10%,transparent),color-mix(in srgb,var(--teal) 8%,transparent));
+  color:var(--ink-2);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);box-shadow:none;
+}
+.hook.lite .icon{background:color-mix(in srgb,var(--brand) 13%,transparent);}
+.hook.lite .txt{font-size:var(--fs-h2);}
+.hook.lite .txt b{color:var(--brand-ink);}
+.hook.lite .txt small{color:var(--muted);}
+
+/* ---------- 分支节点里的术语解释与级别归属 ---------- */
+.flow-node .terms{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;}
+.flow-node .term{font-size:var(--fs-body);line-height:1.6;color:var(--ink-2);}
+.flow-node .term b{display:block;font-size:var(--fs-h3);font-weight:800;color:var(--ink);margin-bottom:2px;letter-spacing:.01em;}
+.flow-node .term b i{font-style:normal;font-weight:600;font-size:var(--fs-cap);letter-spacing:.05em;color:var(--faint);margin-left:7px;}
+
+.flow-node .members{display:flex;gap:9px;align-items:baseline;margin-top:8px;font-size:var(--fs-body);line-height:1.55;color:var(--muted);}
+.flow-node .members .mlabel{flex:0 0 auto;font-size:var(--fs-cap);font-weight:800;letter-spacing:.08em;}
+.flow-node.yes .members .mlabel{color:var(--teal-ink);}
+.flow-node.no .members .mlabel{color:var(--amber-ink);}
+.flow-node .members b{font-family:var(--mono);font-size:var(--fs-body);font-weight:700;color:var(--ink-2);}
+.flow-node .stamp{margin-top:10px;}
+
+/* ===========================================================
+   地址条：地址位段切分可视化
+   位宽用 style="--w:16" 驱动，宽度按位数成比例 —— 视觉即数据
+   =========================================================== */
+.addrbar-wrap{margin-bottom:14px;}
+.addrbar-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;}
+.addrbar-label .t{font-size:var(--fs-body);font-weight:800;letter-spacing:.06em;color:var(--ink-2);}
+.addrbar-label .s{font-size:var(--fs-body);color:var(--faint);}
+.addrbar{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--line-strong);box-shadow:var(--shadow);background:var(--surface);}
+.addrbar .seg{flex:var(--w,1) 1 0;padding:12px 8px 10px;text-align:center;border-right:1px solid var(--line);}
+.addrbar .seg:last-child{border-right:none;}
+.addrbar .seg .nm{font-size:var(--fs-h2);font-weight:900;letter-spacing:.02em;}
+.addrbar .seg .bits{font-family:var(--mono);font-size:var(--fs-body);font-weight:700;margin-top:3px;opacity:.78;}
+.addrbar .seg .who{font-size:var(--fs-cap);margin-top:7px;font-weight:700;opacity:.9;}
+.addrbar .seg.tag{background:linear-gradient(170deg,color-mix(in srgb,var(--brand) 17%,transparent),color-mix(in srgb,var(--brand) 4%,transparent));color:var(--brand-ink);}
+.addrbar .seg.idx{background:linear-gradient(170deg,color-mix(in srgb,var(--teal) 19%,transparent),color-mix(in srgb,var(--teal) 4%,transparent));color:var(--teal-ink);}
+.addrbar .seg.off{background:linear-gradient(170deg,color-mix(in srgb,var(--amber) 21%,transparent),color-mix(in srgb,var(--amber) 5%,transparent));color:var(--amber-ink);}
+.addrbar-foot{display:flex;justify-content:space-between;font-size:var(--fs-cap);color:var(--faint);font-weight:700;letter-spacing:.08em;margin-top:7px;}
+
+/* 三列说明 */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
+.who{border-radius:14px;padding:14px 16px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);}
+.who h4{margin:0 0 3px;font-size:var(--fs-h2);font-weight:900;}
+.who .src{font-size:var(--fs-cap);font-weight:700;letter-spacing:.04em;margin-bottom:9px;}
+.who p{margin:0 0 7px;font-size:var(--fs-body);line-height:1.68;color:var(--ink-2);}
+.who p:last-child{margin-bottom:0;}
+.who .mono{font-family:var(--mono);font-size:var(--fs-body);background:var(--tint);padding:1px 5px;border-radius:4px;}
+.who.tag h4,.who.tag .src{color:var(--brand-ink);}
+.who.idx h4,.who.idx .src{color:var(--teal-ink);}
+.who.off h4,.who.off .src{color:var(--amber-ink);}
+
+/* 公式条 */
+.formula{
+  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  border-radius:14px;padding:12px 22px;margin-bottom:14px;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--brand) 11%,transparent),color-mix(in srgb,var(--teal) 9%,transparent));
+  border:1px solid color-mix(in srgb,var(--brand) 22%,transparent);
+  font-size:var(--fs-h2);font-weight:800;color:var(--ink-2);
+}
+.formula .m{font-family:var(--mono);font-size:var(--fs-h2);color:var(--brand-ink);}
+.formula .eq{font-weight:900;color:var(--faint);}
+.formula .res{font-family:var(--mono);font-size:var(--fs-h2);font-weight:900;color:var(--brand);}
+
+/* 通用数据表：table.raid 的去业务化别名，新卡片请用 table.data */
+table.data{width:100%;border-collapse:collapse;font-size:var(--fs-h3);}
+table.data thead th{
+  background:linear-gradient(180deg,var(--head-a),var(--head-b));
+  color:var(--ink-2);font-weight:800;font-size:var(--fs-body);letter-spacing:.04em;
+  text-align:left;padding:11px 14px;border-bottom:1px solid var(--line-strong);white-space:nowrap;
+}
+table.data td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-2);line-height:1.5;vertical-align:middle;}
+table.data tbody tr:last-child td{border-bottom:none;}
+table.data tbody tr:nth-child(even){background:var(--surface-2);}
+table.data td.lv{font-weight:800;color:var(--ink);white-space:nowrap;font-size:var(--fs-h3);}
+table.data td.hi{color:var(--brand-ink);font-weight:700;}
+/* 表格里的「分组色条」—— **只在连续 2 行以上同组时使用**：
+   连续同组的行会把 4px 色条拼成一条通到底的色带，用来**区分不同组**。
+   用法：<td class="cat teal">…</td>（写在**判词/分组**那一列，不写在第一列）
+   ⚠️ 不要只给「第一行」加 —— 那会留下一个 4px 的孤桩，而且会让表头左边缘和表体错位（用户 2026 指出）。
+   ⚠️ 第一列不要用 cat：第一列用 .lv（加粗）就足够。 */
+table.data td.cat{border-left:4px solid var(--brand);padding-left:10px;color:var(--brand-ink);}
+table.data td.cat.teal{border-left-color:var(--teal);color:var(--teal-ink);}
+table.data td.cat.amber{border-left-color:var(--amber);color:var(--amber-ink);}
+table.data td.cat.rose{border-left-color:var(--rose);color:var(--rose-ink);}
+
+/* 四列网格（Cache 行字段这类） */
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.four .who{padding:13px 15px;}
+.four .who h4{font-size:var(--fs-h3);}
+
+/* 步骤链 */
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;}
+.steps li{display:flex;gap:11px;align-items:flex-start;font-size:var(--fs-h3);line-height:1.6;color:var(--ink-2);}
+.steps li .n{flex:0 0 21px;height:21px;border-radius:7px;margin-top:2px;display:flex;align-items:center;justify-content:center;background:var(--brand-soft);color:var(--brand-ink);font-weight:800;font-size:var(--fs-cap);}
+.steps li b{color:var(--ink);}
+
+/* 地址条下方的"归属括号"：标出低位里哪一段是 Cache 自己用的 */
+.addrbar-bracket{display:flex;margin-top:5px;}
+.addrbar-bracket .sp{flex:var(--w,1) 1 0;}
+.addrbar-bracket .br{flex:var(--w,1) 1 0;border-top:2px solid var(--teal);text-align:center;font-size:var(--fs-cap);font-weight:800;letter-spacing:.03em;color:var(--teal-ink);padding-top:5px;}
+
+/* 访问流程条 */
+/* ===========================================================
+   分节标题 .sec  —— 取代旧 .mini-label
+   设计要求（来自 Gestalt 邻近性 + 视觉层级）：
+   ① 字重必须 > 正文（900 vs 400），字号 ≥ 正文（14.5 vs 13）
+   ② 用色条 + 右侧细线做"新小节开始"的边界信号
+   ③ 上方留白 ≈ 下方留白的 2 倍 —— 标题必须离自己的内容更近
+   ④ 不要用它写次要说明；次要说明请用 .tip
+   =========================================================== */
+.sec{
+  display:flex;align-items:center;gap:10px;
+  margin:12px 0 8px;
+  font-size:var(--fs-h3);font-weight:900;color:var(--ink);letter-spacing:.01em;line-height:1.35;
+}
+.sec::before{content:"";flex:0 0 4px;height:16px;border-radius:2px;background:var(--brand);}
+.sec.t::before{background:var(--teal);}
+.sec.a::before{background:var(--amber);}
+.sec.r::before{background:var(--rose);}
+.sec::after{content:"";flex:1;height:1px;background:var(--line);margin-left:2px;}
+.sec .s{font-weight:700;font-size:var(--fs-cap);color:var(--faint);letter-spacing:.03em;white-space:nowrap;}
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:16px;}
+.pstep{border-radius:13px;padding:9px 12px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);}
+.pstep .k{font-size:var(--fs-cap);font-weight:800;letter-spacing:.08em;color:var(--brand);margin-bottom:3px;}
+.pstep .h{font-size:var(--fs-body);font-weight:800;color:var(--ink);margin-bottom:4px;}
+.pstep .d{font-size:var(--fs-cap);line-height:1.48;color:var(--muted);}
+.pstep.end{border-color:color-mix(in srgb,var(--teal) 30%,transparent);background:linear-gradient(160deg,var(--teal-soft),var(--surface) 76%);}
+.pstep.end .k{color:var(--teal-ink);}
+.pstep.end .d b{color:var(--teal-ink);}
+.pstep.end .d em{font-style:normal;color:var(--amber-ink);font-weight:700;}
+
+/* ---------- 多对一收敛图 ---------- */
+.converge{display:grid;grid-template-columns:1fr 96px 1.05fr;gap:14px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:15px 20px;margin-bottom:16px;}
+.converge .blks{display:flex;flex-direction:column;gap:5px;}
+.converge .blk{font-size:var(--fs-body);font-weight:700;color:var(--ink-2);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:8px;padding:4px 10px;text-align:center;}
+.converge .blk.dim{color:var(--faint);border-style:dashed;}
+.converge .mid{text-align:center;font-size:var(--fs-cap);font-weight:800;color:var(--faint);line-height:1.35;letter-spacing:.04em;}
+.converge .mid .ar{display:block;font-size:var(--fs-lead);color:var(--brand);line-height:1.1;}
+.converge .target{text-align:center;background:linear-gradient(160deg,var(--brand-soft),var(--surface) 78%);
+  border:1px solid color-mix(in srgb,var(--brand) 30%,transparent);border-radius:12px;padding:13px 14px;}
+.converge .target b{display:block;font-size:var(--fs-h2);font-weight:900;color:var(--brand-ink);}
+.converge .target small{display:block;margin-top:5px;font-size:var(--fs-cap);color:var(--muted);line-height:1.5;}
+
+/* ---------- 行/组定位示意 ---------- */
+.slot{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.slot i{display:block;width:12px;height:17px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line-strong);}
+.slot i.on{background:color-mix(in srgb,var(--brand) 52%,transparent);border-color:color-mix(in srgb,var(--brand) 68%,transparent);}
+.slot i.on.t{background:color-mix(in srgb,var(--teal) 52%,transparent);border-color:color-mix(in srgb,var(--teal) 68%,transparent);}
+.slot .grp{display:flex;gap:3px;padding:3px;border:1px dashed var(--line-strong);border-radius:6px;}
+.slot .grp.on{border-style:solid;border-color:color-mix(in srgb,var(--teal) 58%,transparent);background:color-mix(in srgb,var(--teal) 7%,transparent);}
+.slot .dots{font-size:var(--fs-cap);color:var(--faint);font-weight:800;letter-spacing:2px;padding:0 3px;}
+
+/* ---------- 三种映射对照 ---------- */
+.maps{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.maprow{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 16px;}
+.maprow .top{display:flex;align-items:baseline;gap:10px;margin-bottom:9px;}
+.maprow .name{font-size:var(--fs-h2);font-weight:900;color:var(--ink);}
+.maprow .idx{font-size:var(--fs-body);font-weight:700;color:var(--muted);}
+.maprow .idx b{color:var(--brand-ink);}
+.maprow .body{display:grid;grid-template-columns:286px 1fr;gap:20px;align-items:center;}
+.maprow .addr{display:flex;border-radius:9px;overflow:hidden;border:1px solid var(--line-strong);}
+.maprow .addr span{flex:var(--w,1) 1 0;text-align:center;font-size:var(--fs-cap);font-weight:800;padding:7px 3px;
+  font-family:var(--mono);white-space:nowrap;overflow:hidden;}
+.maprow .addr span.tag{background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand-ink);}
+.maprow .addr span.idx{background:color-mix(in srgb,var(--teal) 19%,transparent);color:var(--teal-ink);}
+.maprow .addr span.off{background:color-mix(in srgb,var(--amber) 21%,transparent);color:var(--amber-ink);}
+.maprow .loc{display:flex;align-items:center;gap:13px;}
+.maprow .loc .txt{font-size:var(--fs-body);color:var(--muted);line-height:1.5;}
+.maprow .loc .txt b{color:var(--ink-2);}
+.maprow .loc .cnt{flex:0 0 auto;font-size:var(--fs-body);font-weight:800;padding:3px 10px;border-radius:999px;
+  background:var(--brand-soft);color:var(--brand-ink);white-space:nowrap;}
+
+/* ---------- 行内小注 → 真正的 callout（2026-09 可读性修复） ----------
+   改前：13px / 灰(--muted #64748B) / 标题和正文挤在同一行 —— 三条叠起来就是一片灰墙。
+   依据：
+   ① WCAG 2.1 SC 1.4.3 + Technique G18：正文对比度必须 ≥ 4.5:1。
+      --muted 在白底上只有 4.76:1，而且它的命名就是"要后退"——
+      拿它写内容等于把信息藏起来。改用 --ink-2（10.36:1）。
+   ② Splunk Style Guide《Admonitions and text callouts》：
+      callout 必须有"短标题"，标题独占一行，正文另起。
+   ③ Godot docs issue #10268《Improve usage of admonitions》：
+      callout 堆多了就没人看 —— 一张卡最多 2~3 个。
+   结构：白底卡 + 左侧 4px 色条 + 标题独占一行 + 正文 --ink-2。
+   颜色：默认蓝；.teal / .amber / .rose 换色条，用来区分"不同类型"的提示。 */
+.tip{display:block;background:var(--surface);border:1px solid var(--line);
+  border-left:4px solid var(--brand);border-radius:10px;box-shadow:var(--shadow);
+  padding:10px 15px 11px;margin:0 0 12px;
+  font-size:var(--fs-body);line-height:1.6;color:var(--ink-2);}
+.tip .b{display:block;font-weight:900;color:var(--brand-ink);margin-bottom:3px;}
+.tip.teal{border-left-color:var(--teal);}
+.tip.teal .b{color:var(--teal-ink);}
+.tip.amber{border-left-color:var(--amber);}
+.tip.amber .b{color:var(--amber-ink);}
+.tip.rose{border-left-color:var(--rose);}
+.tip.rose .b{color:var(--rose-ink);}
+
+/* Cache 行的两层结构 */
+.cline{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--line-strong);
+  box-shadow:var(--shadow);background:var(--surface);margin-bottom:9px;}
+.cline .zone{padding:12px 16px;}
+.cline .zone .zt{font-size:var(--fs-cap);font-weight:900;letter-spacing:.06em;margin-bottom:9px;text-align:center;}
+.cline .zone .fields{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;}
+.cline .zone .f{border-radius:8px;padding:6px 11px;font-size:var(--fs-body);font-weight:700;white-space:nowrap;}
+.cline .meta{flex:0 0 52%;border-right:1px dashed var(--line-strong);
+  background:linear-gradient(170deg,color-mix(in srgb,var(--brand) 13%,transparent),color-mix(in srgb,var(--brand) 3%,transparent));}
+.cline .meta .zt{color:var(--brand-ink);}
+.cline .meta .f{background:var(--surface);border:1px solid color-mix(in srgb,var(--brand) 26%,transparent);color:var(--brand-ink);}
+.cline .meta .f.opt{border-style:dashed;color:var(--faint);background:transparent;}
+.cline .data{flex:1;background:linear-gradient(170deg,color-mix(in srgb,var(--teal) 13%,transparent),color-mix(in srgb,var(--teal) 3%,transparent));text-align:center;}
+.cline .data .zt{color:var(--teal-ink);}
+.cline .data .f{font-family:var(--mono);background:var(--surface);border:1px solid color-mix(in srgb,var(--teal) 26%,transparent);color:var(--teal-ink);}
+
+/* 地址三段的去向（扇形展开） */
+.fanout{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:2px 0 16px;}
+.fanout .f{border-radius:12px;padding:11px 14px;text-align:center;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);}
+.fanout .f .ar{display:block;font-size:var(--fs-body);line-height:1;margin-bottom:6px;}
+.fanout .f b{display:block;font-size:var(--fs-body);font-weight:900;margin-bottom:4px;}
+.fanout .f small{display:block;font-size:var(--fs-cap);line-height:1.5;color:var(--muted);}
+.fanout .f.tag{border-color:color-mix(in srgb,var(--brand) 26%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--brand) 9%,transparent),var(--surface) 78%);}
+.fanout .f.tag .ar,.fanout .f.tag b{color:var(--brand-ink);}
+.fanout .f.idx{border-color:color-mix(in srgb,var(--teal) 26%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--teal) 9%,transparent),var(--surface) 78%);}
+.fanout .f.idx .ar,.fanout .f.idx b{color:var(--teal-ink);}
+.fanout .f.off{border-color:color-mix(in srgb,var(--amber) 26%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--amber) 11%,transparent),var(--surface) 78%);}
+.fanout .f.off .ar,.fanout .f.off b{color:var(--amber-ink);}
+
+/* ---------- 段卡片：上半"是什么"，下半"去干什么"，中间用箭头连起来 ---------- */
+.segcards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:16px;}
+.segcard{border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);overflow:hidden;}
+.segcard .top{padding:12px 15px 11px;}
+.segcard .top h4{margin:0;font-size:var(--fs-h2);font-weight:900;}
+.segcard .top .bits{font-family:var(--mono);font-size:var(--fs-body);font-weight:800;opacity:.8;margin-left:7px;}
+.segcard .top .src{font-size:var(--fs-cap);font-weight:800;letter-spacing:.03em;margin-top:6px;}
+.segcard .top p{margin:7px 0 0;font-size:var(--fs-body);line-height:1.55;color:var(--ink-2);}
+.segcard .arrowrow{text-align:center;line-height:1;font-size:var(--fs-body);padding:6px 0;border-top:1px dashed var(--line-strong);border-bottom:1px dashed var(--line-strong);}
+.segcard .bot{padding:11px 15px 12px;background:var(--surface-2);}
+.segcard .bot b{display:block;font-size:var(--fs-body);font-weight:900;margin-bottom:4px;}
+.segcard .bot small{display:block;font-size:var(--fs-cap);line-height:1.5;color:var(--muted);}
+.segcard.tag{border-color:color-mix(in srgb,var(--brand) 28%,transparent);}
+.segcard.tag .top{background:linear-gradient(170deg,color-mix(in srgb,var(--brand) 9%,transparent),var(--surface) 80%);}
+.segcard.tag .top h4,.segcard.tag .top .bits,.segcard.tag .top .src,.segcard.tag .arrowrow,.segcard.tag .bot b{color:var(--brand-ink);}
+.segcard.idx{border-color:color-mix(in srgb,var(--teal) 28%,transparent);}
+.segcard.idx .top{background:linear-gradient(170deg,color-mix(in srgb,var(--teal) 9%,transparent),var(--surface) 80%);}
+.segcard.idx .top h4,.segcard.idx .top .bits,.segcard.idx .top .src,.segcard.idx .arrowrow,.segcard.idx .bot b{color:var(--teal-ink);}
+.segcard.off{border-color:color-mix(in srgb,var(--amber) 28%,transparent);}
+.segcard.off .top{background:linear-gradient(170deg,color-mix(in srgb,var(--amber) 11%,transparent),var(--surface) 80%);}
+.segcard.off .top h4,.segcard.off .top .bits,.segcard.off .top .src,.segcard.off .arrowrow,.segcard.off .bot b{color:var(--amber-ink);}
+
+/* 公共前提条 */
+.premise{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);
+  border:1px dashed var(--line-strong);border-radius:12px;padding:10px 16px;margin-bottom:14px;
+  font-size:var(--fs-body);color:var(--muted);line-height:1.5;}
+.premise .k{font-weight:900;color:var(--ink-2);letter-spacing:.04em;}
+.premise b{font-family:var(--mono);font-weight:800;color:var(--brand-ink);}
+.premise .dot{color:var(--faint);}
+
+/* ===========================================================
+   地址 → Cache 接线图
+   颜色语义（全站统一）：蓝=Tag 段  绿=索引段  琥珀=偏移段
+   =========================================================== */
+.wiring{margin-bottom:16px;}
+.wireline{display:flex;margin-bottom:-3px;}
+.wireline .wl{flex:var(--w,1) 1 0;text-align:center;font-size:var(--fs-cap);line-height:1;}
+.wireline .wl i{display:block;font-style:normal;line-height:1;}
+.wireline .wl.tag i{color:var(--brand);}
+.wireline .wl.idx i{color:var(--teal);}
+.wireline .wl.off i{color:var(--amber);}
+
+/* 被索引选中的"一整行"——绿框把它整个圈住 */
+.cacherow{border:2px solid var(--teal);border-radius:16px;padding:9px 10px 11px;
+  background:color-mix(in srgb,var(--teal) 5%,transparent);}
+.cacherow .crlabel{font-size:var(--fs-cap);font-weight:800;letter-spacing:.02em;color:var(--teal-ink);
+  text-align:center;margin-bottom:9px;}
+.cacherow .cline{margin-bottom:0;box-shadow:none;}
+
+/* 数据区跟着"偏移"用琥珀色，标记区跟着"Tag"用蓝色 —— 同色即同源 */
+.cline .data{flex:1;background:linear-gradient(170deg,color-mix(in srgb,var(--amber) 14%,transparent),color-mix(in srgb,var(--amber) 3%,transparent));text-align:center;}
+.cline .data .zt{color:var(--amber-ink);}
+.cline .data .f{font-family:var(--mono);background:var(--surface);border:1px solid color-mix(in srgb,var(--amber) 28%,transparent);color:var(--amber-ink);}
+.cline .meta .f.v{background:var(--surface-2);border-color:var(--line-strong);color:var(--muted);font-family:var(--font);}
+
+/* 彩色流程步 */
+.pstep.t{border-color:color-mix(in srgb,var(--teal) 32%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--teal) 10%,transparent),var(--surface) 78%);}
+.pstep.t .k{color:var(--teal-ink);}
+.pstep.b{border-color:color-mix(in srgb,var(--brand) 32%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 10%,transparent),var(--surface) 78%);}
+.pstep.b .k{color:var(--brand-ink);}
+.pstep.a{border-color:color-mix(in srgb,var(--amber) 32%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--amber) 12%,transparent),var(--surface) 78%);}
+.pstep.a .k{color:var(--amber-ink);}
+.pipeline.three-col{grid-template-columns:repeat(3,1fr);}
+.pipeline.two-col{grid-template-columns:repeat(2,1fr);}
+
+/* ===========================================================
+   Cache 存储体表格：每行都带行号，"选中"= 整行绿色高亮
+   这样读者能看懂：索引选出的是【第 N 行】这一整行
+   =========================================================== */
+.cachetbl{border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;
+  background:var(--surface);box-shadow:var(--shadow);margin-bottom:14px;}
+.cachetbl .chd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding:8px 15px;font-size:var(--fs-cap);font-weight:900;letter-spacing:.04em;
+  background:var(--surface-2);border-bottom:1px solid var(--line);color:var(--ink-2);}
+.cachetbl .chd .s{font-weight:700;color:var(--muted);font-size:var(--fs-cap);letter-spacing:0;}
+.cachetbl .crow{display:flex;align-items:stretch;border-bottom:1px solid var(--line);}
+.cachetbl .crow:last-child{border-bottom:none;}
+.cachetbl .rn{flex:0 0 86px;display:flex;align-items:center;justify-content:center;
+  font-size:var(--fs-cap);font-weight:800;color:var(--faint);background:var(--surface-2);border-right:1px solid var(--line);}
+.cachetbl .cbody{flex:1;display:flex;}
+.cachetbl .crow.dim .cbody span{height:16px;
+  background:repeating-linear-gradient(135deg,var(--surface-2) 0 6px,transparent 6px 14px);}
+.cachetbl .crow.sel{background:color-mix(in srgb,var(--teal) 7%,transparent);}
+.cachetbl .crow.sel .rn{background:color-mix(in srgb,var(--teal) 24%,transparent);color:var(--teal-ink);}
+.cachetbl .crow.sel .cbody{box-shadow:inset 0 0 0 2px var(--teal);}
+.cachetbl .zone{display:flex;flex-direction:column;gap:8px;padding:11px 16px;}
+.cachetbl .zone.meta{flex:0 0 48%;border-right:1px dashed color-mix(in srgb,var(--teal) 42%,transparent);
+  background:color-mix(in srgb,var(--brand) 8%,transparent);}
+.cachetbl .zone.data{flex:1;background:color-mix(in srgb,var(--amber) 10%,transparent);}
+.cachetbl .zone .zt{font-size:var(--fs-cap);font-weight:900;letter-spacing:.03em;}
+.cachetbl .zone.meta .zt{color:var(--brand-ink);}
+.cachetbl .zone.data .zt{color:var(--amber-ink);}
+.cachetbl .chips{display:flex;gap:6px;flex-wrap:wrap;}
+.cachetbl .chips i{font-style:normal;font-size:var(--fs-body);font-weight:800;border-radius:8px;
+  padding:5px 12px;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink-2);}
+.cachetbl .chips i.tag{border-color:color-mix(in srgb,var(--brand) 32%,transparent);color:var(--brand-ink);}
+.cachetbl .chips i.opt{border-style:dashed;color:var(--faint);}
+.cachetbl .chips i.off{border-color:color-mix(in srgb,var(--amber) 32%,transparent);color:var(--amber-ink);font-family:var(--mono);}
+
+/* 数据块内部的字节选择 —— 与"索引选中第 N 行"对仗的琥珀色可视化 */
+.cachetbl .bytesel{display:flex;align-items:center;gap:4px;}
+.cachetbl .bytesel i{flex:1;height:26px;border-radius:6px;background:var(--surface);
+  border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-family:var(--mono);font-size:var(--fs-cap);font-weight:700;color:var(--faint);}
+.cachetbl .bytesel i.on{background:color-mix(in srgb,var(--amber) 44%,transparent);
+  border-color:color-mix(in srgb,var(--amber) 74%,transparent);color:var(--amber-ink);font-weight:900;}
+.cachetbl .bytesel .dots{flex:0 0 auto;font-size:var(--fs-cap);font-weight:900;color:var(--faint);letter-spacing:1px;}
+.cachetbl .bytecap{font-size:var(--fs-body);font-weight:800;color:var(--amber-ink);line-height:1.5;}
+
+/* ===========================================================
+   纵向三步流程：串行关系用竖排表达，步骤之间写明"为什么能往下走"
+   =========================================================== */
+.vflow{display:flex;flex-direction:column;gap:9px;margin-bottom:14px;}
+.vstep{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-radius:12px;
+  border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);}
+.vstep .n{flex:0 0 24px;height:24px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:var(--fs-cap);font-weight:900;margin-top:1px;}
+.vstep .bd{flex:1;min-width:0;}
+.vstep .bd .h{display:block;font-size:var(--fs-h3);font-weight:900;margin-bottom:5px;}
+.vstep .bd .d{display:block;font-size:var(--fs-body);line-height:1.68;color:var(--ink-2);}
+.vstep .bd .left{display:block;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line-strong);
+  font-size:var(--fs-body);font-weight:700;color:var(--muted);line-height:1.68;}
+.vstep.t{border-color:color-mix(in srgb,var(--teal) 30%,transparent);}
+.vstep.t .n{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal-ink);}
+.vstep.t .h{color:var(--teal-ink);}
+.vstep.b{border-color:color-mix(in srgb,var(--brand) 30%,transparent);}
+.vstep.b .n{background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand-ink);}
+.vstep.b .h{color:var(--brand-ink);}
+.vstep.a{border-color:color-mix(in srgb,var(--amber) 30%,transparent);}
+.vstep.a .n{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber-ink);}
+.vstep.a .h{color:var(--amber-ink);}
+.vstep.r{border-color:color-mix(in srgb,var(--rose) 30%,transparent);}
+.vstep.r .n{background:color-mix(in srgb,var(--rose) 16%,transparent);color:var(--rose-ink);}
+.vstep.r .h{color:var(--rose-ink);}
+
+/* ===========================================================
+   几何/数学示意图容器（内联 SVG）
+   本卡颜色语义：绿=径向 dρ   琥珀=横向 ρdθ   玫红=斜边 ds
+   =========================================================== */
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:14px 20px 12px;margin-bottom:16px;}
+.figure svg{display:block;width:100%;height:auto;}
+/* 图注：2026-09 可读性修复。
+   改前：13px / 700 / 居中 / 灰(--muted) —— 两行就是一片灰色粗体墙，读不动。
+   依据：① WCAG 1.4.3（对比度）→ 改 --ink-2（10.36:1）；
+        ② Butterick《Practical Typography》：居中只适合单行，两行以上必须左对齐；
+        ③ Tufte「分层与分离」：图和注用一条细线分开，而不是靠把字变灰。 */
+.figure .figcap{font-size:var(--fs-body);font-weight:400;color:var(--ink-2);
+  text-align:left;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);
+  line-height:1.62;}
+.figure .s-curve{fill:none;stroke:var(--brand);stroke-width:2.5;stroke-linecap:round;}
+.figure .s-ray{fill:none;stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:6 5;}
+.figure .s-axis{fill:none;stroke:var(--line-strong);stroke-width:1.2;stroke-dasharray:3 6;}
+.figure .s-rad{fill:none;stroke:var(--teal);stroke-width:3.2;stroke-linecap:round;}
+.figure .s-tan{fill:none;stroke:var(--amber);stroke-width:3.2;stroke-linecap:round;}
+.figure .s-hyp{fill:none;stroke:var(--rose);stroke-width:3.6;stroke-linecap:round;}
+.figure .s-arc{fill:none;stroke:var(--ink-2);stroke-width:1.6;}
+.figure .s-right{fill:none;stroke:var(--ink-2);stroke-width:1.5;}
+.figure .s-dot{fill:var(--ink);}
+.figure .s-zoom{fill:none;stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:7 6;}
+.figure .s-link{fill:none;stroke:var(--line-strong);stroke-width:1.3;stroke-dasharray:5 5;}
+.figure text{font-family:var(--font);font-size:16px;font-weight:800;fill:var(--ink);}
+.figure text.rad{fill:var(--teal-ink);}
+.figure text.tan{fill:var(--amber-ink);}
+.figure text.hyp{fill:var(--rose-ink);}
+.figure text.mut{fill:var(--muted);font-size:var(--fs-cap);font-weight:700;}
+.figure text.mid{fill:var(--ink-2);font-size:var(--fs-h3);font-weight:800;}
+
+/* 公式行：单独排一个块，让公式从正文里"跳出来" */
+.fml{display:inline-block;font-family:var(--mono);font-size:var(--fs-h3);font-weight:700;
+  color:var(--ink);background:var(--tint);border-radius:9px;padding:7px 14px;
+  line-height:1.9;letter-spacing:.01em;}
+.fml sup,.fml sub{font-size:.7em;line-height:0;font-weight:800;}
+.fml .op{color:var(--brand);font-weight:900;padding:0 3px;}
+.figure .s-fill{fill:color-mix(in srgb,var(--brand) 9%,transparent);stroke:none;}
+.figure .s-circle{fill:none;stroke:var(--line-strong);stroke-width:1.3;stroke-dasharray:4 6;}
+
+/* ---------- 结构框图：方框 / 箭头 / 图元图标 ---------- */
+.figure .bx{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.6;}
+.figure .bx-cpu,.figure .bx-cache{fill:color-mix(in srgb,var(--brand) 6%,var(--surface));}
+.figure .bx-mem{fill:color-mix(in srgb,var(--amber) 7%,var(--surface));}
+/* 中性方框：用于"让颜色只留给通路箭头"的图（accent 只给 1~2 个焦点） */
+.figure .bx-plain{fill:var(--surface);}
+/* 分区框（tier / trust boundary）：虚线边界 + 眉标 */
+.figure .zone{fill:color-mix(in srgb,var(--ink) 2%,transparent);
+  stroke:color-mix(in srgb,var(--ink) 13%,transparent);stroke-width:1;stroke-dasharray:6 5;}
+.figure .zone-t{font-size:var(--fs-cap);font-weight:900;letter-spacing:.1em;fill:var(--muted);}
+.figure .bt{font-size:16px;font-weight:900;fill:var(--ink);}
+.figure .bd{font-size:var(--fs-cap);font-weight:700;fill:var(--muted);}
+.figure .ar-d{fill:none;stroke:var(--brand);stroke-width:2.6;stroke-linecap:round;}
+.figure .ar-u{fill:none;stroke:var(--teal);stroke-width:2.6;stroke-linecap:round;}
+.figure .ar-b{fill:none;stroke:var(--line-strong);stroke-width:2.2;}
+.figure .ar-a{fill:none;stroke:var(--amber);stroke-width:2.8;stroke-linecap:round;}
+.figure .busband{fill:color-mix(in srgb,var(--ink) 7%,var(--surface));
+  stroke:var(--line-strong);stroke-width:1.4;}
+.figure .mcell{fill:color-mix(in srgb,var(--amber) 24%,transparent);
+  stroke:color-mix(in srgb,var(--amber) 55%,transparent);stroke-width:1.2;}
+.figure .mcell-t{font-family:var(--mono);font-size:var(--fs-cap);font-weight:800;fill:var(--amber-ink);}
+.figure .ic{fill:none;stroke:var(--brand);stroke-width:1.6;stroke-linejoin:round;}
+.figure .ic-f{fill:var(--brand);}
+.figure .ic-s{fill:color-mix(in srgb,var(--brand) 16%,transparent);}
+
+/* ===========================================================
+   角色链：谁 → 谁
+   =========================================================== */
+.chain{display:flex;flex-direction:column;margin-bottom:16px;}
+.chain .node{display:flex;gap:14px;align-items:center;background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px 14px;}
+.chain .node .role{flex:0 0 104px;font-size:var(--fs-h3);font-weight:900;color:var(--brand-ink);line-height:1.4;}
+.chain .node .what{flex:1;min-width:0;font-size:var(--fs-body);line-height:1.5;color:var(--ink-2);}
+.chain .arw{text-align:center;font-size:var(--fs-body);line-height:1;padding:1px 0;color:var(--line-strong);font-weight:900;}
+
+/* ===========================================================
+   流程行：一步一行，右侧标"这一步走哪条通路"
+   颜色：蓝=片内 · 琥珀=地址线+控制线 · 青=数据线 · 灰=部件内部
+   =========================================================== */
+.flowline{display:flex;flex-direction:column;margin-bottom:16px;}
+.fl{display:flex;align-items:center;gap:12px;background:var(--surface);
+  border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);padding:8px 15px;}
+.fl .no{flex:0 0 23px;height:23px;border-radius:7px;display:flex;align-items:center;
+  justify-content:center;font-size:var(--fs-cap);font-weight:900;}
+.fl .tx{flex:1;min-width:0;font-size:var(--fs-body);line-height:1.5;color:var(--ink-2);}
+.fl .tx b{color:var(--ink);}
+.fl .pt{flex:0 0 auto;font-size:var(--fs-cap);font-weight:800;padding:3px 11px;
+  border-radius:999px;white-space:nowrap;}
+.fl .arw{text-align:center;font-size:var(--fs-cap);line-height:1;padding:2px 0;
+  color:var(--line-strong);font-weight:900;}
+.fl.b{border-color:color-mix(in srgb,var(--brand) 26%,transparent);}
+.fl.b .no{background:var(--brand-soft);color:var(--brand-ink);}
+.fl.b .pt{background:var(--brand-soft);color:var(--brand-ink);}
+.fl.a{border-color:color-mix(in srgb,var(--amber) 30%,transparent);}
+.fl.a .no{background:var(--amber-soft);color:var(--amber-ink);}
+.fl.a .pt{background:var(--amber-soft);color:var(--amber-ink);}
+.fl.t{border-color:color-mix(in srgb,var(--teal) 30%,transparent);}
+.fl.t .no{background:var(--teal-soft);color:var(--teal-ink);}
+.fl.t .pt{background:var(--teal-soft);color:var(--teal-ink);}
+.fl.g .no{background:var(--surface-2);color:var(--muted);}
+.fl.g .pt{background:var(--surface-2);color:var(--muted);}
+.fl.key{background:linear-gradient(100deg,color-mix(in srgb,var(--brand) 10%,transparent),var(--surface) 78%);}
+
+/* ===========================================================
+   时间轴步骤（替代"七张并列卡片"）
+   要点：一条竖轴串起所有步骤；颜色只出现在轴上的圆点；
+        每行只有"一句话"，周期数用浅色尾注；用分段小标题切块
+   =========================================================== */
+/* 时间轴 v2 —— 白色面板承托；实心圆点 + 白字；线在圆点之下 */
+.tl{position:relative;margin-bottom:16px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:13px 22px 15px;display:grid;grid-template-columns:1fr 206px;gap:26px;align-items:start;}
+.tl-legend{border-left:1px dashed var(--line-strong);padding-left:20px;}
+.tl-legend .h{font-size:var(--fs-cap);font-weight:900;letter-spacing:.06em;
+  color:var(--ink-2);margin-bottom:11px;}
+.tl-legend .it{display:flex;gap:9px;align-items:flex-start;margin-bottom:11px;line-height:1.45;}
+.tl-legend .it i{flex:0 0 auto;width:13px;height:13px;border-radius:50%;display:block;margin-top:3px;}
+.tl-legend .it b{display:block;font-size:var(--fs-h3);font-weight:800;color:var(--ink-2);}
+.tl-legend .it span{display:block;font-size:var(--fs-cap);color:var(--muted);}
+.tl-legend .it.b i{background:var(--brand);}
+.tl-legend .it.a i{background:var(--amber);}
+.tl-legend .it.t i{background:var(--teal-ink);}
+.tl-legend .it.g i{background:var(--muted);}
+.tl::before{content:"";position:absolute;left:37px;top:32px;bottom:34px;width:2px;
+  background:var(--line-strong);border-radius:1px;z-index:0;}
+.tl .ph{position:relative;font-size:var(--fs-body);font-weight:900;letter-spacing:.05em;
+  color:var(--ink-2);margin:12px 0 5px 46px;line-height:1.4;}
+.tl .ph:first-child{margin-top:0;}
+.tl .ph::before{content:"";position:absolute;left:-30px;top:50%;width:12px;height:2px;
+  background:var(--line-strong);transform:translateY(-50%);}
+.tl .r{position:relative;display:flex;gap:16px;align-items:flex-start;padding:3px 0;}
+.tl .r .dot{position:relative;z-index:1;flex:0 0 32px;display:flex;justify-content:center;}
+.tl .r .dot i{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-style:normal;font-size:14px;font-weight:900;color:#fff;
+  background:var(--muted);box-shadow:0 1px 3px rgba(15,23,42,.22);}
+.tl .r .tx{flex:1;min-width:0;font-size:var(--fs-h3);line-height:1.6;
+  color:var(--ink-2);padding-top:3px;}
+.tl .r .tx b{color:var(--ink);}
+.tl .r .tx em{font-style:normal;color:var(--muted);font-weight:700;}
+.tl .r.b .dot i{background:var(--brand);}
+.tl .r.a .dot i{background:var(--amber);}
+.tl .r.t .dot i{background:var(--teal-ink);}
+
+/* ===========================================================
+   时序甘特图：17 列时钟周期
+   =========================================================== */
+.gantt{display:grid;grid-template-columns:104px repeat(17,1fr);gap:1px 2px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);padding:9px 14px;margin-bottom:16px;}
+.gantt > *{min-width:0;}
+.gantt .gl{font-size:var(--fs-cap);font-weight:800;color:var(--muted);display:flex;align-items:center;letter-spacing:.02em;}
+.gantt .gh{font-size:var(--fs-cap);font-weight:900;color:var(--faint);display:flex;align-items:center;justify-content:center;}
+.gantt .gc{height:15px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);}
+.gantt .gc.brand{background:var(--brand);border-color:var(--brand);}
+.gantt .gc.teal{background:var(--teal);border-color:var(--teal);}
+.gantt .gc.amber{background:var(--amber);border-color:var(--amber);}
+.gantt .gc.prep{background:repeating-linear-gradient(135deg,
+  color-mix(in srgb,var(--muted) 48%,transparent) 0 4px,
+  color-mix(in srgb,var(--muted) 12%,transparent) 4px 9px);
+  border-color:color-mix(in srgb,var(--muted) 42%,transparent);}
+.gantt .gc.void{background:transparent;border-color:transparent;}
+.gantt .ph{font-size:var(--fs-cap);font-weight:900;text-align:center;border-radius:6px;padding:4px 0;line-height:1.4;}
+.gantt .ph.p1{background:color-mix(in srgb,var(--brand) 15%,transparent);color:var(--brand-ink);}
+.gantt .ph.p2{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber-ink);}
+.gantt .ph.p3{background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--teal-ink);}
+.gantt .rule{grid-column:1/-1;height:1px;background:var(--line);margin:2px 0;}
+/* 密集时间轴：列数很多时用（如 80 个时钟周期） */
+.gantt.dense{grid-template-columns:92px repeat(80,1fr);gap:1px 1px;padding:10px 12px;}
+.gantt.dense .gc{height:14px;border-radius:3px;}
+.gantt.dense .ph{padding:3px 0;font-size:var(--fs-cap);}
+.gantt.dense .gl{font-size:var(--fs-cap);}
+.gantt.dense .gh{font-size:var(--fs-cap);}
+
+/* ===========================================================
+   模块网格 · 让"节"也可以横向排布（不再只有从上到下）
+   -----------------------------------------------------------
+   依据：Josef Müller-Brockmann《Grid Systems in Graphic Design》
+   的模块网格 —— 版面切成 columns × rows 的"模块"，块与块用恒定
+   gutter 分隔，每个块按【列线】定位（subgrid band 的思路）。
+   12 列是通用默认值；gutter 与卡片其余间距共用同一条节奏。
+
+   用法：只有"要并排的两个小节"才需要 .mod：
+     <div class="mod">
+       <div class="c7"> …一节… </div>
+       <div class="c5"> …另一节… </div>
+     </div>
+   通栏的小节照旧直接写，不要包 .mod。
+   =========================================================== */
+.mod{display:grid;grid-template-columns:repeat(12,1fr);gap:16px 20px;margin-bottom:18px;}
+.mod > *{grid-column:1 / -1;min-width:0;margin-bottom:0;}
+.mod > .c4{grid-column:span 4;}
+.mod > .c5{grid-column:span 5;}
+.mod > .c6{grid-column:span 6;}
+.mod > .c7{grid-column:span 7;}
+.mod > .c8{grid-column:span 8;}
+
+/* 并排用的面板：与通栏大块 .block 同族，内边距更紧、标题更轻 */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px 18px 15px;}
+.panel > .pt{display:flex;align-items:center;gap:9px;margin:0 0 12px;
+  font-size:var(--fs-h3);font-weight:900;color:var(--ink);line-height:1.35;}
+.panel > .pt::before{content:"";flex:0 0 4px;height:15px;border-radius:2px;background:var(--brand);}
+.panel > .pt .en{margin-left:auto;font-size:var(--fs-cap);font-weight:700;letter-spacing:.08em;
+  color:var(--faint);text-transform:uppercase;white-space:nowrap;}
+.panel.teal > .pt::before{background:var(--teal);}
+.panel.amber > .pt::before{background:var(--amber);}
+.panel.rose > .pt::before{background:var(--rose);}
+.panel > :last-child{margin-bottom:0;}
+/* 面板里寸土寸金，条目降一档字号并让判定格改排 2×2 */
+.panel .pit-item{font-size:var(--fs-h3);}
+.panel .judge{grid-template-columns:repeat(2,1fr);margin-bottom:10px;}
+
+/* 侧栏式小节：标题挪到左边一栏，内容在右
+   —— 打断"每个小标题都占满一整行"的单调排版 */
+.rail{display:grid;grid-template-columns:176px minmax(0,1fr);gap:0 24px;align-items:start;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px 22px;margin-bottom:16px;}
+.rail > .rt{position:relative;padding-left:14px;}
+.rail > .rt::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:4px;
+  border-radius:2px;background:var(--brand);}
+.rail > .rt b{display:block;font-size:var(--fs-h2);font-weight:900;line-height:1.32;color:var(--ink);}
+.rail > .rt span{display:block;margin-top:7px;font-size:var(--fs-cap);font-weight:800;
+  letter-spacing:.09em;color:var(--faint);text-transform:uppercase;line-height:1.6;}
+.rail > .rb{min-width:0;}
+.rail.teal > .rt::before{background:var(--teal);}
+.rail.amber > .rt::before{background:var(--amber);}
+.rail.rose > .rt::before{background:var(--rose);}
+
+/* 表格里的关键数据放大 —— 大字号数字是编辑式版面的招牌手法 */
+table.data td.big,table.data td .big{font-family:var(--mono);font-size:var(--fs-lead);font-weight:900;
+  line-height:1.15;color:var(--brand-ink);letter-spacing:-.01em;}
+table.data td.big{white-space:nowrap;}
+
+/* ===========================================================
+   两栏图文（Müller-Brockmann：图放一栏、文字放另一栏）
+   -----------------------------------------------------------
+   原书原话："1 栏（图文挤在一起）→ 插图的大小没有自由度；
+   2 栏 → 文字放一栏、插图放另一栏，自由度最大。"
+   所以方向性强的图（讲"行/列"这类）不要为了降高度横过来 ——
+   让它保持纵向、一路往下，右边一栏的文字让位给它。
+   =========================================================== */
+/* 窄栏里的网格降列：.three → 1 列，.four → 2 列 */
+.three.stack{grid-template-columns:1fr;}
+.four.two{grid-template-columns:repeat(2,1fr);}
+/* 模块网格里，栏内最后一个块不再留底边距，两栏才收得齐 */
+.mod > * > :last-child{margin-bottom:0;}
+
+/* ---------- 卡底要点条 .take —— 【已废弃 2026-11】卡底不放任何提示条，见 skill 规则 ----------
+   2026-11 用户原话：「每一个下面都要来两段密密麻麻的字真的阅读困难」。
+   规矩：卡底只允许这种一行式要点，最多 3 条，每条 = 2~3 字标签 + 一句 ≤24 字的话；
+        不许再出现两段（≥2 行）的叙述性 .tip。 */
+.take{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;margin-bottom:16px;}
+.take.one{grid-template-columns:1fr;}
+.take .it{display:flex;align-items:baseline;gap:9px;padding:8px 14px;border-radius:11px;
+  background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--amber);
+  font-size:var(--fs-body);line-height:1.55;color:var(--ink-2);}
+.take .it.wide{grid-column:1/-1;}
+.take .it .k{flex:0 0 auto;font-size:var(--fs-cap);font-weight:900;letter-spacing:.05em;color:var(--amber-ink);}
+.take .it .tx{flex:1;min-width:0;}
+.take .it b{color:var(--ink);font-weight:800;}
+.take .it.b{border-left-color:var(--brand);}
+.take .it.b .k{color:var(--brand-ink);}
+.take .it.t{border-left-color:var(--teal);}
+.take .it.t .k{color:var(--teal-ink);}
+.take .it.r{border-left-color:var(--rose);}
+.take .it.r .k{color:var(--rose-ink);}
+
